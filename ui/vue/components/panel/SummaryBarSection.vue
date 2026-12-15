@@ -45,6 +45,21 @@ const breadcrumbItems = ref<BreadcrumbItem[]>([]);
 
 const pillsView = createContextPillsView();
 
+const canFlatten = computed(() =>
+    !panelStore.collectionId && (
+        panelStore.scope === "input" || panelStore.scope === "output" ||
+        (panelStore.scope === "custom" && !!(panelStore.customRootId || panelStore.currentFolderRelativePath))
+    ),
+);
+const flatTitle = computed(() => panelStore.flatMode
+    ? t("gallery.flatOff", "Flat mode on — return to folder view")
+    : t("gallery.flatOn", "Flat mode — show media in this folder and all subfolders"));
+
+function toggleFlatMode() {
+    panelStore.flatMode = !panelStore.flatMode;
+    notifyFiltersChanged();
+}
+
 const normalizedKindFilter = computed(() => String(panelStore.kindFilter || "").trim().toLowerCase());
 const mediaShortcuts = computed(() => {
     const typeLabel = t("label.type", "Type");
@@ -252,6 +267,23 @@ defineExpose({ summaryBar, updateSummaryBar, folderBreadcrumb, setFolderBreadcru
                     @click="toggleKindShortcut(shortcut.kind)"
                 >
                     <i :class="shortcut.icon" aria-hidden="true" />
+                </MButton>
+                <MButton
+                    v-if="canFlatten"
+                    type="button"
+                    class="mjr-icon-btn mjr-media-shortcut-btn mjr-flat-mode-btn"
+                    severity="secondary"
+                    text
+                    rounded
+                    :title="flatTitle"
+                    :aria-label="t('gallery.flatMode', 'Flat mode')"
+                    :aria-pressed="String(panelStore.flatMode)"
+                    :class="{ 'mjr-context-active': panelStore.flatMode }"
+                    @click="toggleFlatMode"
+                >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                        <path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4" />
+                    </svg>
                 </MButton>
             </div>
             <MButton

@@ -312,7 +312,9 @@ function _assetMatchesActiveFilters(gridContainer: any, asset: any) {
     const hasWorkflow = asset?.has_workflow ?? asset?.hasWorkflow ?? null;
 
     if (scope && scope !== "all" && assetType && assetType !== scope) return false;
-    if (subfolder && assetSubfolder !== subfolder) return false;
+    if (query.flatMode && assetKind === "folder") return false;
+    if (subfolder && assetSubfolder !== subfolder &&
+        !(query.flatMode && assetSubfolder.startsWith(subfolder.replace(/\/$/, "") + "/"))) return false;
     if (kind && assetKind && assetKind !== kind) return false;
     // Treat null/undefined has_workflow as "pending" (enrichment in progress)
     // so freshly generated assets are not rejected by the workflow-only filter.
@@ -386,7 +388,7 @@ export async function fetchPage(
             !hasActiveFilters &&
             String(sortKey || "mtime_desc").toLowerCase() === "mtime_desc";
         const includeTotal = !(isOutputScope && (Number(offset ?? 0) > 0 || isDefaultOutputBrowse));
-        const groupStacksForRequest = !!queryState.groupStacks;
+        const groupStacksForRequest = !queryState.flatMode && !!queryState.groupStacks;
         const cursorForRequest = cursor || null;
         // When keyset cursor is present, pass offset=0 so SQLite seeks directly
         // to the cursor position in O(log N) instead of double-skipping rows.
@@ -397,6 +399,7 @@ export async function fetchPage(
             offset: offsetForRequest,
             scope,
             subfolder,
+            ...(queryState.flatMode ? { flatMode: true } : {}),
             customRootId: customRootId || null,
             kind: kind || null,
             hasWorkflow: workflowOnly ? true : null,

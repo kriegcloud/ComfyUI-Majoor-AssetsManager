@@ -203,6 +203,14 @@ async def handle_input_scope(
     svc, _ = await require_services()
     touch_enrichment_pause(svc, seconds=1.5)
 
+    if filters.get("flat"):
+        result = await list_filesystem_assets(
+            root_dir, subfolder, query, limit, offset,
+            asset_type="input", filters={**filters}, sort=sort_key,
+            index_service=svc.get("index") if svc else None,
+        )
+        return json_response(result)
+
     _show_folders = await _get_show_folders_setting(svc)
 
     # ── Browse mode: show current-level folders + files (non-recursive) ────

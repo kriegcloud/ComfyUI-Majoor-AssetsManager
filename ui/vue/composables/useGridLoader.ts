@@ -326,6 +326,7 @@ export function useGridLoader({
             String(previous.scope || "") !== String(nextContext.scope || "") ||
             String(previous.customRootId || "") !== String(nextContext.customRootId || "") ||
             String(previous.subfolder || "") !== String(nextContext.subfolder || "") ||
+            !!previous.flatMode !== !!nextContext.flatMode ||
             String(previous.viewScope || "") !== String(nextContext.viewScope || "")
         ) {
             return "scope";

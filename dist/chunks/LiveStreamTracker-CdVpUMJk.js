@@ -1,8 +1,8 @@
-import { Hn as e } from "./client-Bh3d_v6Q.js";
-import { t } from "./config-BvAvJ4PS.js";
-import { t as n } from "./floatingViewerManager-DOxcI5-u.js";
-import { r } from "./events-CKNQKBLk.js";
-//#region ui/features/viewer/LiveStreamTracker.ts
+import { Hn as e } from "./client-BSoNIuP2.js";
+import { t } from "./config-BFDzOF1N.js";
+import { t as n } from "./floatingViewerManager-D3NVmKk5.js";
+import { r } from "./events-1iwo5blr.js";
+// ui/features/viewer/LiveStreamTracker.ts
 var i = !1, a = null, o = null, s = null, c = null, l = null, u = null, d = null, f = null, p = 0, m = 0, h = !1, g = 400, _ = "kj_preview_override", v = /* @__PURE__ */ new Set([
 	"image/jpeg",
 	"image/png",
@@ -204,5 +204,4 @@ function P(e) {
 function F() {
 	return i;
 }
-//#endregion
 export { D as decodeKjPreviewPayload, N as initLiveStreamTracker, F as isLiveStreamTrackerInitialized, j as setCurrentJobId, P as teardownLiveStreamTracker };

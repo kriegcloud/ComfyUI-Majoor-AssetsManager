@@ -6,6 +6,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const panelStore = reactive({
     kindFilter: "",
+    flatMode: false,
+    scope: "output",
+    currentFolderRelativePath: "ref",
     lastGridCount: 0,
     lastGridTotal: 0,
     viewScope: "output",
@@ -69,7 +72,7 @@ describe("SummaryBarSection media shortcut icons", () => {
         });
 
         const buttons = wrapper.findAll(".mjr-media-shortcut-btn");
-        expect(buttons).toHaveLength(4);
+        expect(buttons).toHaveLength(5);
 
         await buttons[0].trigger("click");
         await nextTick();
@@ -86,6 +89,14 @@ describe("SummaryBarSection media shortcut icons", () => {
         await nextTick();
         expect(panelStore.kindFilter).toBe("model3d");
         expect(filterEvents.length).toBe(3);
+        await buttons[4].trigger("click");
+        expect(buttons[4].attributes("aria-pressed")).toBe("true");
+        expect(buttons[4].classes()).toContain("mjr-context-active");
+        expect(panelStore.kindFilter).toBe("model3d");
+        expect(panelStore.currentFolderRelativePath).toBe("ref");
+        await buttons[4].trigger("click");
+        expect(buttons[4].attributes("aria-pressed")).toBe("false");
+        expect(filterEvents).toHaveLength(5);
 
         wrapper.unmount();
         window.removeEventListener("mjr:filters-changed", onFiltersChanged);

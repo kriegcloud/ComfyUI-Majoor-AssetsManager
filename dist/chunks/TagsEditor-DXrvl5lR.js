@@ -1,11 +1,11 @@
-import { C as e, Gt as t, Lt as n, O as r, Rt as i, Sn as a, T as o, Yn as s, an as c, c as l, ct as u, dr as d, f, fn as p, fr as m, h, m as g, pr as _, r as v, un as y, v as b, w as x, y as S } from "./client-Bh3d_v6Q.js";
-import { t as C } from "./floatingViewerManager-DOxcI5-u.js";
-import { A as ee, N as te, a as w, d as T, i as ne, k as E, m as D, n as O, o as re, p as k, r as A, t as j, v as ie, y as M } from "./generationSectionState-CrozV9nZ.js";
-import { n as N, t as ae } from "./events-CKNQKBLk.js";
-import { $ as oe, B as se, C as P, D as ce, E as F, H as le, J as ue, K as I, M as L, O as R, P as z, Q as B, S as de, T as V, V as fe, W as H, X as U, b as pe, gt as W, ht as G, j as me, k as K, mt as he, ot as ge, pt as q, st as J, y as _e } from "./mjr-primevue-DzKZkDgl.js";
-import { n as ve, r as ye } from "./mjr-vue-vendor-CNnEdoRW.js";
-import { t as be } from "./viewerOpenRequest-C4oY5rzd.js";
-//#region ui/features/status/AssetStatusDotTheme.ts
+import { C as e, Gt as t, Lt as n, O as r, Rt as i, Sn as a, T as o, Yn as s, an as c, c as l, ct as u, dr as d, f, fn as p, fr as m, h, m as g, pr as _, r as v, un as y, v as b, w as x, y as S } from "./client-BSoNIuP2.js";
+import { t as C } from "./floatingViewerManager-D3NVmKk5.js";
+import { A as ee, N as te, a as w, d as T, i as ne, k as E, m as D, n as O, o as re, p as k, r as A, t as j, v as ie, y as M } from "./generationSectionState-DkzoPQtI.js";
+import { n as N, t as ae } from "./events-1iwo5blr.js";
+import { $ as oe, B as se, C as P, D as ce, E as F, H as le, J as ue, K as I, M as L, O as R, P as z, Q as B, S as de, T as V, V as fe, W as H, X as U, b as pe, gt as W, ht as G, j as me, k as K, mt as he, ot as ge, pt as q, st as J, y as _e } from "./mjr-primevue-C07IsEdU.js";
+import { n as ve, r as ye } from "./mjr-vue-vendor-CEDOnn2t.js";
+import { t as be } from "./viewerOpenRequest-WOJE90Gn.js";
+// ui/features/status/AssetStatusDotTheme.ts
 function Y(e) {
 	return String(e || "").trim().toLowerCase();
 }
@@ -26,8 +26,7 @@ function Se(e, t = {}) {
 	let n = Y(e);
 	return xe(t) ? n === "pending" || n === "info" ? "var(--mjr-browser-status-info, #4DB6AC)" : n === "success" ? "var(--mjr-browser-status-success, #2E7D32)" : n === "warning" ? "var(--mjr-browser-status-warning, #FFB74D)" : n === "error" ? "var(--mjr-browser-status-error, #EF5350)" : "var(--mjr-browser-status-neutral, #90A4AE)" : n === "pending" || n === "info" ? "var(--mjr-status-info, #64B5F6)" : n === "success" ? "var(--mjr-status-success, #4CAF50)" : n === "warning" ? "var(--mjr-status-warning, #FFA726)" : n === "error" ? "var(--mjr-status-error, #f44336)" : "var(--mjr-status-neutral, #666)";
 }
-//#endregion
-//#region ui/stores/useRuntimeStore.ts
+// ui/stores/useRuntimeStore.ts
 var Ce = ve("mjr-runtime", () => {
 	let e = J(null), t = J(null), n = J(!1), r = J(0), i = J(null), a = J(null), o = J(null), s = J(null), c = J(null), l = J([]), u = V(() => !!i.value), d = V(() => {
 		let e = s.value, t = c.value;
@@ -75,8 +74,7 @@ var Ce = ve("mjr-runtime", () => {
 		resetExecution: _
 	};
 });
-//#endregion
-//#region ui/stores/getOptionalRuntimeStore.ts
+// ui/stores/getOptionalRuntimeStore.ts
 function we() {
 	try {
 		return ye() ? Ce() : null;
@@ -84,8 +82,7 @@ function we() {
 		return null;
 	}
 }
-//#endregion
-//#region ui/stores/runtimeEnrichmentState.ts
+// ui/stores/runtimeEnrichmentState.ts
 var Te = Symbol.for("majoor.assets_manager.runtime_state");
 function Ee() {
 	return {
@@ -98,7 +95,7 @@ function Ee() {
 function De() {
 	try {
 		let e = typeof globalThis < "u" ? globalThis : {};
-		return (!e[Te] || typeof e[Te] != "object") && (e[Te] = Ee()), e[Te];
+		return e[Te] && typeof e[Te] == "object" || (e[Te] = Ee()), e[Te];
 	} catch {
 		return Ee();
 	}
@@ -121,8 +118,7 @@ function ke() {
 		queueLength: Math.max(0, Number(t.enrichmentQueueLength || 0) || 0)
 	};
 }
-//#endregion
-//#region ui/components/Badges.ts
+// ui/components/Badges.ts
 function Ae({ ext: e = "", filename: t = "", count: n = 0, paths: r = [] } = {}) {
 	let i = String(e || "").trim(), a = String(t || "").trim(), o = Math.max(0, Number(n) || 0), s = Array.isArray(r) ? r.map((e) => String(e || "").trim()).filter(Boolean) : [];
 	if (o < 2) return `${i} file`;
@@ -337,8 +333,7 @@ function We(e) {
 	let n = Be(e);
 	return n.length === 0 ? (t.style.display = "none", t) : (t.textContent = n.join(", "), t.title = `Tags: ${n.join(", ")}`, t.style.cssText = "\n        position: absolute;\n        bottom: 6px;\n        left: 6px;\n        padding: 3px 6px;\n        border-radius: 4px;\n        background: rgba(0,0,0,0.8);\n        color: var(--mjr-tag-color, #90CAF9);\n        font-size: 9px;\n        max-width: 80%;\n        overflow: hidden;\n        text-overflow: ellipsis;\n        white-space: nowrap;\n        pointer-events: none;\n        z-index: 10;\n        box-shadow: 0 2px 4px rgba(0,0,0,0.3);\n    ", t);
 }
-//#endregion
-//#region ui/features/viewer/studio/studioViewerState.ts
+// ui/features/viewer/studio/studioViewerState.ts
 var X = ge({
 	open: !1,
 	assets: [],
@@ -364,8 +359,7 @@ function Je(e) {
 function Ye(e) {
 	Je(X.index + e);
 }
-//#endregion
-//#region ui/features/contextmenu/gridContextMenuState.ts
+// ui/features/contextmenu/gridContextMenuState.ts
 function Xe() {
 	return {
 		open: !1,
@@ -433,8 +427,7 @@ function ct() {
 function lt() {
 	it(), ct();
 }
-//#endregion
-//#region ui/features/dnd/utils/constants.ts
+// ui/features/dnd/utils/constants.ts
 var ut = "application/x-mjr-asset", dt = "application/x-mjr-assets", ft = "application/x-comfy-asset-info", Q = /* @__PURE__ */ new Set([
 	".png",
 	".jpg",
@@ -1048,8 +1041,7 @@ function vn(e = null) {
 		console.debug?.(e);
 	}
 }
-//#endregion
-//#region ui/utils/format.ts
+// ui/utils/format.ts
 function yn(e) {
 	if (!e) return null;
 	let t = Number(e);
@@ -1177,8 +1169,7 @@ function En(e) {
 	let t = String(e || "").trim().toLowerCase();
 	return t && Cn.sections.find((e) => e.key === t) || null;
 }
-//#endregion
-//#region ui/vue/components/panel/sidebar/SidebarFileInfoSection.vue?vue&type=script&setup=true&lang.ts
+// ui/vue/components/panel/sidebar/SidebarFileInfoSection.vue?vue&type=script&setup=true&lang.ts
 var Dn = {
 	key: 0,
 	class: "mjr-sidebar-section",
@@ -1423,7 +1414,7 @@ var Dn = {
 	setup(e) {
 		let n = e, r = J(0), i = J(!1), o = null;
 		function l() {
-			return o ||= import("./floatingViewerManager-DOxcI5-u.js").then((e) => e.n), o;
+			return o ||= import("./floatingViewerManager-D3NVmKk5.js").then((e) => e.n), o;
 		}
 		function d() {
 			return (Array.isArray(n.inputFile?.previewCandidates) ? n.inputFile.previewCandidates : [])[r.value] || "";
@@ -1516,11 +1507,7 @@ var Dn = {
 		}
 		async function C() {
 			let e = await u(h());
-			if (!e?.ok) {
-				t(e?.error || c("toast.openFolderFailed", "Failed to open folder."), "error");
-				return;
-			}
-			t(c("toast.openedInFolder", "Opened in folder"), "info", 1600);
+			e?.ok ? t(c("toast.openedInFolder", "Opened in folder"), "info", 1600) : t(e?.error || c("toast.openFolderFailed", "Failed to open folder."), "error");
 		}
 		async function ee() {
 			let e = h(), n = {
@@ -1535,11 +1522,7 @@ var Dn = {
 				payload: n,
 				index: !1
 			});
-			if (!r?.relativePath) {
-				t(c("toast.loadAssetFailed", "Failed to load asset."), "error");
-				return;
-			}
-			if (!un({
+			if (!r?.relativePath || !un({
 				app: a(),
 				items: [{
 					payload: n,
@@ -2287,28 +2270,50 @@ var Dn = {
 		async function se() {
 			f += 1;
 			let e = f;
-			if (!v.value.showAlignment || !t.asset?.id) {
+			if (!v.value.showAlignment || !t.asset?.id) ae();
+			else if (!y.value) N();
+			else {
 				ae();
-				return;
-			}
-			if (!y.value) {
-				N();
-				return;
-			}
-			ae();
-			try {
-				let n = await i(t.asset.id);
-				if (e !== f) return;
-				if (!n?.ok && (String(n?.code || "").toUpperCase() === "SERVICE_UNAVAILABLE" || /vector search is not enabled/i.test(String(n?.error || "")))) {
-					N();
-					return;
-				}
-				let r = n?.ok && n.data != null ? Number(n.data) : null;
-				if (!Number.isFinite(r)) {
+				try {
+					let n = await i(t.asset.id);
+					if (e !== f) return;
+					if (!n?.ok && (String(n?.code || "").toUpperCase() === "SERVICE_UNAVAILABLE" || /vector search is not enabled/i.test(String(n?.error || "")))) {
+						N();
+						return;
+					}
+					let r = n?.ok && n.data != null ? Number(n.data) : null;
+					if (!Number.isFinite(r)) {
+						d.value = {
+							scoreText: "N/A",
+							scoreColor: "#888",
+							qualityText: c("status.na", "N/A"),
+							qualityColor: "#888",
+							qualityBackground: "rgba(127,127,127,0.3)",
+							fillWidth: "0%",
+							fillColor: "#666",
+							aiStatusVisible: !1,
+							aiStatusText: ""
+						};
+						return;
+					}
+					let a = Math.round(r * 100), o = O(r);
 					d.value = {
-						scoreText: "N/A",
+						scoreText: `${a}%`,
+						scoreColor: o,
+						qualityText: A(r),
+						qualityColor: o,
+						qualityBackground: `${o}33`,
+						fillWidth: `${a}%`,
+						fillColor: o,
+						aiStatusVisible: !1,
+						aiStatusText: ""
+					};
+				} catch (t) {
+					if (console.debug?.(t), e !== f) return;
+					d.value = {
+						scoreText: "-",
 						scoreColor: "#888",
-						qualityText: c("status.na", "N/A"),
+						qualityText: c("status.unavailable", "Unavailable"),
 						qualityColor: "#888",
 						qualityBackground: "rgba(127,127,127,0.3)",
 						fillWidth: "0%",
@@ -2316,33 +2321,7 @@ var Dn = {
 						aiStatusVisible: !1,
 						aiStatusText: ""
 					};
-					return;
 				}
-				let a = Math.round(r * 100), o = O(r);
-				d.value = {
-					scoreText: `${a}%`,
-					scoreColor: o,
-					qualityText: A(r),
-					qualityColor: o,
-					qualityBackground: `${o}33`,
-					fillWidth: `${a}%`,
-					fillColor: o,
-					aiStatusVisible: !1,
-					aiStatusText: ""
-				};
-			} catch (t) {
-				if (console.debug?.(t), e !== f) return;
-				d.value = {
-					scoreText: "-",
-					scoreColor: "#888",
-					qualityText: c("status.unavailable", "Unavailable"),
-					qualityColor: "#888",
-					qualityBackground: "rgba(127,127,127,0.3)",
-					fillWidth: "0%",
-					fillColor: "#666",
-					aiStatusVisible: !1,
-					aiStatusText: ""
-				};
 			}
 		}
 		async function le() {
@@ -3821,18 +3800,11 @@ var Dn = {
 				filepath: n,
 				source_filepath: o.filepath
 			}, { timeoutMs: 3e4 });
-			if (!s?.ok) {
-				t(s?.error || c("toast.workflowSaveFailed", "Failed to save workflow."), "error");
-				return;
-			}
-			t(c("toast.workflowUpdated", "Workflow updated"), "success", 1800), window?.dispatchEvent?.(new CustomEvent("mjr:reload-grid", { detail: { reason: "workflow-thumbnail-sidebar" } }));
+			s?.ok ? (t(c("toast.workflowUpdated", "Workflow updated"), "success", 1800), window?.dispatchEvent?.(new CustomEvent("mjr:reload-grid", { detail: { reason: "workflow-thumbnail-sidebar" } }))) : t(s?.error || c("toast.workflowSaveFailed", "Failed to save workflow."), "error");
 		}
 		async function at() {
-			if (await Je(), !Y.value) {
-				t(c("toast.workflowLoadFailed", "Failed to load workflow."), "error");
-				return;
-			}
-			try {
+			if (await Je(), !Y.value) t(c("toast.workflowLoadFailed", "Failed to load workflow."), "error");
+			else try {
 				await C.openAssets({
 					assets: [{
 						...i.asset,
@@ -3848,27 +3820,26 @@ var Dn = {
 		}
 		async function ot() {
 			let e = xe.value;
-			if (!e) {
-				t(c("toast.workflowMissingPath", "Workflow file path is missing."), "error");
-				return;
-			}
-			x.value = !0, S.value = null, te.value = [], w.value = null;
-			try {
-				let [n, i] = await Promise.all([r(e, { timeoutMs: 2e4 }), h(e, { timeoutMs: 15e3 })]);
-				if (!n?.ok) {
-					t(n?.error || c("toast.workflowLoadFailed", "Failed to load workflow."), "error");
-					return;
+			if (!e) t(c("toast.workflowMissingPath", "Workflow file path is missing."), "error");
+			else {
+				x.value = !0, S.value = null, te.value = [], w.value = null;
+				try {
+					let [n, i] = await Promise.all([r(e, { timeoutMs: 2e4 }), h(e, { timeoutMs: 15e3 })]);
+					if (!n?.ok) {
+						t(n?.error || c("toast.workflowLoadFailed", "Failed to load workflow."), "error");
+						return;
+					}
+					S.value = n.data || {}, te.value = Array.isArray(i?.data?.versions) ? i.data.versions : [];
+					let a = te.value[0];
+					if (a?.filepath) {
+						let t = await v(e, a.filepath, { timeoutMs: 15e3 });
+						t?.ok && (w.value = t.data || null);
+					}
+				} catch (e) {
+					console.debug?.(e), t(c("toast.workflowLoadFailed", "Failed to load workflow."), "error");
+				} finally {
+					x.value = !1;
 				}
-				S.value = n.data || {}, te.value = Array.isArray(i?.data?.versions) ? i.data.versions : [];
-				let a = te.value[0];
-				if (a?.filepath) {
-					let t = await v(e, a.filepath, { timeoutMs: 15e3 });
-					t?.ok && (w.value = t.data || null);
-				}
-			} catch (e) {
-				console.debug?.(e), t(c("toast.workflowLoadFailed", "Failed to load workflow."), "error");
-			} finally {
-				x.value = !1;
 			}
 		}
 		let st = V(() => (Array.isArray(Y.value?.nodes) ? Y.value.nodes : []).slice(0, $a).map((e, t) => {
@@ -3988,9 +3959,7 @@ var Dn = {
 			if (N !== null && e.pointerId === N) {
 				let t = ht(e);
 				t && _t(t.world), e.preventDefault?.(), e.stopPropagation?.();
-				return;
-			}
-			gt(e);
+			} else gt(e);
 		}
 		function bt(e) {
 			N !== null && e?.pointerId === N && (l.value?.releasePointerCapture?.(N), N = null, re.value = "crosshair"), e?.type === "pointerleave" && (k.value = "", O.value.hoveredNodeId !== null && (O.value = {
@@ -4910,13 +4879,7 @@ var Dn = {
 			let n = r(e);
 			if (!n) return;
 			let i = a(n);
-			if (i && !g.value.some((e) => a(e) === i)) {
-				if (g.value.length >= lo) {
-					t(c("toast.maxTagsReached", "Maximum number of tags reached"), "warning");
-					return;
-				}
-				g.value = [...g.value, n], M();
-			}
+			i && (g.value.some((e) => a(e) === i) || (g.value.length >= lo ? t(c("toast.maxTagsReached", "Maximum number of tags reached"), "warning") : (g.value = [...g.value, n], M())));
 		}
 		function ce(e) {
 			if (p.disabled || e < 0 || e >= g.value.length) return;
@@ -4928,21 +4891,10 @@ var Dn = {
 				e.preventDefault();
 				let t = (y.value && A.value && b.value >= 0 ? k.value[b.value] : null) || v.value.trim();
 				t && (ae(t), v.value = "", y.value = !1, b.value = -1, x.value = null);
-				return;
-			}
-			if (e.key === "Escape") {
-				y.value = !1, b.value = -1, x.value = null;
-				return;
-			}
-			if (e.key === "ArrowDown") {
-				e.preventDefault(), A.value && (b.value = Math.min(b.value + 1, k.value.length - 1));
-				return;
-			}
-			if (e.key === "ArrowUp") {
-				e.preventDefault(), b.value = Math.max(b.value - 1, 0);
-				return;
-			}
-			if (e.key === "Tab" && A.value) {
+			} else if (e.key === "Escape") y.value = !1, b.value = -1, x.value = null;
+			else if (e.key === "ArrowDown") e.preventDefault(), A.value && (b.value = Math.min(b.value + 1, k.value.length - 1));
+			else if (e.key === "ArrowUp") e.preventDefault(), b.value = Math.max(b.value - 1, 0);
+			else if (e.key === "Tab" && A.value) {
 				e.preventDefault();
 				let t = k.value[b.value] || k.value[0];
 				t && (v.value = t);
@@ -5036,5 +4988,4 @@ var Dn = {
 		};
 	}
 });
-//#endregion
 export { je as $, ut as A, tt as B, Bt as C, Et as D, Zt as E, Z as F, X as G, Je as H, nt as I, We as J, Re as K, rt as L, et as M, lt as N, wt as O, ot as P, Ue as Q, at as R, zt as S, Rt as T, Ke as U, qe as V, Ye as W, He as X, Le as Y, Ve as Z, un as _, jn as a, en as b, bn as c, vn as d, ke as et, _n as f, mn as g, hn as h, zi as i, dt as j, ft as k, Sn as l, $ as m, no as n, wn as o, gn as p, ze as q, eo as r, Tn as s, uo as t, Oe as tt, xn as u, fn as v, Qt as w, tn as x, dn as y, st as z };

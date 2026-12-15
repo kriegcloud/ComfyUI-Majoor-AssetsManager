@@ -55,6 +55,7 @@ async def _load_browser_entries(
         query,
         browser_limit,
         browser_offset,
+        **({"flat": True} if filters.get("flat") else {}),
         kind_filter=str(filters.get("kind") or "") if filters else "",
         min_size_bytes=_browser_filter_value(filters, "min_size_bytes"),
         max_size_bytes=_browser_filter_value(filters, "max_size_bytes"),
@@ -236,6 +237,8 @@ async def _handle_custom_root_listing(
         return result
 
     result.data = dedupe_result_assets_payload(result.data)
+    if filters.get("flat"):
+        return result
     folder_result = list_visible_subfolders(root_dir, subfolder, str(root_id or ""))
     if not folder_result.ok:
         return folder_result

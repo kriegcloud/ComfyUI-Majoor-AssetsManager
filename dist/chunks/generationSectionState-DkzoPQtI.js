@@ -1,6 +1,6 @@
-import { $t as e, A as t, At as n, Ct as r, Dt as i, Et as a, Ft as o, G as s, Gt as c, H as l, In as u, J as d, K as f, Mt as p, Nt as m, Ot as h, Pt as g, Q as _, R as v, Sn as y, St as b, Tt as x, U as S, Ut as C, V as ee, Vn as te, Vt as w, W as ne, Wt as T, X as E, Y as re, Z as D, _t as ie, an as O, bn as k, bt as A, en as ae, et as j, gn as oe, gt as se, ht as ce, in as le, kn as ue, mr as de, mt as fe, nn as pe, nt as me, on as he, or as ge, q as _e, qt as ve, rn as ye, rt as be, tn as xe, tt as Se, vn as Ce, vt as we, wn as Te, wt as Ee, xt as De, yt as Oe, zn as ke } from "./client-Bh3d_v6Q.js";
-import { n as M, t as N } from "./config-BvAvJ4PS.js";
-//#region ui/utils/events.ts
+import { $t as e, A as t, At as n, Ct as r, Dt as i, Et as a, Ft as o, G as s, Gt as c, H as l, In as u, J as d, K as f, Mt as p, Nt as m, Ot as h, Pt as g, Q as _, R as v, Sn as y, St as b, Tt as x, U as S, Ut as C, V as ee, Vn as te, Vt as w, W as ne, Wt as T, X as E, Y as re, Z as D, _t as ie, an as O, bn as k, bt as A, en as ae, et as j, gn as oe, gt as se, ht as ce, in as le, kn as ue, mr as de, mt as fe, nn as pe, nt as me, on as he, or as ge, q as _e, qt as ve, rn as ye, rt as be, tn as xe, tt as Se, vn as Ce, vt as we, wn as Te, wt as Ee, xt as De, yt as Oe, zn as ke } from "./client-BSoNIuP2.js";
+import { n as M, t as N } from "./config-BFDzOF1N.js";
+// ui/utils/events.ts
 function Ae(e, t, { target: n = null, warnPrefix: r = "[Majoor]" } = {}) {
 	let i = n || (typeof window < "u" ? window : null);
 	if (!i || typeof i.dispatchEvent != "function") return !1;
@@ -15,8 +15,7 @@ function Ae(e, t, { target: n = null, warnPrefix: r = "[Majoor]" } = {}) {
 		return !1;
 	}
 }
-//#endregion
-//#region ui/app/settings/settingsUtils.ts
+// ui/app/settings/settingsUtils.ts
 var P = (e, t) => {
 	if (typeof e == "boolean") return e;
 	if (typeof e == "string") {
@@ -107,15 +106,7 @@ var P = (e, t) => {
 		}
 	}
 	let a = Qe();
-	if (!a) {
-		try {
-			window.alert(e);
-		} catch (e) {
-			console.debug?.(e);
-		}
-		return;
-	}
-	return new Promise((n) => {
+	if (a) return new Promise((n) => {
 		let r = new a();
 		nt(r);
 		let i = I("div", { style: {
@@ -182,6 +173,11 @@ var P = (e, t) => {
 			n();
 		}
 	});
+	try {
+		window.alert(e);
+	} catch (e) {
+		console.debug?.(e);
+	}
 }, Ve = async (e, t = "Majoor") => {
 	let n = We();
 	if (n) try {
@@ -452,31 +448,25 @@ var P = (e, t) => {
 	return Object.entries(t || {}).forEach(([e, t]) => {
 		let n = String(e || "");
 		if (n && !Ye.has(n)) {
-			if (e === "style" && t && typeof t == "object") {
-				Object.assign(r.style, t);
-				return;
-			}
-			if (e === "className") {
-				r.className = String(t);
-				return;
-			}
-			if (n.startsWith("on")) {
+			if (e === "style" && t && typeof t == "object") Object.assign(r.style, t);
+			else if (e === "className") r.className = String(t);
+			else if (n.startsWith("on")) {
 				if (typeof t == "function") {
 					let e = n.slice(2).toLowerCase();
 					Je.has(e) && r.addEventListener(e, t);
 				}
-				return;
-			}
-			if (Xe.has(n)) try {
-				r[n] = t;
-				return;
-			} catch (e) {
-				console.debug?.(e);
-			}
-			try {
-				r.setAttribute(n, String(t));
-			} catch (e) {
-				console.debug?.(e);
+			} else {
+				if (Xe.has(n)) try {
+					r[n] = t;
+					return;
+				} catch (e) {
+					console.debug?.(e);
+				}
+				try {
+					r.setAttribute(n, String(t));
+				} catch (e) {
+					console.debug?.(e);
+				}
 			}
 		}
 	}), (Array.isArray(n) ? n : [n]).filter(Boolean).forEach((e) => {
@@ -812,8 +802,7 @@ async function ut() {
 		console.warn("[Majoor] failed to sync backend execution grouping settings", e);
 	}
 }
-//#endregion
-//#region ui/app/settings/settingsRuntime.ts
+// ui/app/settings/settingsRuntime.ts
 var dt = "mjr-runtime-status-dashboard", ft = 3e4;
 function pt() {
 	try {
@@ -883,7 +872,7 @@ function vt() {
 		}
 		try {
 			let t = String(getComputedStyle(e).position || "").toLowerCase();
-			(!t || t === "static") && (e.style.position = "relative");
+			t && t !== "static" || (e.style.position = "relative");
 		} catch (e) {
 			console.debug?.(e);
 		}
@@ -933,11 +922,7 @@ function bt() {
 			window.__MJR_RUNTIME_STATUS_HIDDEN__ = !0, mt();
 		}, ft)), yt().catch(() => {}), window.__MJR_RUNTIME_STATUS_INFLIGHT__ ?? (window.__MJR_RUNTIME_STATUS_INFLIGHT__ = !1), window.__MJR_RUNTIME_STATUS_MISS_COUNT__ ?? (window.__MJR_RUNTIME_STATUS_MISS_COUNT__ = 0), window.__MJR_RUNTIME_STATUS_INTERVAL__ || (window.__MJR_RUNTIME_STATUS_INTERVAL__ = setInterval(() => {
 			window.__MJR_RUNTIME_STATUS_INFLIGHT__ || (window.__MJR_RUNTIME_STATUS_INFLIGHT__ = !0, yt().then((e) => {
-				if (e) {
-					window.__MJR_RUNTIME_STATUS_MISS_COUNT__ = 0;
-					return;
-				}
-				window.__MJR_RUNTIME_STATUS_MISS_COUNT__ = Number(window.__MJR_RUNTIME_STATUS_MISS_COUNT__ || 0) + 1;
+				e ? window.__MJR_RUNTIME_STATUS_MISS_COUNT__ = 0 : window.__MJR_RUNTIME_STATUS_MISS_COUNT__ = Number(window.__MJR_RUNTIME_STATUS_MISS_COUNT__ || 0) + 1;
 			}).catch(() => {}).finally(() => {
 				window.__MJR_RUNTIME_STATUS_INFLIGHT__ = !1;
 			}));
@@ -946,8 +931,7 @@ function bt() {
 		console.debug?.(e);
 	}
 }
-//#endregion
-//#region ui/utils/debounce.ts
+// ui/utils/debounce.ts
 var xt = 300;
 function St(e, t = xt) {
 	let n, r = (...r) => {
@@ -959,8 +943,7 @@ function St(e, t = xt) {
 		clearTimeout(n), e(...t);
 	}, r;
 }
-//#endregion
-//#region ui/features/runtime/nativeAssetsTab.ts
+// ui/features/runtime/nativeAssetsTab.ts
 var Ct = /* @__PURE__ */ new Set([
 	"assets",
 	"media-assets",
@@ -990,20 +973,18 @@ function jt() {
 	for (let [e, t] of [...Et.entries()]) (ue().some((t) => String(t?.id || "") === e) || u(t)) && Et.delete(e);
 }
 function Mt(e) {
-	if (Tt = !!e, kt(), !Tt) {
-		jt();
-		return;
+	if (Tt = !!e, kt(), !Tt) jt();
+	else {
+		At();
+		for (let e of wt) Dt.push(setTimeout(() => {
+			Tt && At();
+		}, e));
 	}
-	At();
-	for (let e of wt) Dt.push(setTimeout(() => {
-		Tt && At();
-	}, e));
 }
 function Nt() {
 	Tt = !1, kt(), jt();
 }
-//#endregion
-//#region ui/app/settings/settingsGrid.ts
+// ui/app/settings/settingsGrid.ts
 var V = "Majoor", Pt = "Majoor Assets Manager";
 function Ft(e, t, n) {
 	let r = (e, t) => [
@@ -1418,8 +1399,7 @@ function Ft(e, t, n) {
 		}
 	});
 }
-//#endregion
-//#region ui/app/settings/settingsViewer.ts
+// ui/app/settings/settingsViewer.ts
 var H = "Majoor", It = "Majoor Assets Manager";
 function Lt(e, t, n) {
 	let r = (e, t) => [
@@ -1589,8 +1569,7 @@ function Lt(e, t, n) {
 		});
 	})("Enabled", "enabled", "setting.minimap.enabled.name", "setting.minimap.enabled.desc");
 }
-//#endregion
-//#region ui/app/settings/settingsScanning.ts
+// ui/app/settings/settingsScanning.ts
 var U = "Majoor", Rt = "Majoor Assets Manager";
 function zt(e, t, n) {
 	let r = (e, t) => [
@@ -1825,8 +1804,7 @@ function zt(e, t, n) {
 		}
 	});
 }
-//#endregion
-//#region ui/app/settings/settingsFeed.ts
+// ui/app/settings/settingsFeed.ts
 var Bt = "Majoor", Vt = "Majoor Assets Manager";
 function Ht(e, t, n) {
 	let r = (e) => [
@@ -1943,8 +1921,7 @@ function Ht(e, t, n) {
 		}
 	});
 }
-//#endregion
-//#region ui/app/settings/settingsSecurity.ts
+// ui/app/settings/settingsSecurity.ts
 var Ut = "Majoor", Wt = "Majoor Assets Manager", Gt = 16, Kt = {
 	safeMode: !1,
 	allowWrite: !0,
@@ -2113,8 +2090,7 @@ function cn(e, t, n) {
 		}
 	}), i("requireAuth", "setting.sec.requireAuth.name", "setting.sec.requireAuth.desc", "cat.remote"), i("allowRemoteWrite", "setting.sec.remote.name", "setting.sec.remote.desc", "cat.remote"), i("allowInsecureTokenTransport", "setting.sec.insecureTransport.name", "setting.sec.insecureTransport.desc", "cat.remote");
 }
-//#endregion
-//#region ui/app/settings/settingsAdvanced.ts
+// ui/app/settings/settingsAdvanced.ts
 var W = "Majoor", ln = "Majoor Assets Manager";
 function un(t, a, s, u) {
 	let f = (e, t) => [
@@ -2315,11 +2291,7 @@ function un(t, a, s, u) {
 		defaultValue: a.i18n?.followComfyLanguage ? "auto" : e(),
 		options: ue,
 		onChange: (e) => {
-			if (a.i18n = a.i18n || {}, e === "auto") {
-				a.i18n.followComfyLanguage = !0, pe(!0), xe(u), z(a), s("language");
-				return;
-			}
-			le.includes(e) && (a.i18n.followComfyLanguage = !1, pe(!1), ye(e), z(a), s("language"));
+			a.i18n = a.i18n || {}, e === "auto" ? (a.i18n.followComfyLanguage = !0, pe(!0), xe(u), z(a), s("language")) : le.includes(e) && (a.i18n.followComfyLanguage = !1, pe(!1), ye(e), z(a), s("language"));
 		}
 	}), t({
 		id: `${W}.ProbeBackend.Mode`,
@@ -2570,11 +2542,7 @@ function un(t, a, s, u) {
 			id: `${W}.AI.HuggingFaceToken`,
 			category: f(O("cat.advanced"), e),
 			name: "HuggingFace Token",
-			tooltip: [
-				"Optional token for HuggingFace Hub downloads (higher rate limits).",
-				"Saved server-side and used by CLIP model loading.",
-				"Leave empty to clear the stored token."
-			].join("\n"),
+			tooltip: "Optional token for HuggingFace Hub downloads (higher rate limits).\nSaved server-side and used by CLIP model loading.\nLeave empty to clear the stored token.",
 			type: "text",
 			defaultValue: "",
 			attrs: {
@@ -2658,15 +2626,7 @@ function un(t, a, s, u) {
 		id: `${W}.AI.VectorBackfillAction`,
 		category: f(O("cat.advanced"), "AI / Vector Search"),
 		name: "Vector Index Action",
-		tooltip: [
-			"Compute CLIP embeddings for all assets that don't have them yet.",
-			"This is required for AI semantic search to work.",
-			"",
-			"Choose 'Run backfill now' to start indexing.",
-			"This may take several minutes for large libraries.",
-			"",
-			"Note: New assets are indexed automatically during scanning."
-		].join("\n"),
+		tooltip: "Compute CLIP embeddings for all assets that don't have them yet.\nThis is required for AI semantic search to work.\n\nChoose 'Run backfill now' to start indexing.\nThis may take several minutes for large libraries.\n\nNote: New assets are indexed automatically during scanning.",
 		type: "combo",
 		defaultValue: "Idle",
 		options: ["Idle", "Run backfill now"],
@@ -2764,8 +2724,7 @@ function un(t, a, s, u) {
 		}
 	});
 }
-//#endregion
-//#region ui/app/settings/settingsSearch.ts
+// ui/app/settings/settingsSearch.ts
 var dn = "Majoor", fn = "Majoor Assets Manager";
 function pn(e, t, n) {
 	let r = (e, t) => [
@@ -2919,39 +2878,12 @@ function pn(e, t, n) {
 		id: `${dn}.EnvVars.Reference`,
 		category: r(O("cat.advanced"), "Environment variables"),
 		name: "Environment variables reference",
-		tooltip: [
-			"Set these env vars before starting ComfyUI to override defaults:",
-			"",
-			"MAJOOR_OUTPUT_DIRECTORY - Override output root directory",
-			"MAJOOR_EXIFTOOL_PATH - Path to exiftool binary",
-			"MAJOOR_FFPROBE_PATH - Path to ffprobe binary",
-			"MAJOOR_MEDIA_PROBE_BACKEND - Probe mode: auto|exiftool|ffprobe|both",
-			"MAJOOR_EXIFTOOL_TIMEOUT - ExifTool timeout in seconds (default: 15)",
-			"MAJOOR_FFPROBE_TIMEOUT - FFprobe timeout in seconds (default: 10)",
-			"MAJOOR_DB_TIMEOUT - Database timeout in seconds (default: 30)",
-			"MAJOOR_DB_MAX_CONNECTIONS - Max DB connections (default: 8)",
-			"MAJOOR_METADATA_CACHE_MAX - Metadata cache max entries (default: 100000)",
-			"MAJOOR_METADATA_EXTRACT_CONCURRENCY - Parallel metadata workers (default: 1)",
-			"MJR_ENABLE_WATCHER - Enable file watcher: 1|0 (default: 1)",
-			"MJR_WATCHER_DEBOUNCE_MS - Watcher debounce delay in ms (default: 3000)",
-			"MJR_WATCHER_DEDUPE_TTL_MS - Watcher dedupe window in ms (default: 3000)",
-			"MJR_WATCHER_MAX_FILE_SIZE_BYTES - Max file size to index (default: 512MB)",
-			"MJR_WATCHER_FLUSH_MAX_FILES - Max files per flush batch (default: 256)",
-			"MJR_WATCHER_PENDING_MAX - Max pending watcher queue (default: 5000)",
-			"MJR_AM_ENABLE_VECTOR_SEARCH - Enable AI vector/semantic search: 1|0 (default: 1)",
-			"MJR_AM_VECTOR_INDEX_ON_SCAN - Compute vectors during scans: 1|0 (default: 0)",
-			"MJR_AM_VECTOR_CAPTION_ON_INDEX - Generate Florence captions during vector indexing: 1|0 (default: 0)",
-			"MJR_VECTOR_CONCURRENCY - Concurrent vector workers (default: 2, use 1 for lower VRAM spikes)",
-			"MJR_AM_VECTOR_UNLOAD_AFTER_USE - Unload Majoor AI models after heavy vector actions: 1|0 (default: 0)",
-			"MAJOOR_SEARCH_MAX_LIMIT - Max search results (default: 500)",
-			"MAJOOR_BG_SCAN_ON_LIST - Scan on directory list: 0|1 (default: 0)"
-		].join("\n"),
+		tooltip: "Set these env vars before starting ComfyUI to override defaults:\n\nMAJOOR_OUTPUT_DIRECTORY - Override output root directory\nMAJOOR_EXIFTOOL_PATH - Path to exiftool binary\nMAJOOR_FFPROBE_PATH - Path to ffprobe binary\nMAJOOR_MEDIA_PROBE_BACKEND - Probe mode: auto|exiftool|ffprobe|both\nMAJOOR_EXIFTOOL_TIMEOUT - ExifTool timeout in seconds (default: 15)\nMAJOOR_FFPROBE_TIMEOUT - FFprobe timeout in seconds (default: 10)\nMAJOOR_DB_TIMEOUT - Database timeout in seconds (default: 30)\nMAJOOR_DB_MAX_CONNECTIONS - Max DB connections (default: 8)\nMAJOOR_METADATA_CACHE_MAX - Metadata cache max entries (default: 100000)\nMAJOOR_METADATA_EXTRACT_CONCURRENCY - Parallel metadata workers (default: 1)\nMJR_ENABLE_WATCHER - Enable file watcher: 1|0 (default: 1)\nMJR_WATCHER_DEBOUNCE_MS - Watcher debounce delay in ms (default: 3000)\nMJR_WATCHER_DEDUPE_TTL_MS - Watcher dedupe window in ms (default: 3000)\nMJR_WATCHER_MAX_FILE_SIZE_BYTES - Max file size to index (default: 512MB)\nMJR_WATCHER_FLUSH_MAX_FILES - Max files per flush batch (default: 256)\nMJR_WATCHER_PENDING_MAX - Max pending watcher queue (default: 5000)\nMJR_AM_ENABLE_VECTOR_SEARCH - Enable AI vector/semantic search: 1|0 (default: 1)\nMJR_AM_VECTOR_INDEX_ON_SCAN - Compute vectors during scans: 1|0 (default: 0)\nMJR_AM_VECTOR_CAPTION_ON_INDEX - Generate Florence captions during vector indexing: 1|0 (default: 0)\nMJR_VECTOR_CONCURRENCY - Concurrent vector workers (default: 2, use 1 for lower VRAM spikes)\nMJR_AM_VECTOR_UNLOAD_AFTER_USE - Unload Majoor AI models after heavy vector actions: 1|0 (default: 0)\nMAJOOR_SEARCH_MAX_LIMIT - Max search results (default: 500)\nMAJOOR_BG_SCAN_ON_LIST - Scan on directory list: 0|1 (default: 0)",
 		type: "text",
 		defaultValue: "Hover for full list of environment variables"
 	});
 }
-//#endregion
-//#region ui/app/settings/SettingsPanel.ts
+// ui/app/settings/SettingsPanel.ts
 var mn = "Majoor Assets Manager", hn = /^\s*Majoor:\s*/i, gn = Object.freeze({
 	ASSETS_PANEL: "Assets Panel",
 	GENERATED_FEED: "Generated Feed",
@@ -3180,8 +3112,7 @@ try {
 } catch (e) {
 	console.debug?.(e);
 }
-//#endregion
-//#region ui/features/viewer/workflowGraphMap/workflowNodeLabeling.ts
+// ui/features/viewer/workflowGraphMap/workflowNodeLabeling.ts
 var Wn = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, Gn = /^[0-9a-f]{20,}$/i;
 function Kn(...e) {
 	for (let t of e) {
@@ -3208,8 +3139,7 @@ function Zn(e) {
 	let t = Jn(e);
 	return t && !qn(t) ? t : t ? "Subgraph" : "Node";
 }
-//#endregion
-//#region ui/components/sidebar/utils/minimap.ts
+// ui/components/sidebar/utils/minimap.ts
 var Qn = 6, $n = 1, er = 64, tr = 74, nr = 42, rr = [
 	["sampler", "#8e5cff"],
 	["ksampler", "#8e5cff"],
@@ -3761,8 +3691,7 @@ function _r(e, t = null) {
 		extra: { synthetic: !0 }
 	};
 }
-//#endregion
-//#region ui/utils/safeCall.ts
+// ui/utils/safeCall.ts
 var vr = () => {};
 function yr(e) {
 	try {
@@ -3799,8 +3728,7 @@ function Sr(e, t, n, r, i = "safeAddListener") {
 		return yr("DEBUG_SAFE_LISTENERS") && br(`${i}:add:${String(t || "")}`, e), vr;
 	}
 }
-//#endregion
-//#region ui/utils/mediaFps.ts
+// ui/utils/mediaFps.ts
 function Cr(e) {
 	try {
 		let t = Number(e);
@@ -3843,8 +3771,7 @@ function Er(e) {
 	let t = Number(e);
 	return !Number.isFinite(t) || t <= 0 ? "" : Math.abs(t - Math.round(t)) < .001 ? `${Math.round(t)} fps` : `${t.toFixed(3).replace(/\.?0+$/, "")} fps`;
 }
-//#endregion
-//#region ui/components/sidebar/parsers/comfyWorkflowParser.ts
+// ui/components/sidebar/parsers/comfyWorkflowParser.ts
 function Dr(e) {
 	try {
 		let t = Object.entries(e || {});
@@ -4300,8 +4227,7 @@ function ri(e) {
 		"ENUM"
 	].includes(t);
 }
-//#endregion
-//#region ui/components/sidebar/parsers/appliedModels.ts
+// ui/components/sidebar/parsers/appliedModels.ts
 function ii(e) {
 	try {
 		let t = typeof e == "string" ? JSON.parse(e) : e;
@@ -4337,26 +4263,25 @@ function oi(e, t) {
 			if (e == null) return;
 			let t = e ? r.on_true : r.on_false;
 			Array.isArray(t) && o.push(String(t[0]));
-			continue;
-		}
-		for (let [e, t] of Object.entries(r)) {
-			if (Array.isArray(t) && t.length === 2 && n[t[0]]?.inputs && o.push(String(t[0])), typeof t == "string" && t.trim() && (/^(clip_name_?\d*|text_encoder_name)$/.test(e) && l.add(t), e === "vae_name" && (c.vae ??= t), (e === "unet_name" || e === "diffusion_model") && (c.unet ??= t), /upscal|steppe/.test(i) && /^(model_name|upscale_model|model)$/.test(e) && (c.upscaler ??= t)), !i.includes("lora")) continue;
-			let a = /^lora_name_(\d+)$/.exec(e)?.[1];
-			if (a) f(t, r[`model_weight_${a}`] ?? r[`strength_model_${a}`], r[`clip_weight_${a}`] ?? r[`strength_clip_${a}`], r[`switch_${a}`]);
-			else if (/^lora_?\d+$/i.test(e) && t && typeof t == "object" && "lora" in t) {
-				let e = t;
-				f(e.lora, e.strength, e.strengthTwo ?? e.strength, e.on);
+		} else {
+			for (let [e, t] of Object.entries(r)) {
+				if (Array.isArray(t) && t.length === 2 && n[t[0]]?.inputs && o.push(String(t[0])), typeof t == "string" && t.trim() && (/^(clip_name_?\d*|text_encoder_name)$/.test(e) && l.add(t), e === "vae_name" && (c.vae ??= t), (e === "unet_name" || e === "diffusion_model") && (c.unet ??= t), /upscal|steppe/.test(i) && /^(model_name|upscale_model|model)$/.test(e) && (c.upscaler ??= t)), !i.includes("lora")) continue;
+				let a = /^lora_name_(\d+)$/.exec(e)?.[1];
+				if (a) f(t, r[`model_weight_${a}`] ?? r[`strength_model_${a}`], r[`clip_weight_${a}`] ?? r[`strength_clip_${a}`], r[`switch_${a}`]);
+				else if (/^lora_?\d+$/i.test(e) && t && typeof t == "object" && "lora" in t) {
+					let e = t;
+					f(e.lora, e.strength, e.strengthTwo ?? e.strength, e.on);
+				}
 			}
+			i.includes("lora") && (r.lora_name || typeof r.lora == "string") && f(r.lora_name ?? r.lora, r.strength_model ?? r.strength ?? r.model_weight ?? r.weight ?? r.lora_strength, r.strength_clip ?? r.clip_weight, r.enabled ?? r.switch);
 		}
-		i.includes("lora") && (r.lora_name || typeof r.lora == "string") && f(r.lora_name ?? r.lora, r.strength_model ?? r.strength ?? r.model_weight ?? r.weight ?? r.lora_strength, r.strength_clip ?? r.clip_weight, r.enabled ?? r.switch);
 	}
 	l.size && (c.clip = [...l].map((e) => e.split(/[\\/]/).pop()).join(" + ")), e.models?.unet && delete c.unet, d && (e.loras = u), (d || Object.keys(c).length) && (e.models = {
 		...e.models,
 		...c
 	});
 }
-//#endregion
-//#region ui/components/sidebar/parsers/a1111ParamsParser.ts
+// ui/components/sidebar/parsers/a1111ParamsParser.ts
 function si(e) {
 	if (!e || typeof e != "string") return null;
 	let t = {}, n = e.split(/\nNegative prompt:\s*/i);
@@ -4373,8 +4298,7 @@ function si(e) {
 	}
 	return Object.keys(t).length > 0 ? t : null;
 }
-//#endregion
-//#region ui/components/sidebar/parsers/geninfoParser.ts
+// ui/components/sidebar/parsers/geninfoParser.ts
 var ci = /^(?:[a-z]:[\\/]|[\\/]{1,2}|\.{1,2}[\\/]|~[\\/]).+?[\\/][^\\/\n]+\.(?:png|jpe?g|webp|gif|bmp|tiff?|avif|heic|heif|apng|hdr|svg|mp4|webm|mov|mkv|avi|m4v|mp3|wav|flac|ogg|glb|gltf|obj|fbx|ply|stl|ckpt|safetensors|pt|pth|bin|gguf|json|ya?ml)$/i, li = /^(?!.*[,;])(?!.*\b(?:cinematic|portrait|landscape|lighting|style|detailed|masterpiece|photo|render)\b).*(?:[\\/][^\\/\n]+){2,}\.(?:png|jpe?g|webp|gif|bmp|tiff?|avif|heic|heif|apng|hdr|svg|mp4|webm|mov|mkv|avi|m4v|mp3|wav|flac|ogg|glb|gltf|obj|fbx|ply|stl|ckpt|safetensors|pt|pth|bin|gguf|json|ya?ml)$/i, ui = /* @__PURE__ */ new Set([
 	"workflow",
 	"quicktime:workflow",
@@ -4570,22 +4494,10 @@ function gi(e, t) {
 	return null;
 }
 function _i(e, t) {
-	if (t && typeof t == "object") {
-		for (let [n, r] of Object.entries(t)) if (r != null && r !== "") {
-			if (Array.isArray(r) && Array.isArray(e[n])) {
-				e[n] = yi(e[n], r);
-				continue;
-			}
-			if (r && typeof r == "object" && !Array.isArray(r) && e[n] && typeof e[n] == "object" && !Array.isArray(e[n])) {
-				e[n] = {
-					...r,
-					...e[n]
-				};
-				continue;
-			}
-			(e[n] === void 0 || e[n] === null || e[n] === "") && (e[n] = r);
-		}
-	}
+	if (t && typeof t == "object") for (let [n, r] of Object.entries(t)) r != null && r !== "" && (Array.isArray(r) && Array.isArray(e[n]) ? e[n] = yi(e[n], r) : r && typeof r == "object" && !Array.isArray(r) && e[n] && typeof e[n] == "object" && !Array.isArray(e[n]) ? e[n] = {
+		...r,
+		...e[n]
+	} : (e[n] === void 0 || e[n] === null || e[n] === "") && (e[n] = r));
 }
 function vi(e) {
 	if (!e || typeof e != "object") return JSON.stringify(e);
@@ -4704,8 +4616,7 @@ function Oi(e) {
 		workflowBadge: a
 	};
 }
-//#endregion
-//#region ui/vue/components/panel/sidebar/generationSectionState.ts
+// ui/vue/components/panel/sidebar/generationSectionState.ts
 var ki = /* @__PURE__ */ new Set([
 	"png",
 	"jpg",
@@ -5493,5 +5404,4 @@ function da(e) {
 		ideogram: a
 	};
 }
-//#endregion
 export { z as A, Un as C, St as D, Nt as E, He as M, Ae as N, B as O, Zn as S, Mt as T, xr as _, zi as a, Xn as b, J as c, Er as d, Cr as f, Sr as g, vr as h, Ni as i, Ve as j, R as k, fi as l, Tr as m, Pi as n, Ii as o, wr as p, Fi as r, Oi as s, da as t, q as u, sr as v, Hn as w, Jn as x, _r as y };

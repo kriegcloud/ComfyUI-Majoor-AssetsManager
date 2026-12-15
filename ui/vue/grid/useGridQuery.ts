@@ -30,6 +30,10 @@ export function createGridQuery(input: Record<string, any> = {}) {
         query: q,
         customRootId: stringValue(input.customRootId),
         subfolder: stringValue(input.subfolder),
+        flatMode: boolValue(input.flatMode) && !input.collectionId && (
+            ["output", "input"].includes(stringValue(input.scope, "output").toLowerCase()) ||
+            (input.scope === "custom" && !!(input.customRootId || input.subfolder))
+        ),
         collectionId: stringValue(input.collectionId),
         viewScope: stringValue(input.viewScope),
         kind: stringValue(input.kind).toLowerCase(),
@@ -67,6 +71,7 @@ export function readGridQueryFromDataset(dataset: Record<string, any> = {}, over
         q: dataset.mjrQuery,
         customRootId: dataset.mjrCustomRootId,
         subfolder: dataset.mjrSubfolder,
+        flatMode: dataset.mjrFlatMode,
         collectionId: dataset.mjrCollectionId,
         viewScope: dataset.mjrViewScope,
         kind: dataset.mjrFilterKind,
@@ -119,6 +124,7 @@ export function gridQueryKey(query: Record<string, any> = {}): string {
         normalized.sort,
         normalized.customRootId,
         normalized.subfolder,
+        ...(normalized.flatMode ? ["flat"] : []),
         normalized.collectionId,
         normalized.viewScope,
         normalized.kind,
@@ -150,6 +156,7 @@ export function gridListQueryKey(query: Record<string, any> = {}): string {
         normalized.sort,
         normalized.customRootId,
         normalized.subfolder,
+        ...(normalized.flatMode ? ["flat"] : []),
         normalized.collectionId,
         normalized.kind,
         normalized.workflowOnly ? "1" : "",
@@ -176,6 +183,7 @@ export function gridQueryHasActiveFilters(query: Record<string, any> = {}): bool
         ? normalized.viewScope
         : "";
     return !!(
+        normalized.flatMode ||
         normalized.subfolder ||
         normalized.customRootId ||
         normalized.collectionId ||

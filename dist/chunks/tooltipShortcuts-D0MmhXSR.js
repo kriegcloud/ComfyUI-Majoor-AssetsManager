@@ -1,9 +1,9 @@
-import { An as e, Hn as t, Sn as n, _n as r, an as i, dn as a, pn as o, xn as s } from "./client-Bh3d_v6Q.js";
-import { a as c, n as l } from "./graphTraversal-C94Q5bJN.js";
-import { C as u, S as d, b as f, x as p, y as m } from "./generationSectionState-CrozV9nZ.js";
-import { _ as ee, a as te, c as ne, d as re, f as ie, g as ae, h as oe, i as se, l as ce, m as le, n as ue, o as de, p as fe, r as pe, s as me, t as he, u as ge } from "./mjr-primevue-DzKZkDgl.js";
-import { t as _e } from "./mjr-vue-vendor-CNnEdoRW.js";
-//#region ui/features/viewer/floatingViewerProgress.ts
+import { An as e, Hn as t, Sn as n, _n as r, an as i, dn as a, pn as o, xn as s } from "./client-BSoNIuP2.js";
+import { a as c, n as l } from "./graphTraversal-DTdQWkn5.js";
+import { C as u, S as d, b as f, x as p, y as m } from "./generationSectionState-DkzoPQtI.js";
+import { _ as ee, a as te, c as ne, d as re, f as ie, g as ae, h as oe, i as se, l as ce, m as le, n as ue, o as de, p as fe, r as pe, s as me, t as he, u as ge } from "./mjr-primevue-C07IsEdU.js";
+import { t as _e } from "./mjr-vue-vendor-CEDOnn2t.js";
+// ui/features/viewer/floatingViewerProgress.ts
 var h = "progress-update", g = "__MJR_MFV_PROGRESS_SERVICE__";
 function ve() {
 	return typeof globalThis < "u" ? globalThis : typeof window < "u" ? window : {};
@@ -287,8 +287,7 @@ function De(e) {
 	}
 	e._progressUpdateHandler = null, e._progressCurrentNodeId = null, e._progressEl = null, e._progressNodesEl = null, e._progressStepsEl = null, e._progressTextEl = null, e._mediaProgressEl = null, e._mediaProgressTextEl = null;
 }
-//#endregion
-//#region ui/utils/dom.ts
+// ui/utils/dom.ts
 function Oe(e, t) {
 	if (!t) return null;
 	try {
@@ -317,8 +316,7 @@ async function Ae(e) {
 		return !1;
 	}
 }
-//#endregion
-//#region ui/features/viewer/workflowGraphMap/workflowGraphMapData.ts
+// ui/features/viewer/workflowGraphMap/workflowGraphMapData.ts
 var x = /* @__PURE__ */ new Map(), S = null;
 async function C(e) {
 	let t = Array.from(new Set(w(e).map((e) => D(e)).filter(Boolean)));
@@ -780,8 +778,7 @@ function nt(e, t) {
 	}
 	return r;
 }
-//#endregion
-//#region ui/vue/majoorPrimeVue.ts
+// ui/vue/majoorPrimeVue.ts
 var rt = {
 	Button: ie,
 	Checkbox: re,
@@ -806,8 +803,7 @@ function it(e) {
 		e.component(`M${t}`, n);
 	}), e;
 }
-//#endregion
-//#region ui/vue/createVueApp.ts
+// ui/vue/createVueApp.ts
 function U(e, t = void 0) {
 	let n = _e(), r = ee(e, t);
 	return r.use(n), it(r), {
@@ -860,8 +856,7 @@ function ut(e, t = "_mjrVueApp") {
 		W.delete(t);
 	}
 }
-//#endregion
-//#region ui/features/viewer/workflowSidebar/widgetAdapters.ts
+// ui/features/viewer/workflowSidebar/widgetAdapters.ts
 function dt(e, t, n = null) {
 	switch (String(e?.type || "").toLowerCase()) {
 		case "number":
@@ -957,8 +952,7 @@ function _t(e) {
 	let t = document.createElement("input");
 	return t.type = "text", t.className = "mjr-ws-input mjr-ws-readonly", t.value = e.value == null ? "" : String(e.value), t.readOnly = !0, t.tabIndex = -1, t;
 }
-//#endregion
-//#region ui/app/settings/MajoorSettingsDialog.ts
+// ui/app/settings/MajoorSettingsDialog.ts
 var K = "mjr-settings-dialog", q = "mjr-settings-dialog-style", J = "mjr:settings-dialog-visibility", Y = null, vt = {
 	Cards: {
 		icon: "pi pi-th-large",
@@ -1343,8 +1337,7 @@ function Ot(e = n()) {
 	}
 	return setTimeout(() => Y?.search?.focus?.(), 0), !0;
 }
-//#endregion
-//#region ui/app/openMajoorSettings.ts
+// ui/app/openMajoorSettings.ts
 function Q(e = n()) {
 	return Ot(e);
 }
@@ -1353,8 +1346,7 @@ try {
 } catch (e) {
 	console.debug?.(e);
 }
-//#endregion
-//#region ui/utils/tooltipShortcuts.ts
+// ui/utils/tooltipShortcuts.ts
 function $(e, t) {
 	let n = String(e || "").trim(), r = String(t || "").trim();
 	if (!r) return n;
@@ -1374,5 +1366,4 @@ function kt(e, t, n, { setAriaLabel: r = !0, ariaLabel: i = null } = {}) {
 	}
 	return a;
 }
-//#endregion
 export { Ee as C, v as D, y as E, ke as S, De as T, k as _, dt as a, Ae as b, lt as c, C as d, T as f, Me as g, D as h, J as i, ct as l, O as m, kt as n, G as o, E as p, Q as r, U as s, $ as t, ut as u, w as v, Te as w, Oe as x, je as y };
