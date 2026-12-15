@@ -1,8 +1,9 @@
-import { t as e } from "./rolldown-runtime-CGnMp29N.js";
-import { a as t, n, s as r } from "./graphTraversal-DTdQWkn5.js";
-// ui/app/settingsStore.ts
+import { t as e } from "./rolldown-runtime-Dy4uBu1J.js";
+import { a as t, n, s as r } from "./graphTraversal-C94Q5bJN.js";
+//#region ui/app/settingsStore.ts
 var i = "mjrSettings", a = "mjrMinimapSettings";
-// ui/utils/ids.ts
+//#endregion
+//#region ui/utils/ids.ts
 function o(e) {
 	try {
 		return String(e ?? "").trim();
@@ -53,7 +54,8 @@ function p(e) {
 		return "";
 	}
 }
-// ui/utils/path.ts
+//#endregion
+//#region ui/utils/path.ts
 function m(e) {
 	return String(e || "").replace(/\\/g, "/");
 }
@@ -75,7 +77,8 @@ function h(e) {
 function g(e) {
 	return /^[a-zA-Z]:\//.test(String(e || ""));
 }
-// ui/api/endpoints.ts
+//#endregion
+//#region ui/api/endpoints.ts
 var _ = 200, v = 0, y = {
 	HEALTH: "/mjr/am/health",
 	HEALTH_COUNTERS: "/mjr/am/health/counters",
@@ -93,6 +96,10 @@ var _ = 200, v = 0, y = {
 	ROOTS: "/mjr/am/roots",
 	CUSTOM_ROOTS: "/mjr/am/custom-roots",
 	CUSTOM_ROOTS_REMOVE: "/mjr/am/custom-roots/remove",
+	CUSTOM_ROOTS_VALIDATE: "/mjr/am/custom-roots/validate",
+	CUSTOM_ROOTS_BATCH: "/mjr/am/custom-roots/batch",
+	CUSTOM_ROOTS_CONFIRM: "/mjr/am/custom-roots/confirm-identity",
+	LIST_DIRS: "/mjr/sys/list-dirs",
 	BROWSER_FOLDER_OP: "/mjr/am/browser/folder-op",
 	BROWSE_FOLDER: "/mjr/sys/browse-folder",
 	FOLDER_INFO: "/mjr/am/folder-info",
@@ -341,7 +348,8 @@ function pe(e, t = "") {
 function me(e) {
 	return e ? `${y.DOWNLOAD_CLEAN}?filepath=${encodeURIComponent(e)}` : "";
 }
-// ui/api/fetchUtils.ts
+//#endregion
+//#region ui/api/fetchUtils.ts
 var he = /* @__PURE__ */ new Set([
 	"POST",
 	"PUT",
@@ -658,7 +666,8 @@ function Re({ readObsEnabled: e = () => !1, readAuthToken: t = () => "", ensureW
 		post: s
 	};
 }
-// ui/utils/ttlCache.ts
+//#endregion
+//#region ui/utils/ttlCache.ts
 function w({ ttlMs: e = 0, maxSize: t = 100, now: n = () => Date.now() } = {}) {
 	let r = /* @__PURE__ */ new Map();
 	function i() {
@@ -708,8 +717,11 @@ function w({ ttlMs: e = 0, maxSize: t = 100, now: n = () => Date.now() } = {}) {
 			c(t, n);
 			let o = r.get(e);
 			if (o) {
-				if (s(o, t, n)) r.delete(e);
-				else return o.value;
+				if (s(o, t, n)) {
+					r.delete(e);
+					return;
+				}
+				return o.value;
 			}
 		},
 		has(e) {
@@ -742,7 +754,8 @@ function w({ ttlMs: e = 0, maxSize: t = 100, now: n = () => Date.now() } = {}) {
 		}
 	};
 }
-// ui/app/comfyApiBridge.ts
+//#endregion
+//#region ui/app/comfyApiBridge.ts
 var ze = null, Be = null, Ve = 50;
 function T(e) {
 	return !!e && typeof e == "object";
@@ -987,7 +1000,8 @@ async function ct({ app: e = null, timeoutMs: t = 4e3, intervalMs: n = Ve, warnO
 	if (r && ot("waitForComfyApi", o), i) throw Error(`waitForComfyApi timeout after ${o}ms`);
 	return null;
 }
-// ui/app/hostAdapter.ts
+//#endregion
+//#region ui/app/hostAdapter.ts
 var A = null, lt = [
 	"selectionchange",
 	"selection-change",
@@ -1614,7 +1628,8 @@ function on() {
 		return console.debug?.(e), null;
 	}
 }
-// ui/app/settings/SettingsStore.ts
+//#endregion
+//#region ui/app/settings/SettingsStore.ts
 var P = /* @__PURE__ */ new Map(), sn = !1, F = null;
 function cn() {
 	try {
@@ -3518,7 +3533,7 @@ function Sn() {
 	});
 }
 function Cn() {
-	return yn ? Promise.resolve() : (bn ||= import("./i18n.generated-CezSPtOB.js").then(({ GENERATED_TRANSLATIONS: e }) => {
+	return yn ? Promise.resolve() : (bn ||= import("./i18n.generated-Dhv-ZCQc.js").then(({ GENERATED_TRANSLATIONS: e }) => {
 		xn(e);
 	}).catch((e) => {
 		console.warn("[Majoor i18n] Failed to load generated translations:", e), Sn();
@@ -3851,7 +3866,8 @@ function er() {
 function tr() {
 	Kn(), U = [], qn(), Xn(Date.now()), Jn();
 }
-// ui/app/toast.ts
+//#endregion
+//#region ui/app/toast.ts
 function nr(e) {
 	let t = String(e || "info").trim().toLowerCase();
 	return t === "warn" ? "warning" : t === "danger" ? "error" : t === "success" || t === "warning" || t === "error" ? t : "info";
@@ -4120,7 +4136,8 @@ function mr() {
 	}
 	K.clear();
 }
-// ui/api/clientAuth.ts
+//#endregion
+//#region ui/api/clientAuth.ts
 var hr = 2e3, gr = 15e3, _r = 8e3, q = "token", vr = null, J = null, yr = null, br = "", Y = w({
 	ttlMs: hr,
 	maxSize: 1
@@ -4313,7 +4330,7 @@ async function Ir({ force: e = !1, allowCookieRefresh: t = !1 } = {}) {
 	if (e && r?.ok && !r?.token && n) wr();
 	else if (e && !r?.ok) {
 		let e = jr(), t = String(e?.code || "").trim().toUpperCase();
-		t && ["NETWORK_ERROR", "INVALID_RESPONSE"].includes(t) || wr();
+		(!t || !["NETWORK_ERROR", "INVALID_RESPONSE"].includes(t)) && wr();
 	}
 	let i = Tr();
 	return !i && t && r?.ok ? !0 : i;
@@ -4321,7 +4338,8 @@ async function Ir({ force: e = !1, allowCookieRefresh: t = !1 } = {}) {
 function Lr() {
 	Y.clear();
 }
-// ui/api/clientOps.ts
+//#endregion
+//#region ui/api/clientOps.ts
 async function Rr(e) {
 	return !e || typeof e != "string" ? {
 		ok: !1,
@@ -4816,7 +4834,8 @@ async function ia({ filter: e = "incomplete", sort: t = "alignment_asc", scope: 
 async function aa(e = 8) {
 	return $(y.VECTOR_SUGGEST_COLLECTIONS, { k: Math.max(2, Math.min(20, e)) });
 }
-// ui/api/client.ts
+//#endregion
+//#region ui/api/client.ts
 var oa = /* @__PURE__ */ e({
 	VECTOR_BACKFILL_DEFAULT_POLL_INTERVAL_MS: () => da,
 	VECTOR_BACKFILL_DEFAULT_POLL_TIMEOUT_MS: () => fa,
@@ -5313,4 +5332,5 @@ async function to({ filepath: e = "", root_id: t = "", subfolder: n = "" } = {},
 	}
 	return l;
 }
+//#endregion
 export { Di as $, me as $n, Fn as $t, _i as A, Vt as An, pi as At, Ii as B, mt as Bn, Ji as Bt, Qa as C, zt as Cn, li as Ct, Na as D, kt as Dn, ti as Dt, ja as E, Jt as En, gi as Et, zi as F, xt as Fn, $i as Ft, ii as G, Ge as Gn, sr as Gt, Jr as H, _t as Hn, aa as Ht, Wi as I, St as In, Yi as It, oi as J, st as Jn, Bn as Jt, ni as K, We as Kn, mr as Kt, ki as L, ht as Ln, ta as Lt, yi as M, Yt as Mn, wi as Mt, Ui as N, Qt as Nn, Ur as Nt, za as O, Zt as On, Hr as Ot, Ri as P, N as Pn, Ei as Pt, ei as Q, re as Qn, er as Qt, Xr as R, vt as Rn, Xi as Rt, Ja as S, Ct as Sn, Br as St, Ma as T, qt as Tn, $r as Tt, ui as U, Tt as Un, kr as Ut, Wr as V, ut as Vn, Qi as Vt, si as W, D as Wn, Or as Wt, Oi as X, y as Xn, $n as Xt, Qr as Y, w as Yn, tr as Yt, hi as Z, le as Zn, Qn as Zt, Ka as _, jt as _n, Yr as _t, Q as a, H as an, ae as ar, Hi as at, Ha as b, dt as bn, ai as bt, Pa as c, yt as cn, se as cr, vi as ct, Ia as d, en as dn, u as dr, xi as dt, In as en, ne as er, Vr as et, Ra as f, Wt as fn, f as fr, Mi as ft, Za as g, on as gn, Gr as gt, Ba as h, Bt as hn, i as hr, qr as ht, Ua as i, Pn as in, oe as ir, ra as it, bi as j, Ot as jn, Fi as jt, Gi as k, gt as kn, Si as kt, eo as l, Ht as ln, m as lr, Ki as lt, Ya as m, $t as mn, a as mr, Zr as mt, Ga as n, Nn as nn, S as nr, Ci as nt, Fa as o, I as on, ee as or, Ai as ot, Xa as p, Et as pn, p as pr, ji as pt, zr as q, ct as qn, ir as qt, Va as r, V as rn, te as rr, fi as rt, La as s, bt as sn, x as sr, Li as st, oa as t, Mn as tn, ce as tr, Ti as tt, to as u, an as un, l as ur, Vi as ut, Wa as v, ft as vn, di as vt, Aa as w, pt as wn, Rr as wt, qa as x, wt as xn, ri as xt, $ as y, Mt as yn, ci as yt, qi as z, Xt as zn, Zi as zt };

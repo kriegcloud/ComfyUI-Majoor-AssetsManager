@@ -21,7 +21,7 @@ from mjr_am_backend.config import (
     get_tool_paths,
     set_index_directory_override,
 )
-from mjr_am_backend.custom_roots import resolve_custom_root
+from mjr_am_backend.custom_roots import resolve_custom_root, storage_location_warnings
 from mjr_am_backend.runtime_activity import (
     get_runtime_activity_status,
     mark_generation_finished,
@@ -938,7 +938,10 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
                 Result.Err(user_auth.code or "AUTH_REQUIRED", user_auth.error or "Authentication required"),
                 status=401,
             )
-        return _json_response(Result.Ok({"index_directory": get_runtime_index_dir()}))
+        index_dir = get_runtime_index_dir()
+        return _json_response(
+            Result.Ok({"index_directory": index_dir, "storage_warnings": storage_location_warnings(index_dir)})
+        )
 
     @routes.post("/mjr/am/settings/index-directory")
     async def update_index_directory_setting(request):
@@ -979,10 +982,12 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
             logger.warning("Failed to persist index directory override: %s", exc)
             return _json_response(Result.Err("DB_ERROR", "Failed to persist index directory override"))
 
+        effective_dir = new_value or get_runtime_index_dir()
         response_result = Result.Ok(
             {
-                "index_directory": new_value or get_runtime_index_dir(),
+                "index_directory": effective_dir,
                 "requires_restart": True,
+                "storage_warnings": storage_location_warnings(effective_dir),
             }
         )
         svc, _ = await _require_services()

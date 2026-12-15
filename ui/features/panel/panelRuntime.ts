@@ -602,6 +602,18 @@ async function _mountPanelRuntimeImpl(container: any, { useComfyThemeUI = true, 
         customRemoveBtn,
     });
     try {
+        // "Add indexed folder" header button (every tab) and other entry points.
+        window.addEventListener(
+            "mjr:add-indexed-folders",
+            () => {
+                customRootsController.openAddDialog().catch((e: unknown) => console.debug?.(e));
+            },
+            { signal: panelLifecycleAC?.signal },
+        );
+    } catch (e) {
+        console.debug?.(e);
+    }
+    try {
         window.addEventListener(
             "mjr:custom-roots-changed",
             async (e: Event) => {

@@ -1,11 +1,12 @@
-import { Gt as e, Zn as t, an as n, d as r, l as i, o as a, or as o, w as s } from "./client-CpKyshuF.js";
-import { a as c, i as l, r as u } from "./floatingViewerManager-CbMjv_RE.js";
-import { w as d } from "./minimap-DrA0eQ6Z.js";
-import { i as f, r as p, t as ee } from "./events-1iwo5blr.js";
-import { a as m, i as h, n as g, r as _, t as te } from "./TagsEditor-DAzCscji.js";
-import { $ as ne, A as v, B as re, C as y, D as b, E as x, H as S, J as ie, K as C, M as w, O as T, P as E, Q as D, S as O, T as k, U as A, V as ae, W as j, X as M, Y as N, b as oe, gt as P, ht as F, j as I, k as L, lt as se, mt as R, ot as ce, pt as z, q as B, rt as le, st as V, w as ue, z as H } from "./mjr-primevue-C07IsEdU.js";
-import { C as U, _ as W, a as de, b as fe, c as G, d as pe, f as me, g as he, h as ge, i as _e, l as ve, m as ye, n as be, o as K, p as xe, r as Se, s as q, t as Ce, u as we, v as Te, x as Ee, y as De } from "./genInfo-DqqWG5DL.js";
-// ui/vue/components/viewer/FloatingViewerHost.vue
+import { Gt as e, Zn as t, an as n, d as r, l as i, o as a, or as o, w as s } from "./client-1ewKyKiZ.js";
+import { a as c, i as l, r as u } from "./floatingViewerManager-DA46dOFu.js";
+import { w as d } from "./minimap-Ceu0C0sf.js";
+import { i as f, r as p, t as ee } from "./events-CKNQKBLk.js";
+import { a as m, i as h, n as g, r as _, t as te } from "./TagsEditor-BUT_tw1s.js";
+import { $ as ne, A as v, B as re, C as y, D as b, E as x, H as S, J as ie, K as C, M as w, O as T, P as E, Q as D, S as O, T as k, U as A, V as ae, W as j, X as M, Y as N, b as oe, gt as P, ht as F, j as I, k as L, lt as se, mt as R, ot as ce, pt as z, q as B, rt as le, st as V, w as ue, z as H } from "./mjr-primevue-DzKZkDgl.js";
+import { C as U, _ as W, a as de, b as fe, c as G, d as pe, f as me, g as he, h as ge, i as _e, l as ve, m as ye, n as be, o as K, p as xe, r as Se, s as q, t as Ce, u as we, v as Te, x as Ee, y as De } from "./genInfo-DSp1e-hO.js";
+//#endregion
+//#region ui/vue/components/viewer/FloatingViewerHost.vue
 var Oe = /* @__PURE__ */ E({
 	__name: "FloatingViewerHost",
 	setup(e) {
@@ -107,7 +108,8 @@ async function Ne(e) {
 		return null;
 	}
 }
-// ui/features/viewer/studio/studioViewerState.ts
+//#endregion
+//#region ui/features/viewer/studio/studioViewerState.ts
 var Q = ce({
 	open: !1,
 	assets: [],
@@ -133,7 +135,8 @@ function Le(e) {
 function Re(e) {
 	Le(Q.index + e);
 }
-// ui/vue/components/viewer/studio/StudioFxDefs.vue?vue&type=script&setup=true&lang.ts
+//#endregion
+//#region ui/vue/components/viewer/studio/StudioFxDefs.vue?vue&type=script&setup=true&lang.ts
 var ze = {
 	class: "mjr-studio-fx-defs",
 	width: "0",
@@ -1430,8 +1433,11 @@ var ze = {
 		}
 		async function qe() {
 			let t = await Ne(ze()), r = window.ClipboardItem;
-			if (!t || !r || !navigator.clipboard?.write) e(n("viewer.studio.copyFailed", "Could not copy this image"), "error");
-			else try {
+			if (!t || !r || !navigator.clipboard?.write) {
+				e(n("viewer.studio.copyFailed", "Could not copy this image"), "error");
+				return;
+			}
+			try {
 				await navigator.clipboard.write([new r({ "image/png": t })]), e(n("viewer.studio.copied", "Copied to clipboard"), "success");
 			} catch (t) {
 				console.debug?.(t), e(n("viewer.studio.copyFailed", "Could not copy this image"), "error");
@@ -1513,13 +1519,17 @@ var ze = {
 			let r = B.value;
 			if (!r) return;
 			let i = Math.max(0, Math.min(5, t)), a = await s(r, i);
-			a?.ok ? (r.rating = i, N.value = N.value ? {
+			if (!a?.ok) {
+				e(a?.error || n("toast.ratingUpdateFailed", "Rating update failed"), "error");
+				return;
+			}
+			r.rating = i, N.value = N.value ? {
 				...N.value,
 				rating: i
 			} : r, window.dispatchEvent(new CustomEvent(ee, { detail: {
 				assetId: r.id == null ? "" : String(r.id),
 				rating: i
-			} }))) : e(a?.error || n("toast.ratingUpdateFailed", "Rating update failed"), "error");
+			} }));
 		}
 		function ot(e) {
 			return !!e?.closest?.("input, textarea, select, [contenteditable='true']");
@@ -1986,4 +1996,5 @@ var ze = {
 		}), (e, t) => (j(), L(y, null, [w(vn), w(Oe)], 64));
 	}
 });
+//#endregion
 export { yn as default };

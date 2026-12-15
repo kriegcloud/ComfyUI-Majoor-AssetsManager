@@ -3,6 +3,10 @@ import { ENDPOINTS } from "../../api/endpoints.js";
 import { comfyConfirm } from "../../app/dialogs.js";
 import { comfyToast } from "../../app/toast.js";
 import { t } from "../../app/i18n.js";
+import {
+    customRootDisplayName,
+    ensureCustomRootIdentity,
+} from "./controllers/customRootsController.js";
 
 /**
  * Binds the pinned-folders popover.
@@ -32,11 +36,14 @@ export function bindPinnedFolders({
         const id = String(root?.id || "").trim();
         if (!id) return null;
         const path = String(root?.path || "").trim();
-        const label = String(root?.name || path || id).trim();
+        const label = String(root?.label || root?.name || path || id).trim();
         return {
             id,
-            label: label || id,
+            label: customRootDisplayName({ ...root, label: label || id }),
+            name: label || id,
             path,
+            offline: Boolean(root?.offline),
+            needs_confirmation: Boolean(root?.needs_confirmation),
         };
     };
 
@@ -58,7 +65,19 @@ export function bindPinnedFolders({
     const openPinnedFolder = async (root: any) => {
         const id = String(root?.id || "").trim();
         if (!id) return;
-        const label = String(root?.label || root?.path || id).trim();
+        const label = String(root?.name || root?.label || root?.path || id).trim();
+        const confirmed = await ensureCustomRootIdentity(
+            { ...root, label },
+            { post, ENDPOINTS, comfyConfirm, comfyToast },
+        );
+        if (!confirmed) return;
+        if (root?.needs_confirmation) {
+            try {
+                await customRootsController?.refreshCustomRoots?.(id);
+            } catch (e) {
+                console.debug?.(e);
+            }
+        }
 
         state.scope = "custom";
         try {
@@ -104,7 +123,7 @@ export function bindPinnedFolders({
 
         const id = String(root?.id || "").trim();
         if (!id) return;
-        const label = String(root?.label || root?.path || id).trim();
+        const label = String(root?.name || root?.label || root?.path || id).trim();
         const ok = await comfyConfirm(
             t("dialog.unpinFolder", 'Unpin folder "{name}"?', { name: label }),
         );

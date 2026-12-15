@@ -1037,6 +1037,8 @@ function _buildFolderItems({ asset, gridContainer, panelState }: { asset?: any; 
                 t("dialog.browserRootLabelOptional"),
                 String(asset?.filename || ""),
             );
+            // Cancelling the label prompt cancels pinning (no registration request).
+            if (label === null || label === undefined) return;
             const res = await post(ENDPOINTS.CUSTOM_ROOTS, {
                 path: folderPath,
                 label: String(label || "").trim() || undefined,

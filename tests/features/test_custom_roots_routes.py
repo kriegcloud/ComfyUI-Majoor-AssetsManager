@@ -90,6 +90,7 @@ async def test_browse_folder_tkinter_unavailable(monkeypatch):
     monkeypatch.setattr(m, "_is_loopback_request", lambda _request: True)
     monkeypatch.setattr(m, "tk", None)
     monkeypatch.setattr(m, "filedialog", None)
+    monkeypatch.setattr(m, "_native_dialog_command", lambda _title: None)
 
     req = make_mocked_request("POST", "/mjr/sys/browse-folder", app=app)
     match = await app.router.resolve(req)

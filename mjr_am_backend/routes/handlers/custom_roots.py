@@ -3,6 +3,7 @@ Custom roots management endpoints.
 """
 
 import asyncio
+import contextlib
 import errno
 import os
 import shutil
@@ -16,9 +17,13 @@ from mjr_am_backend.adapters.comfy_core import get_input_directory
 from mjr_am_backend.config import OUTPUT_ROOT, get_runtime_output_root
 from mjr_am_backend.custom_roots import (
     add_custom_root,
+    add_custom_roots_batch,
+    confirm_custom_root_identity,
     list_custom_roots,
     remove_custom_root,
     resolve_custom_root,
+    storage_location_warnings,
+    validate_custom_root_candidates,
 )
 from mjr_am_backend.shared import Result, get_logger, sanitize_error_message
 from mjr_am_shared.runtime_env import get_env
@@ -313,8 +318,126 @@ def _folder_entry_stats(entry) -> dict | None:
     return None
 
 
+
+_NATIVE_DIALOG_TIMEOUT_S = 600.0
+_LIST_DIRS_MAX_ENTRIES = 2000
+
+
+def _native_dialog_command(title: str) -> list[str] | None:
+    """Return a desktop folder-picker command when one is installed (Linux)."""
+    if not sys.platform.startswith("linux"):
+        return None
+    start = str(Path.home())
+    kdialog = shutil.which("kdialog")
+    if kdialog:
+        return [kdialog, "--title", title, "--getexistingdirectory", start]
+    zenity = shutil.which("zenity")
+    if zenity:
+        return [zenity, "--file-selection", "--directory", f"--title={title}", f"--filename={start}/"]
+    return None
+
+
+async def _run_native_folder_dialog(command: list[str]) -> Result:
+    """Run a desktop picker without blocking the event loop."""
+    try:
+        proc = await asyncio.create_subprocess_exec(
+            *command,
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+    except Exception as exc:
+        logger.warning("Native folder dialog failed to start: %s", exc)
+        return Result.Err("NATIVE_DIALOG_ERROR", "Folder picker could not start")
+    try:
+        stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=_NATIVE_DIALOG_TIMEOUT_S)
+    except asyncio.TimeoutError:
+        with contextlib.suppress(ProcessLookupError):
+            proc.kill()
+        return Result.Err("CANCELLED", "Folder picker timed out")
+    picked = (stdout or b"").decode("utf-8", errors="replace").strip()
+    if proc.returncode == 0 and picked:
+        return Result.Ok({"path": picked, "picker": Path(command[0]).name})
+    if proc.returncode in (0, 1):
+        return Result.Err("CANCELLED", "Selection cancelled")
+    return Result.Err("NATIVE_DIALOG_ERROR", "Folder picker failed")
+
+
+def _list_dir_shortcuts() -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    candidates = [("Home", Path.home())]
+    user = os.environ.get("USER") or ""
+    if sys.platform.startswith("linux"):
+        if user:
+            candidates.append(("Removable media", Path("/run/media") / user))
+        candidates += [("Media", Path("/media")), ("Mounts", Path("/mnt"))]
+    elif sys.platform == "darwin":
+        candidates.append(("Volumes", Path("/Volumes")))
+    elif os.name == "nt":
+        for letter in "CDEFGHIJKLMNOPQRSTUVWXYZ":
+            candidates.append((f"{letter}:", Path(f"{letter}:\\")))
+    for label, path in candidates:
+        try:
+            if path.is_dir() and str(path) not in seen:
+                seen.add(str(path))
+                out.append({"label": label, "path": str(path)})
+        except Exception:
+            continue
+    return out
+
+
+def _list_subdirectories(raw_path: str, *, show_hidden: bool) -> Result:
+    text = str(raw_path or "").strip() or str(Path.home())
+    if "\x00" in text or not os.path.isabs(os.path.expanduser(text)):
+        return Result.Err("INVALID_INPUT", "Use an absolute path")
+    try:
+        base = Path(text).expanduser().resolve(strict=True)
+    except Exception:
+        return Result.Err("DIR_NOT_FOUND", f"Directory not found: {text}")
+    if not base.is_dir():
+        return Result.Err("NOT_A_DIRECTORY", f"Not a directory: {base}")
+    entries: list[dict[str, str]] = []
+    truncated = False
+    try:
+        with os.scandir(base) as it:
+            for entry in it:
+                name = entry.name
+                if not show_hidden and name.startswith("."):
+                    continue
+                try:
+                    if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                        continue
+                except OSError:
+                    continue
+                if len(entries) >= _LIST_DIRS_MAX_ENTRIES:
+                    truncated = True
+                    break
+                entries.append({"name": name, "path": str(base / name)})
+    except PermissionError:
+        return Result.Err("PERMISSION_DENIED", f"Cannot read {base}")
+    except OSError as exc:
+        return Result.Err("OFFLINE", f"Cannot read {base}: {exc.strerror or exc}")
+    entries.sort(key=lambda e: e["name"].lower())
+    parent = str(base.parent) if base.parent != base else ""
+    return Result.Ok(
+        {
+            "path": str(base),
+            "parent": parent,
+            "entries": entries,
+            "truncated": truncated,
+            "shortcuts": _list_dir_shortcuts(),
+        }
+    )
+
+
 def register_custom_roots_routes(routes: web.RouteTableDef) -> None:
     """Register custom root directory routes."""
+    try:
+        for warning in storage_location_warnings():
+            logger.warning("%s", warning.get("message"))
+    except Exception:
+        logger.debug("storage location check skipped", exc_info=True)
 
     async def _audit_custom_root_write(
         request: web.Request,
@@ -412,10 +535,16 @@ def register_custom_roots_routes(routes: web.RouteTableDef) -> None:
         if not allowed:
             return _json_response(Result.Err("RATE_LIMIT", "Too many browse requests", retry_after=retry_after))
 
-        # Check if tkinter is available
+        # Prefer tkinter where it exists; otherwise use a desktop picker
+        # (kdialog/zenity) run as a subprocess so the event loop stays free.
         if tk is None or filedialog is None:
-            logger.error("Tkinter is not available in this environment")
-            return _json_response(Result.Err("TKINTER_UNAVAILABLE", "Tkinter is not available"))
+            command = _native_dialog_command("Select folders for Majoor to index")
+            if command is None:
+                logger.info("Tkinter and desktop folder pickers are unavailable")
+                return _json_response(Result.Err("TKINTER_UNAVAILABLE", "Tkinter is not available"))
+            if sys.platform.startswith("linux") and not (get_env("DISPLAY") or get_env("WAYLAND_DISPLAY")):
+                return _json_response(Result.Err("HEADLESS_ENV", "No display available for folder browser"))
+            return _json_response(await _run_native_folder_dialog(command))
 
         # Check if we're in a headless environment (Linux only).
         # macOS does not rely on DISPLAY for native dialogs.
@@ -527,6 +656,97 @@ def register_custom_roots_routes(routes: web.RouteTableDef) -> None:
             path=root_path or "",
             cleanup=cleanup_report or {},
         )
+        return _json_response(result)
+
+    async def _guard_write(request, *, loopback: bool = False, limit_key: str | None = None):
+        csrf = _csrf_error(request)
+        if csrf:
+            return _json_response(Result.Err("CSRF", csrf))
+        auth = _require_write_access(request)
+        if not auth.ok:
+            return _json_response(auth)
+        if loopback and not _is_loopback_request(request):
+            return _json_response(
+                Result.Err("FORBIDDEN", "Folder browsing is only available from the local ComfyUI host"),
+                status=403,
+            )
+        if limit_key:
+            allowed, retry_after = _check_rate_limit(request, limit_key, max_requests=60, window_seconds=60)
+            if not allowed:
+                return _json_response(Result.Err("RATE_LIMIT", "Too many requests", retry_after=retry_after))
+        return None
+
+    @routes.post("/mjr/sys/list-dirs")
+    async def post_list_dirs(request):
+        """List subdirectories for the in-panel folder picker (loopback only)."""
+        denied = await _guard_write(request, loopback=True, limit_key="list_dirs")
+        if denied is not None:
+            return denied
+        body_res = await _read_json(request)
+        if not body_res.ok:
+            return _json_response(body_res)
+        body = body_res.data or {}
+        result = await asyncio.to_thread(
+            _list_subdirectories, str(body.get("path") or ""), show_hidden=bool(body.get("show_hidden"))
+        )
+        return _json_response(result)
+
+    @routes.post("/mjr/am/custom-roots/validate")
+    async def post_custom_roots_validate(request):
+        """Classify candidate folders; never changes state."""
+        denied = await _guard_write(request, limit_key="custom_root_validate")
+        if denied is not None:
+            return denied
+        body_res = await _read_json(request)
+        if not body_res.ok:
+            return _json_response(body_res)
+        items = (body_res.data or {}).get("items")
+        return _json_response(await asyncio.to_thread(validate_custom_root_candidates, items))
+
+    @routes.post("/mjr/am/custom-roots/batch")
+    async def post_custom_roots_batch(request):
+        """Register every valid candidate in one write, then start their scans."""
+        denied = await _guard_write(request)
+        if denied is not None:
+            return denied
+        body_res = await _read_json(request)
+        if not body_res.ok:
+            return _json_response(body_res)
+        items = (body_res.data or {}).get("items")
+        result = await asyncio.to_thread(add_custom_roots_batch, items)
+        if result.ok and isinstance(result.data, dict):
+            for row in result.data.get("added") or []:
+                root_path = str(row.get("path") or "")
+                root_id = str(row.get("id") or "")
+                await _attach_custom_root_watcher(root_path, root_id)
+                await _kickoff_custom_root_scan(root_path, root_id)
+        added = (result.data or {}).get("added") if isinstance(result.data, dict) else None
+        await _audit_custom_root_write(
+            request,
+            "custom_root_batch_add",
+            "custom_root:batch",
+            result,
+            added=[str(r.get("id") or "") for r in (added or [])],
+        )
+        return _json_response(result)
+
+    @routes.post("/mjr/am/custom-roots/confirm-identity")
+    async def post_custom_roots_confirm_identity(request):
+        """Accept the drive now mounted at an indexed folder's path and resume it."""
+        denied = await _guard_write(request)
+        if denied is not None:
+            return denied
+        body_res = await _read_json(request)
+        if not body_res.ok:
+            return _json_response(body_res)
+        body = body_res.data or {}
+        rid = str(body.get("id") or body.get("root_id") or "")
+        result = await asyncio.to_thread(confirm_custom_root_identity, rid)
+        if result.ok and isinstance(result.data, dict) and not result.data.get("needs_confirmation"):
+            root_path = str(result.data.get("path") or "")
+            await _attach_custom_root_watcher(root_path, rid)
+            await _kickoff_custom_root_scan(root_path, rid)
+        await _audit_custom_root_write(request, "custom_root_confirm_identity", f"custom_root:{rid or 'unknown'}", result)
         return _json_response(result)
 
     @routes.get("/mjr/am/custom-view")

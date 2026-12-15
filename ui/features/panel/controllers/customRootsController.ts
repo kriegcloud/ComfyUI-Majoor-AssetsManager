@@ -1,12 +1,46 @@
 import { t } from "../../../app/i18n.js";
 import { createPanelStateBridge } from "../../../stores/panelStateBridge.js";
+import { openIndexedFoldersDialog } from "../indexedFoldersDialog.js";
+
+/** Display name for an indexed folder, with its drive state when not online. */
+export function customRootDisplayName(root: any): string {
+    const base = String(root?.label || root?.name || root?.path || root?.id || "");
+    if (root?.needs_confirmation) return `${base} (${t("label.confirmDrive", "confirm drive")})`;
+    if (root?.offline) return `${base} (${t("label.offline", "offline")})`;
+    return base;
+}
+
+/**
+ * Ask before using a folder whose drive is unidentified or different (D24).
+ * Returns true when the folder can be opened.
+ */
+export async function ensureCustomRootIdentity(
+    root: any,
+    { post, ENDPOINTS, comfyConfirm, comfyToast }: Record<string, any>,
+): Promise<boolean> {
+    if (!root?.needs_confirmation) return true;
+    const ok = await comfyConfirm(
+        t(
+            "dialog.confirmDrive",
+            `A different or unidentified drive is mounted at "${root.path}". Index it as "${root.label || root.path}"?`,
+            { path: root.path, name: root.label || root.path },
+        ),
+        t("dialog.customFoldersTitle", "Majoor: Browser Folders"),
+    );
+    if (!ok) return false;
+    const res = await post(ENDPOINTS.CUSTOM_ROOTS_CONFIRM, { id: root.id });
+    if (!res?.ok) {
+        comfyToast(res?.error || t("toast.confirmDriveFailed", "Could not confirm the drive"), "error");
+        return false;
+    }
+    return true;
+}
 
 export function createCustomRootsController({
     state,
     customSelect,
     customRemoveBtn,
     comfyConfirm,
-    comfyPrompt,
     comfyToast,
     get,
     post,
@@ -20,6 +54,8 @@ export function createCustomRootsController({
         "customRootLabel",
         "currentFolderRelativePath",
     ]);
+
+    let knownRoots: any[] = [];
 
     const setCustomRootLabel = (value: any) => {
         write("customRootLabel", String(value || ""));
@@ -42,6 +78,7 @@ export function createCustomRootsController({
         try {
             const json = await get(ENDPOINTS.CUSTOM_ROOTS);
             const roots = json && json.ok && Array.isArray(json.data) ? json.data : [];
+            knownRoots = roots;
             customSelect.innerHTML = "";
 
             const placeholder = document.createElement("option");
@@ -52,7 +89,7 @@ export function createCustomRootsController({
             roots.forEach((r: any) => {
                 const opt = document.createElement("option");
                 opt.value = r.id;
-                opt.textContent = r.name || r.path || r.id;
+                opt.textContent = customRootDisplayName(r);
                 customSelect.appendChild(opt);
             });
 
@@ -86,6 +123,39 @@ export function createCustomRootsController({
         }
     };
 
+    /**
+     * Open the Add indexed folders dialog. Cancelling sends no registration
+     * request; on success the first added folder becomes the selected root.
+     */
+    let dialogOpen = false;
+    const openAddDialog = async () => {
+        if (dialogOpen) return null;
+        dialogOpen = true;
+        let result;
+        try {
+            result = await openIndexedFoldersDialog({ post, ENDPOINTS });
+        } finally {
+            dialogOpen = false;
+        }
+        if (!result || !result.added.length) return null;
+        const preferredId = String(result.added[0]?.id || "").trim() || null;
+        await refreshCustomRoots(preferredId);
+        try {
+            await onRootChanged?.(state);
+        } catch (e) {
+            console.debug?.(e);
+        }
+        await reloadGrid();
+        const count = result.added.length;
+        comfyToast(
+            count === 1
+                ? t("toast.folderAdded", "Folder added")
+                : t("toast.foldersAdded", `${count} folders added; indexing started`, { count }),
+            "success",
+        );
+        return result;
+    };
+
     const bind = ({ customAddBtn, customRemoveBtn }: { customAddBtn: any; customRemoveBtn: any }) => {
         const disposers: any[] = [];
         const addManagedListener = (target: any, event: any, handler: any) => {
@@ -107,6 +177,20 @@ export function createCustomRootsController({
         const onCustomRootChange = async () => {
             // Only update state if not disabled (not in loading/error state)
             if (!customSelect.disabled) {
+                const picked = knownRoots.find((r: any) => r?.id === customSelect.value);
+                if (picked?.needs_confirmation) {
+                    const confirmed = await ensureCustomRootIdentity(picked, {
+                        post,
+                        ENDPOINTS,
+                        comfyConfirm,
+                        comfyToast,
+                    });
+                    if (!confirmed) {
+                        customSelect.value = read("customRootId", "");
+                        return;
+                    }
+                    await refreshCustomRoots(picked.id);
+                }
                 write("customRootId", customSelect.value || "");
                 try {
                     const sel = customSelect.options[customSelect.selectedIndex];
@@ -131,49 +215,7 @@ export function createCustomRootsController({
             customAddBtn.title = t("btn.add", "Add");
         }
         const onCustomAddClick = async () => {
-            let pickedPath = "";
-            try {
-                const browseRes = await post(ENDPOINTS.BROWSE_FOLDER, {});
-                if (browseRes?.ok) {
-                    pickedPath = String(browseRes?.data?.path || "").trim();
-                }
-            } catch (e) {
-                console.debug?.(e);
-            }
-            if (!pickedPath) {
-                const manual = await comfyPrompt(
-                    t("dialog.enterFolderPath", "Enter folder path"),
-                    "",
-                );
-                pickedPath = String(manual || "").trim();
-            }
-            if (!pickedPath) return;
-
-            const label = await comfyPrompt(
-                t("dialog.folderLabelOptional", "Folder label (optional)"),
-                "",
-            );
-            const createRes = await post(ENDPOINTS.CUSTOM_ROOTS, {
-                path: pickedPath,
-                label: String(label || "").trim() || undefined,
-            });
-            if (!createRes?.ok) {
-                comfyToast(
-                    createRes?.error || t("toast.failedAddFolder", "Failed to add browser folder"),
-                    "error",
-                );
-                return;
-            }
-
-            const preferredId = String(createRes?.data?.id || "").trim() || null;
-            await refreshCustomRoots(preferredId);
-            try {
-                await onRootChanged?.(state);
-            } catch (e) {
-                console.debug?.(e);
-            }
-            await reloadGrid();
-            comfyToast(t("toast.folderAdded", "Folder added"), "success");
+            await openAddDialog();
         };
         addManagedListener(customAddBtn, "click", onCustomAddClick);
 
@@ -243,5 +285,5 @@ export function createCustomRootsController({
         };
     };
 
-    return { refreshCustomRoots, bind };
+    return { refreshCustomRoots, bind, openAddDialog };
 }

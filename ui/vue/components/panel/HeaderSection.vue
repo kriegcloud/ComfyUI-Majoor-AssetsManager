@@ -440,6 +440,10 @@ function handleMfvVisibility(event: Event) {
     mfvVisible.value = Boolean((event as CustomEvent)?.detail?.visible);
 }
 
+function onAddIndexedFolder() {
+    window.dispatchEvent(new CustomEvent("mjr:add-indexed-folders"));
+}
+
 function handleMfvToggle() {
     window.dispatchEvent(new CustomEvent(EVENTS.MFV_TOGGLE));
 }
@@ -744,6 +748,20 @@ defineExpose({
                         @click="handleMfvToggle"
                     >
                         <i :class="mfvIconClass" aria-hidden="true" />
+                    </MButton>
+
+                    <MButton
+                        type="button"
+                        class="mjr-icon-btn mjr-add-indexed-folder-btn"
+                        data-testid="mjr-add-indexed-folder"
+                        severity="secondary"
+                        text
+                        rounded
+                        :title="t('tooltip.addIndexedFolder', 'Add indexed folder')"
+                        :aria-label="t('tooltip.addIndexedFolder', 'Add indexed folder')"
+                        @click="onAddIndexedFolder"
+                    >
+                        <i class="pi pi-plus-circle" aria-hidden="true" />
                     </MButton>
 
                     <div class="mjr-popover-anchor">

@@ -125,7 +125,8 @@ def _is_path_allowed_custom(candidate: Path | None) -> bool:
         return False
     for item in custom.data or []:
         root_path = item.get("path") if isinstance(item, dict) else None
-        if not root_path:
+        if not root_path or item.get("needs_confirmation"):
+            # An unconfirmed drive at a registered path is not trusted (D24).
             continue
         try:
             root = Path(str(root_path)).resolve(strict=False)
