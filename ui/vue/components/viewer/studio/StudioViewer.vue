@@ -75,6 +75,18 @@ const imageStage = ref<InstanceType<typeof StudioImageStage> | null>(null);
 const player = ref<InstanceType<typeof StudioPlayer> | null>(null);
 const toolRail = ref<InstanceType<typeof StudioToolRail> | null>(null);
 const inspectorOpen = ref(true);
+const inspectorExpanded = ref(false);
+const inspectorSizeLabel = computed(() =>
+    inspectorExpanded.value
+        ? t("viewer.studio.restoreInspector", "Restore Generation info (Shift+Tab)")
+        : t("viewer.studio.expandInspector", "Expand Generation info (Shift+Tab)"),
+);
+
+function toggleInspectorSize() {
+    inspectorExpanded.value = !inspectorOpen.value || !inspectorExpanded.value;
+    inspectorOpen.value = true;
+}
+
 const tab = ref<InspectorTab>("generation");
 const checker = ref(false);
 const zoom = ref(1);
@@ -438,6 +450,7 @@ function onKeydown(event: KeyboardEvent) {
     else if ((key === "m" || key === "M") && isMedia) player.value?.toggleMute?.();
     else if (key === "]" && isMedia) player.value?.cycleRate?.(1);
     else if (key === "[" && isMedia) player.value?.cycleRate?.(-1);
+    else if (key === "Tab" && event.shiftKey) toggleInspectorSize();
     else if (key === "Tab") inspectorOpen.value = !inspectorOpen.value;
     else if (key === "f" || key === "F") toggleFullscreen();
     else if ((key === "+" || key === "=") && kind.value === "image")
@@ -478,7 +491,10 @@ function thumbUrl(a: any): string {
             v-if="studioViewerState.open"
             ref="overlay"
             class="mjr-assets-manager mjr-studio"
-            :class="{ 'is-inspector-closed': !inspectorOpen }"
+            :class="{
+                'is-inspector-closed': !inspectorOpen,
+                'is-inspector-expanded': inspectorOpen && inspectorExpanded,
+            }"
             role="dialog"
             aria-modal="true"
             :aria-label="t('viewer.studio.title', 'Viewer')"
@@ -594,6 +610,21 @@ function thumbUrl(a: any): string {
                         @click="inspectorOpen = !inspectorOpen"
                     >
                         <i class="pi pi-info-circle" aria-hidden="true" />
+                    </MButton>
+                    <MButton
+                        v-if="inspectorOpen"
+                        type="button"
+                        class="mjr-studio-btn mjr-studio__resize-inspector"
+                        :title="inspectorSizeLabel"
+                        :aria-label="inspectorSizeLabel"
+                        aria-keyshortcuts="Shift+Tab"
+                        @click="toggleInspectorSize"
+                    >
+                        <i
+                            class="pi"
+                            :class="inspectorExpanded ? 'pi-angle-double-right' : 'pi-angle-double-left'"
+                            aria-hidden="true"
+                        />
                     </MButton>
                     <MButton
                         type="button"

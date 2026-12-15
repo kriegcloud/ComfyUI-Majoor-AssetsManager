@@ -1,9 +1,9 @@
-import { C as e, Gt as t, Lt as n, O as r, Rt as i, Sn as a, T as o, Xn as s, an as c, c as l, ct as u, f as d, fn as f, fr as p, h as m, m as h, mr as g, pr as _, r as v, un as y, v as b, w as x, y as S } from "./client-C_aDe_On.js";
-import { t as C } from "./floatingViewerManager-DZNNJ-i_.js";
-import { F as w, M as ee, c as T, d as E, g as D, j as te, l as O, n as ne, o as k, s as A, t as re, u as j, v as ie, y as M } from "./minimap-BNQe-C6H.js";
+import { C as e, Gt as t, Lt as n, O as r, Rt as i, Sn as a, T as o, Xn as s, an as c, c as l, ct as u, f as d, fn as f, fr as p, h as m, m as h, mr as g, pr as _, r as v, un as y, v as b, w as x, y as S } from "./client-Bol340Aa.js";
+import { t as C } from "./floatingViewerManager-Bdj9FX2F.js";
+import { F as w, M as ee, c as T, d as E, g as D, j as te, l as O, n as ne, o as k, s as A, t as re, u as j, v as ie, y as M } from "./minimap-B9DpnGsj.js";
 import { n as N, t as ae } from "./events-CKNQKBLk.js";
-import { $ as oe, B as se, C as P, D as ce, E as F, H as le, J as ue, K as I, M as L, O as R, P as z, Q as B, S as de, T as V, V as fe, W as H, X as U, b as pe, gt as W, ht as G, j as me, k as K, mt as he, ot as ge, pt as q, st as J, y as _e } from "./mjr-primevue-ZpP4_l9O.js";
-import { n as ve, r as ye } from "./mjr-vue-vendor-5e5iny-0.js";
+import { $ as oe, B as se, C as P, D as ce, E as F, H as le, J as ue, K as I, M as L, O as R, P as z, Q as B, S as de, T as V, V as fe, W as H, X as U, b as pe, gt as W, ht as G, j as me, k as K, mt as he, ot as ge, pt as q, st as J, y as _e } from "./mjr-primevue-DzKZkDgl.js";
+import { n as ve, r as ye } from "./mjr-vue-vendor-CNnEdoRW.js";
 import { t as be } from "./viewerOpenRequest-C4oY5rzd.js";
 //#region ui/features/status/AssetStatusDotTheme.ts
 function Y(e) {
@@ -1423,7 +1423,7 @@ var Dn = {
 	setup(e) {
 		let n = e, r = J(0), i = J(!1), o = null;
 		function l() {
-			return o ||= import("./floatingViewerManager-DZNNJ-i_.js").then((e) => e.n), o;
+			return o ||= import("./floatingViewerManager-Bdj9FX2F.js").then((e) => e.n), o;
 		}
 		function d() {
 			return (Array.isArray(n.inputFile?.previewCandidates) ? n.inputFile.previewCandidates : [])[r.value] || "";
@@ -3315,12 +3315,7 @@ var Dn = {
 		color: "rgba(255,255,255,0.82)",
 		"white-space": "pre-wrap"
 	}
-}, ua = { style: {
-	display: "grid",
-	"grid-template-columns": "repeat(3, minmax(0, 1fr))",
-	gap: "8px",
-	"margin-bottom": "12px"
-} }, da = {
+}, ua = { class: "mjr-workflow-actions" }, da = {
 	key: 2,
 	style: {
 		"margin-bottom": "12px",
@@ -4184,7 +4179,6 @@ var Dn = {
 						text: "",
 						rounded: "",
 						style: {
-							height: "34px",
 							"border-radius": "9px",
 							border: "1px solid rgba(255,255,255,0.12)",
 							background: "rgba(33,150,243,0.14)",
@@ -4207,7 +4201,6 @@ var Dn = {
 						text: "",
 						rounded: "",
 						style: {
-							height: "34px",
 							"border-radius": "9px",
 							border: "1px solid rgba(255,255,255,0.12)",
 							background: "rgba(255,255,255,0.06)",
@@ -4231,7 +4224,6 @@ var Dn = {
 						rounded: "",
 						disabled: x.value,
 						style: {
-							height: "34px",
 							"border-radius": "9px",
 							border: "1px solid rgba(255,255,255,0.12)",
 							background: "rgba(76,175,80,0.12)",
