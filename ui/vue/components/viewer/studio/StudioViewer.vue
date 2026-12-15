@@ -385,6 +385,9 @@ async function deleteCurrent() {
         const removed = assets.indexOf(target);
         if (removed < 0) return;
         const index = studioViewerState.index;
+        const pinned = compareIndex.value;
+        if (pinned === removed) compareIndex.value = null;
+        else if (pinned != null && pinned > removed) compareIndex.value = pinned - 1;
         assets.splice(removed, 1);
         if (!assets.length) closeStudioViewer();
         else studioViewerState.index = Math.min(index - Number(removed < index), assets.length - 1);

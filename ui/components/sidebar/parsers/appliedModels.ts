@@ -1,4 +1,4 @@
-import { looksLikeComfyPromptGraph } from "./comfyWorkflowParser.js";
+import { looksLikeComfyPromptGraph, resolveLinkedScalar } from "./comfyWorkflowParser.js";
 
 type RecordData = Record<string, any>;
 
@@ -21,7 +21,11 @@ export function applyPromptModels(metadata: RecordData, asset: RecordData) {
         graphFrom(asset.workflow?.prompt) ?? graphFrom(asset.metadata?.prompt);
     if (!graph || metadata.is_override) return;
     const output = String(asset.source_node_id ?? "");
-    const pending = graph[output]?.inputs ? [output] : Object.keys(graph);
+    const saves = Object.keys(graph).filter(id => /^(SaveImage|SaveAnimatedWEBP|SaveVideo|VHS_VideoCombine)$/i.test(graph[id]?.class_type));
+    const root = graph[output]?.inputs ? output : saves.length === 1 ? saves[0] : null;
+    if (!root && (saves.length > 1 || asset.geninfo?.models || asset.geninfo?.loras ||
+        asset.metadata_raw?.geninfo?.models || asset.metadata_raw?.geninfo?.loras)) return;
+    const pending = root ? [root] : Object.keys(graph);
     const seen = new Set<string>();
     const models: RecordData = {};
     const clips = new Set<string>();
@@ -36,14 +40,21 @@ export function applyPromptModels(metadata: RecordData, asset: RecordData) {
             strength_clip: Array.isArray(clip) ? undefined : clip,
         });
     }
-    while (pending.length) {
-        const id = pending.pop()!;
+    // Visit the nearest pass first, before traversing earlier latent stages.
+    for (const id of pending) {
         if (seen.has(id)) continue;
         seen.add(id);
         const node = graph[id];
         const inputs = node?.inputs;
         if (!inputs || node.mode === 2 || node.mode === 4) continue;
         const type = String(node.class_type || "").toLowerCase();
+        if (type.includes("switch") && "on_true" in inputs && "on_false" in inputs) {
+            const selected = resolveLinkedScalar(inputs.switch, graph);
+            if (selected == null) return;
+            const branch = selected ? inputs.on_true : inputs.on_false;
+            if (Array.isArray(branch)) pending.push(String(branch[0]));
+            continue;
+        }
         for (const [key, value] of Object.entries(inputs)) {
             if (Array.isArray(value) && value.length === 2 && graph[value[0]]?.inputs) {
                 pending.push(String(value[0]));
@@ -71,6 +82,7 @@ export function applyPromptModels(metadata: RecordData, asset: RecordData) {
         }
     }
     if (clips.size) models.clip = [...clips].map(name => name.split(/[\\/]/).pop()).join(" + ");
+    if (metadata.models?.unet) delete models.unet;
     if (hasLoraSlots) metadata.loras = loras;
     if (hasLoraSlots || Object.keys(models).length) metadata.models = { ...metadata.models, ...models };
 }

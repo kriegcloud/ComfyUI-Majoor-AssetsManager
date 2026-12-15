@@ -96,7 +96,9 @@ describe("StudioViewer", () => {
         openStudioViewer(ASSETS, 1);
         await flushPromises();
         press("Delete", { repeat: true });
-        press("Delete", {}, document.createElement("input"));
+        const input = document.body.appendChild(document.createElement("input"));
+        press("Delete", {}, input);
+        input.remove();
         expect(deleteAsset).not.toHaveBeenCalled();
         expect(press("Delete").defaultPrevented).toBe(true);
         press("Delete");
