@@ -387,11 +387,14 @@ export async function fetchPage(
             String(sortKey || "mtime_desc").toLowerCase() === "mtime_desc";
         const includeTotal = !(isOutputScope && (Number(offset ?? 0) > 0 || isDefaultOutputBrowse));
         const groupStacksForRequest = !!queryState.groupStacks;
-        const cursorForRequest = Number(offset ?? 0) > 0 ? null : cursor || null;
+        const cursorForRequest = cursor || null;
+        // When keyset cursor is present, pass offset=0 so SQLite seeks directly
+        // to the cursor position in O(log N) instead of double-skipping rows.
+        const offsetForRequest = cursorForRequest ? 0 : offset;
         const url = deps.buildListURL({
             q: safeQuery,
             limit,
-            offset,
+            offset: offsetForRequest,
             scope,
             subfolder,
             customRootId: customRootId || null,
@@ -432,7 +435,9 @@ export async function fetchPage(
             const rawTotal = result.data?.total;
             const total = rawTotal == null ? null : Number(rawTotal ?? 0) || 0;
             const responseLimit = Math.max(0, Number(result.data?.limit) || 0);
-            const responseOffset = Math.max(0, Number(result.data?.offset) || 0);
+            const responseOffset = cursorForRequest
+                ? Math.max(0, Number(offset) || 0)
+                : Math.max(0, Number(result.data?.offset) || 0);
             const nextCursor = result.data?.next_cursor || result.data?.nextCursor || null;
             const hasMore = typeof result.data?.has_more === "boolean" ? result.data.has_more : null;
             return {
@@ -730,10 +735,22 @@ export function flushUpsertBatch(gridContainer: any, deps: any) {
     const vg = deps.ensureVirtualGrid(gridContainer, state);
     try {
         let modified = false;
+        let hidePngSiblings: boolean | undefined;
+        try {
+            const settings = deps.loadMajoorSettings?.();
+            hidePngSiblings = !!(settings?.siblings?.hidePngSiblings ?? true);
+        } catch {
+            hidePngSiblings = undefined;
+        }
         for (const [assetId, asset] of snapshot.entries()) {
             const incomingIsPlaceholder = _isLivePlaceholderAsset(asset);
             state.assetKeyFn = deps.assetKey;
-            const siblingCheck = shouldHideSiblingAsset(asset, state, deps.loadMajoorSettings);
+            const siblingCheck = shouldHideSiblingAsset(
+                asset,
+                state,
+                deps.loadMajoorSettings,
+                hidePngSiblings,
+            );
             if (Array.isArray(siblingCheck?.removed) && siblingCheck.removed.length) {
                 const removedSet = new Set(siblingCheck.removed);
                 state.assets = state.assets.filter((item: any) => {

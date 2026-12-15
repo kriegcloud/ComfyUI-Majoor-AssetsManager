@@ -212,10 +212,59 @@ export const DEFAULT_SETTINGS = {
 
 // --- Load / Save ----------------------------------------------------------
 
+const ALLOWED_SETTINGS_KEYS = new Set([
+    "debug",
+    "grid",
+    "infiniteScroll",
+    "siblings",
+    "autoScan",
+    "scan",
+    "watcher",
+    "status",
+    "viewer",
+    "rtHydrate",
+    "observability",
+    "feed",
+    "sidebar",
+    "probeBackend",
+    "i18n",
+    "paths",
+    "db",
+    "ratingTagsSync",
+    "cache",
+    "search",
+    "ai",
+    "executionGrouping",
+    "workflowMinimap",
+    "ui",
+    "security",
+    "safety",
+]);
+
+let _cachedSettingsRaw: string | null | undefined = undefined;
+let _cachedSettingsMerged: Record<string, any> | null = null;
+
+function _cloneSettingsValue<T>(value: T): T {
+    if (value == null || typeof value !== "object") return value;
+    if (Array.isArray(value)) return value.map((item) => _cloneSettingsValue(item)) as unknown as T;
+    const out: Record<string, any> = {};
+    for (const [k, v] of Object.entries(value as Record<string, any>)) {
+        out[k] = _cloneSettingsValue(v);
+    }
+    return out as T;
+}
+
 export const loadMajoorSettings = (): Record<string, any> => {
     try {
         const raw = SettingsStore.get(SETTINGS_KEY);
-        if (!raw) return { ...DEFAULT_SETTINGS };
+        if (!raw) {
+            _cachedSettingsRaw = null;
+            _cachedSettingsMerged = null;
+            return _cloneSettingsValue(DEFAULT_SETTINGS);
+        }
+        if (raw === _cachedSettingsRaw && _cachedSettingsMerged) {
+            return _cloneSettingsValue(_cachedSettingsMerged);
+        }
         const parsed = JSON.parse(raw);
         const isWrapped =
             parsed &&
@@ -224,46 +273,18 @@ export const loadMajoorSettings = (): Record<string, any> => {
             parsed.data &&
             typeof parsed.data === "object";
         const isLegacyObject = parsed && typeof parsed === "object" && !Array.isArray(parsed);
-        if (!isWrapped && !isLegacyObject) return { ...DEFAULT_SETTINGS };
+        if (!isWrapped && !isLegacyObject) return _cloneSettingsValue(DEFAULT_SETTINGS);
         if (isWrapped && Number(parsed.version) > Number(SETTINGS_SCHEMA_VERSION)) {
             console.warn(
                 "[Majoor] settings schema version is newer than this build, using defaults",
             );
-            return { ...DEFAULT_SETTINGS };
+            return _cloneSettingsValue(DEFAULT_SETTINGS);
         }
         const payload = isWrapped ? parsed.data : parsed;
-        const allowed = new Set([
-            "debug",
-            "grid",
-            "infiniteScroll",
-            "siblings",
-            "autoScan",
-            "scan",
-            "watcher",
-            "status",
-            "viewer",
-            "rtHydrate",
-            "observability",
-            "feed",
-            "sidebar",
-            "probeBackend",
-            "i18n",
-            "paths",
-            "db",
-            "ratingTagsSync",
-            "cache",
-            "search",
-            "ai",
-            "executionGrouping",
-            "workflowMinimap",
-            "ui",
-            "security",
-            "safety",
-        ]);
         const sanitized: Record<string, any> = {};
         if (payload && typeof payload === "object") {
             for (const [key, value] of Object.entries(payload)) {
-                if (allowed.has(key)) sanitized[key] = value;
+                if (ALLOWED_SETTINGS_KEYS.has(key)) sanitized[key] = value;
             }
         }
         const merged = deepMerge(DEFAULT_SETTINGS, sanitized);
@@ -274,11 +295,14 @@ export const loadMajoorSettings = (): Record<string, any> => {
             } catch (e) {
                 console.debug?.(e);
             }
+        } else {
+            _cachedSettingsRaw = raw;
+            _cachedSettingsMerged = merged;
         }
-        return merged;
+        return _cloneSettingsValue(merged);
     } catch (error: any) {
         console.warn("[Majoor] settings load failed, using defaults", error);
-        return { ...DEFAULT_SETTINGS };
+        return _cloneSettingsValue(DEFAULT_SETTINGS);
     }
 };
 
@@ -292,10 +316,14 @@ export const saveMajoorSettings = (settings: Record<string, any>): void => {
             version: SETTINGS_SCHEMA_VERSION,
             data: sanitized,
         };
-        const saved = SettingsStore.set(SETTINGS_KEY, JSON.stringify(wrapped));
+        const serialized = JSON.stringify(wrapped);
+        const saved = SettingsStore.set(SETTINGS_KEY, serialized);
         if (!saved) {
             throw new Error("SettingsStore rejected the write");
         }
+        // Invalidate cache so next load re-reads the exact stored value (handles stores that transform writes).
+        _cachedSettingsRaw = undefined;
+        _cachedSettingsMerged = null;
     } catch (error: any) {
         console.warn("[Majoor] settings save failed", error);
         try {

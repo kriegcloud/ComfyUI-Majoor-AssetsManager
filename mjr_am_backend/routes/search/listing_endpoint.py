@@ -102,6 +102,7 @@ async def list_assets(
             filters=filters,
             include_total=include_total,
             subfolder=subfolder,
+            cursor=cursor,
             require_services=require_services,
             touch_enrichment_pause=touch_enrichment_pause,
             get_input_directory=get_input_directory,

@@ -92,14 +92,20 @@ export function installGridScrollSync(
     let scrollRaf = 0;
     const onScroll = () => {
         if (scrollRaf) return;
+        const commitScrollTop = () => {
+            const nextTop = Math.max(0, Math.floor(Number(gridWrapper?.scrollTop || 0) || 0));
+            if (panelStore.scrollTop !== nextTop) {
+                panelStore.scrollTop = nextTop;
+            }
+        };
         try {
             scrollRaf = requestAnimationFrame(() => {
                 scrollRaf = 0;
-                panelStore.scrollTop = Math.max(0, Math.floor(Number(gridWrapper?.scrollTop || 0) || 0));
+                commitScrollTop();
             });
         } catch (e) {
             console.debug?.(e);
-            panelStore.scrollTop = Math.max(0, Math.floor(Number(gridWrapper?.scrollTop || 0) || 0));
+            commitScrollTop();
         }
     };
 
@@ -132,27 +138,6 @@ export function bindGridHostState(
 ): Cleanup {
     if (!gridContainer) return noop;
 
-    let mutationRaf = 0;
-    const scheduleContextChanged = () => {
-        if (mutationRaf) {
-            try {
-                cancelAnimationFrame(mutationRaf);
-            } catch (e) {
-                console.debug?.(e);
-            }
-        }
-        try {
-            mutationRaf = requestAnimationFrame(() => {
-                mutationRaf = 0;
-                safeCall(onContextChanged);
-            });
-        } catch (e) {
-            console.debug?.(e);
-            mutationRaf = 0;
-            safeCall(onContextChanged);
-        }
-    };
-
     const onStats = (event: Event) => {
         const detail = (event as CustomEvent<GridStatsDetail>)?.detail || {};
         if (panelStore) {
@@ -184,19 +169,6 @@ export function bindGridHostState(
         console.debug?.(e);
     }
 
-    let observer: any = null;
-    try {
-        if (typeof MutationObserver === "function") {
-            observer = new MutationObserver(() => scheduleContextChanged());
-            observer.observe(gridContainer, {
-                childList: true,
-                subtree: true,
-            });
-        }
-    } catch (e) {
-        console.debug?.(e);
-    }
-
     return () => {
         try {
             gridContainer.removeEventListener("mjr:grid-stats", onStats);
@@ -212,19 +184,6 @@ export function bindGridHostState(
             globalThis?.window?.removeEventListener?.("mjr-settings-changed", onStats);
         } catch (e) {
             console.debug?.(e);
-        }
-        try {
-            observer?.disconnect?.();
-        } catch (e) {
-            console.debug?.(e);
-        }
-        if (mutationRaf) {
-            try {
-                cancelAnimationFrame(mutationRaf);
-            } catch (e) {
-                console.debug?.(e);
-            }
-            mutationRaf = 0;
         }
     };
 }

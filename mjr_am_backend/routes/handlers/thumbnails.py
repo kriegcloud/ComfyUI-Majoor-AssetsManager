@@ -6,7 +6,10 @@ import asyncio
 from pathlib import Path
 
 from aiohttp import web
-from mjr_am_backend.features.metadata.thumbnail_cache import get_or_create_thumbnail
+from mjr_am_backend.features.metadata.thumbnail_cache import (
+    get_or_create_thumbnail,
+    get_thumbnail_executor,
+)
 from mjr_am_backend.shared import Result, sanitize_error_message
 
 from ..core import _is_path_allowed, _is_path_allowed_custom, _json_response, _normalize_path
@@ -28,7 +31,10 @@ def register_thumbnail_routes(routes: web.RouteTableDef) -> None:
         size = request.query.get("size", "320")
         try:
             loop = asyncio.get_running_loop()
-            result = await loop.run_in_executor(None, lambda: get_or_create_thumbnail(str(normalized), size=size))
+            result = await loop.run_in_executor(
+                get_thumbnail_executor(),
+                lambda: get_or_create_thumbnail(str(normalized), size=size),
+            )
         except Exception as exc:
             return _json_response(Result.Err("THUMBNAIL_FAILED", sanitize_error_message(exc, "Failed to generate thumbnail")))
         if not result.ok:

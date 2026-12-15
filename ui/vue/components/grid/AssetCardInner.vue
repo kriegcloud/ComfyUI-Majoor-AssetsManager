@@ -10,7 +10,7 @@ import type { MjrAssetLike } from "../../../types/asset";
  *
  * Phase 4.2 - full inner card replacement.
  */
-import { computed, inject, ref, watch, watchEffect, onMounted, onBeforeUnmount, onUnmounted } from "vue";
+import { computed, inject, ref, watch, watchEffect, onMounted, onBeforeUnmount } from "vue";
 import { t } from "../../../app/i18n.js";
 import { buildAssetViewURL, buildThumbnailURL } from "../../../api/endpoints.js";
 import { openAssetWorkflow } from "../../../features/workflows/openAssetWorkflow.js";
@@ -53,101 +53,124 @@ function makeAudioWaveformBars(seedText: unknown, count = 34) {
     return bars;
 }
 
-/**
- * Load image using the session blob cache for instant re-access.
- * Falls back to direct URL if cache fails.
- */
 type MjrVideoElement = HTMLVideoElement & {
     _mjrVideoLoadRequestId?: number;
     _mjrSourceKey?: string;
-    _mjrCachedSrc?: string;
     _mjrHoverCleanup?: (() => void) | null;
     _mjrAutoplayCleanup?: (() => void) | null;
 };
 
-async function loadImageBlob(url: unknown, options: { signal?: AbortSignal } = {}) {
-    if (!url) return null;
-    try {
-        if (MediaBlobCache.hasError(url)) return null;
-        const cachedUrl = await MediaBlobCache.acquireUrl(url, options);
-        return cachedUrl || null;
-    } catch {
-        return null;
+const IMAGE_THUMB_SIZE = 512;
+const NON_THUMBNAIL_IMAGE_EXTS = new Set(["GIF", "SVG", "WEBP"]);
+const MAX_CONCURRENT_AUTOPLAY_VIDEOS = 4;
+
+// Single shared reactive video autoplay mode across all mounted cards
+// (replaces per-card window event listeners).
+const sharedVideoMode = ref(APP_CONFIG.GRID_VIDEO_AUTOPLAY_MODE || "hover");
+let sharedSettingsListenerRefCount = 0;
+
+function onSharedSettingsChangedForVideo() {
+    sharedVideoMode.value = APP_CONFIG.GRID_VIDEO_AUTOPLAY_MODE || "hover";
+}
+
+function retainSharedVideoModeListener() {
+    sharedVideoMode.value = APP_CONFIG.GRID_VIDEO_AUTOPLAY_MODE || "hover";
+    sharedSettingsListenerRefCount += 1;
+    if (sharedSettingsListenerRefCount === 1 && typeof window !== "undefined") {
+        window.addEventListener("mjr-settings-changed", onSharedSettingsChangedForVideo);
     }
 }
 
-function waitForImageBlobLoadWindow() {
-    return new Promise((resolve) => setTimeout(resolve, 120));
+function releaseSharedVideoModeListener() {
+    sharedSettingsListenerRefCount = Math.max(0, sharedSettingsListenerRefCount - 1);
+    if (sharedSettingsListenerRefCount === 0 && typeof window !== "undefined") {
+        window.removeEventListener("mjr-settings-changed", onSharedSettingsChangedForVideo);
+    }
+}
+
+// Single shared IntersectionObserver + concurrency cap for "always" autoplay videos.
+let sharedAutoplayObserver: IntersectionObserver | null = null;
+let sharedAutoplayObserverCtor: typeof IntersectionObserver | null = null;
+const observedAutoplayVideos = new WeakMap<Element, MjrVideoElement>();
+const activeAutoplayVideos = new Set<MjrVideoElement>();
+
+function getSharedAutoplayObserver(): IntersectionObserver | null {
+    if (typeof IntersectionObserver !== "function") return null;
+    if (!sharedAutoplayObserver || sharedAutoplayObserverCtor !== IntersectionObserver) {
+        try {
+            sharedAutoplayObserver?.disconnect?.();
+        } catch {}
+        sharedAutoplayObserverCtor = IntersectionObserver;
+        sharedAutoplayObserver = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    const video = observedAutoplayVideos.get(entry.target) || (entry.target as MjrVideoElement);
+                    if (!video) continue;
+                    try {
+                        if (entry.isIntersecting && Number(entry.intersectionRatio || 0) >= 0.25) {
+                            if (!activeAutoplayVideos.has(video) && activeAutoplayVideos.size >= MAX_CONCURRENT_AUTOPLAY_VIDEOS) {
+                                // Evict the oldest playing video when over the decoder cap.
+                                const oldest = activeAutoplayVideos.values().next().value;
+                                if (oldest && oldest !== video) {
+                                    activeAutoplayVideos.delete(oldest);
+                                    releaseVideoThumbSource(oldest);
+                                }
+                            }
+                            activeAutoplayVideos.add(video);
+                            ensureVideoThumbSource(video, { preload: "auto" });
+                            if (video.isConnected) video.play?.().catch?.(() => {});
+                        } else {
+                            activeAutoplayVideos.delete(video);
+                            releaseVideoThumbSource(video);
+                        }
+                    } catch (e) {
+                        console.debug?.(e);
+                    }
+                }
+            },
+            { threshold: 0.25 },
+        );
+    }
+    return sharedAutoplayObserver;
 }
 
 /**
- * Load video thumbnail using the session blob cache for instant re-access.
- * Falls back to direct URL if cache fails.
+ * Attach direct streaming URL to a video element (uses HTTP Range requests
+ * instead of buffering the entire video file into JS RAM as a Blob).
  */
-async function ensureVideoThumbSource(video: MjrVideoElement | null | undefined) {
+function ensureVideoThumbSource(
+    video: MjrVideoElement | null | undefined,
+    { preload = "metadata" }: { preload?: "none" | "metadata" | "auto" } = {},
+) {
     if (!video) return;
     try {
         const src = String(video.dataset?.src || "").trim();
-        if (!src || video.getAttribute("src")) return;
-        const requestId = (Number(video._mjrVideoLoadRequestId || 0) || 0) + 1;
-        video._mjrVideoLoadRequestId = requestId;
-
-        // Check if already errored
-        if (MediaBlobCache.hasError(src)) {
-            video.src = src; // Let browser show error
-            video._mjrSourceKey = src;
-            return;
-        }
-
-        // Try to get from blob cache (or fetch + cache)
-        const cachedUrl = await MediaBlobCache.acquireUrl(src);
-        if (video._mjrVideoLoadRequestId !== requestId || !video.isConnected) {
-            if (cachedUrl) MediaBlobCache.releaseUrl(src);
-            return;
-        }
-        if (cachedUrl) {
-            video.src = cachedUrl;
-            video._mjrCachedSrc = src; // Track original URL for release
-            video._mjrSourceKey = src;
-        } else {
-            // Fallback to direct URL if blob cache fails
-            video.src = src;
-            video._mjrSourceKey = src;
-        }
+        if (!src) return;
+        if (video.getAttribute("src") === src) return;
+        video._mjrVideoLoadRequestId = (Number(video._mjrVideoLoadRequestId || 0) || 0) + 1;
+        video.preload = preload;
+        video.src = src;
+        video._mjrSourceKey = src;
         video.load?.();
     } catch (e) {
         console.debug?.(e);
-        // Fallback
-        try {
-            const src = String(video.dataset?.src || "").trim();
-            if (src && !video.getAttribute("src")) {
-                video.src = src;
-                video._mjrSourceKey = src;
-                video.load?.();
-            }
-        } catch {}
     }
 }
 
 function releaseVideoThumbSource(video: MjrVideoElement | null | undefined) {
     if (!video) return;
+    activeAutoplayVideos.delete(video);
     try {
         video._mjrVideoLoadRequestId = (Number(video._mjrVideoLoadRequestId || 0) || 0) + 1;
         video.pause?.();
     } catch (e) {
         console.debug?.(e);
     }
-    try {
-        const sourceKey = String(video._mjrCachedSrc || "").trim();
-        if (sourceKey) MediaBlobCache.releaseUrl(sourceKey);
-        video._mjrCachedSrc = "";
-        video._mjrSourceKey = "";
-    } catch (e) {
-        console.debug?.(e);
-    }
+    video._mjrSourceKey = "";
     try {
         if (video.getAttribute("src")) {
             video.removeAttribute("src");
+            video.preload = "none";
             video.load?.();
         }
     } catch (e) {
@@ -155,21 +178,43 @@ function releaseVideoThumbSource(video: MjrVideoElement | null | undefined) {
     }
 }
 
+function hasVideoPoster(video: MjrVideoElement | null | undefined): boolean {
+    try {
+        return Boolean(String(video?.getAttribute("poster") || "").trim());
+    } catch {
+        return false;
+    }
+}
+
 function bindVideoThumbHover(thumbEl: HTMLElement | null | undefined, video: MjrVideoElement | null | undefined) {
     if (!thumbEl || !video) return;
-    const onEnter = async () => {
-        try {
-            await ensureVideoThumbSource(video);
-            if (!video.isConnected) return;
-            video.play?.().catch?.(() => {});
-        } catch (e) {
-            console.debug?.(e);
-        }
+    let hoverTimer: ReturnType<typeof setTimeout> | null = null;
+    const onEnter = () => {
+        if (hoverTimer) clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => {
+            hoverTimer = null;
+            try {
+                ensureVideoThumbSource(video, { preload: "auto" });
+                if (!video.isConnected) return;
+                video.play?.().catch?.(() => {});
+            } catch (e) {
+                console.debug?.(e);
+            }
+        }, 80);
     };
     const onLeave = () => {
+        if (hoverTimer) {
+            clearTimeout(hoverTimer);
+            hoverTimer = null;
+        }
         try {
             video.pause?.();
             video.currentTime = 0;
+            // When a poster thumbnail is present, detach the video stream on mouseleave
+            // so idle cards don't hold open media decoder pipelines.
+            if (hasVideoPoster(video)) {
+                releaseVideoThumbSource(video);
+            }
         } catch (e) {
             console.debug?.(e);
         }
@@ -177,6 +222,10 @@ function bindVideoThumbHover(thumbEl: HTMLElement | null | undefined, video: Mjr
     thumbEl.addEventListener("mouseenter", onEnter);
     thumbEl.addEventListener("mouseleave", onLeave);
     video._mjrHoverCleanup = () => {
+        if (hoverTimer) {
+            clearTimeout(hoverTimer);
+            hoverTimer = null;
+        }
         try {
             thumbEl.removeEventListener("mouseenter", onEnter);
             thumbEl.removeEventListener("mouseleave", onLeave);
@@ -188,34 +237,15 @@ function bindVideoThumbHover(thumbEl: HTMLElement | null | undefined, video: Mjr
 
 function bindVideoAutoplay(video: MjrVideoElement | null | undefined) {
     if (!video) return;
-    const observer = new IntersectionObserver(
-        (entries) => {
-            for (const entry of entries) {
-                try {
-                    if (entry.isIntersecting && Number(entry.intersectionRatio || 0) >= 0.25) {
-                        void ensureVideoThumbSource(video).then(() => {
-                            try {
-                                if (video.isConnected) video.play?.().catch?.(() => {});
-                            } catch (e) {
-                                console.debug?.(e);
-                            }
-                        });
-                    } else {
-                        video.pause?.();
-                        video.currentTime = 0;
-                    }
-                } catch (e) {
-                    console.debug?.(e);
-                }
-            }
-        },
-        { threshold: 0.25 },
-    );
+    const observer = getSharedAutoplayObserver();
+    if (!observer) return;
+    observedAutoplayVideos.set(video, video);
     observer.observe(video);
     video._mjrAutoplayCleanup = () => {
+        activeAutoplayVideos.delete(video);
+        observedAutoplayVideos.delete(video);
         try {
             observer.unobserve(video);
-            observer.disconnect();
         } catch (e) {
             console.debug?.(e);
         }
@@ -229,6 +259,7 @@ function cleanupVideoBehaviors(video: MjrVideoElement | null | undefined) {
         video._mjrHoverCleanup = null;
         video._mjrAutoplayCleanup?.();
         video._mjrAutoplayCleanup = null;
+        activeAutoplayVideos.delete(video);
         video.pause?.();
         video.currentTime = 0;
     } catch (e) {
@@ -240,14 +271,18 @@ function applyVideoMode(thumbEl: HTMLElement | null | undefined, video: MjrVideo
     if (!video) return;
     cleanupVideoBehaviors(video);
     if (mode === "hover") {
-        void ensureVideoThumbSource(video);
+        // When a JPEG poster thumbnail exists, wait for hover before opening the video stream.
+        // Only fall back to metadata preload when no poster is available so the card isn't black.
+        if (!hasVideoPoster(video)) {
+            ensureVideoThumbSource(video, { preload: "metadata" });
+        }
         bindVideoThumbHover(thumbEl, video);
     } else if (mode === "always") {
         bindVideoAutoplay(video);
-    } else {
-        void ensureVideoThumbSource(video);
+    } else if (!hasVideoPoster(video)) {
+        // "off" mode with no poster: load first-frame metadata only.
+        ensureVideoThumbSource(video, { preload: "metadata" });
     }
-    // "off" - no bindings, video stays paused
 }
 
 function unobserveVideoThumb(video: MjrVideoElement | null | undefined) {
@@ -301,7 +336,19 @@ const hasGraphMapWorkflowThumbnail = computed(() =>
 const explicitPreviewUrl = computed(() =>
     String(props.asset.preview_url || props.asset.previewUrl || props.asset.url || "").trim(),
 );
-const imageUrl = computed(() => viewUrl.value);
+const imageThumbnailUrl = computed(() => {
+    if (!isImage.value) return "";
+    if (NON_THUMBNAIL_IMAGE_EXTS.has(ext.value)) return "";
+    return buildThumbnailURL(props.asset, IMAGE_THUMB_SIZE);
+});
+const useImageFallback = ref(false);
+const imageUrl = computed(() => {
+    const thumb = imageThumbnailUrl.value;
+    if (thumb && !useImageFallback.value && !MediaBlobCache.hasError(thumb)) {
+        return thumb;
+    }
+    return viewUrl.value;
+});
 const videoUrl = computed(() => explicitPreviewUrl.value || viewUrl.value);
 const generatedThumbnailUrl = computed(() => {
     if (!isVideo.value && !isWorkflow.value) return "";
@@ -508,32 +555,20 @@ function onDupStackClick(event: Event) {
 
 const thumbRef = ref<HTMLElement | null>(null);
 const videoRef = ref<MjrVideoElement | null>(null);
-const imgRef = ref<HTMLImageElement | null>(null);
 const dotWrapperRef = ref<HTMLElement | null>(null);
 const imgError = ref(false);
 const model3dImgError = ref(false);
-const cachedImageSrc = ref("");
-let imageLoadRequestId = 0;
-let imageCachedSourceKey = "";
 let imageErrorSourceKey = "";
 let model3dErrorSourceKey = "";
 
-function releaseCachedImageSrc() {
-    try {
-        if (imageCachedSourceKey) MediaBlobCache.releaseUrl(imageCachedSourceKey);
-    } catch (e) {
-        console.debug?.(e);
-    }
-    imageCachedSourceKey = "";
-}
-
-// --- Image thumb lifecycle (blob cache) ---------------------------------------
+// --- Image thumb lifecycle (native browser cache + thumbnail fallback) --------
 
 watch(
-    () => (isWorkflow.value ? explicitThumbnailUrl.value : isImage.value ? imageUrl.value : ""),
+    () => (isWorkflow.value ? explicitThumbnailUrl.value : isImage.value ? `${imageThumbnailUrl.value}|${viewUrl.value}` : ""),
     (source) => {
         const key = String(source || "").trim();
         if (!key || key === imageErrorSourceKey) return;
+        useImageFallback.value = false;
         imgError.value = false;
         imageErrorSourceKey = "";
     },
@@ -551,54 +586,12 @@ watch(
     { immediate: true },
 );
 
-watch(
-    () => [isImage.value ? imgRef.value : null, isImage.value ? imageUrl.value : ""],
-    async ([img, url], _oldValue, onCleanup) => {
-        if (!img || !url || imgError.value) return;
-        const requestId = (imageLoadRequestId += 1);
-        const controller = new AbortController();
-        let cancelled = false;
-        onCleanup(() => {
-            cancelled = true;
-            controller.abort();
-        });
-        try {
-            const currentSourceKey = imageCachedSourceKey || String(img.dataset?.mjrSourceKey || "");
-            if (cachedImageSrc.value && currentSourceKey === url) return;
-            img.dataset.mjrSourceKey = url;
-            await waitForImageBlobLoadWindow();
-            if (cancelled || requestId !== imageLoadRequestId || !img.isConnected) return;
-            const cached = await loadImageBlob(url, { signal: controller.signal });
-            if (cancelled || requestId !== imageLoadRequestId || !img.isConnected) {
-                if (cached && cached !== url) MediaBlobCache.releaseUrl(url);
-                return;
-            }
-            if (cached && cached !== cachedImageSrc.value) {
-                const previousSourceKey = imageCachedSourceKey;
-                cachedImageSrc.value = cached;
-                imageCachedSourceKey = cached !== url ? url : "";
-                if (previousSourceKey && previousSourceKey !== imageCachedSourceKey) {
-                    MediaBlobCache.releaseUrl(previousSourceKey);
-                }
-            } else if (!cached && imageCachedSourceKey && imageCachedSourceKey !== url) {
-                releaseCachedImageSrc();
-                cachedImageSrc.value = "";
-            }
-        } catch {}
-    },
-    { immediate: true }
-);
+// --- Video autoplay mode (shared reactive settings listener) ------------------
 
-// --- Video autoplay mode (reactive to settings changes) ----------------------
-
-const videoMode = ref(APP_CONFIG.GRID_VIDEO_AUTOPLAY_MODE || "hover");
-
-function onSettingsChangedForVideo() {
-    videoMode.value = APP_CONFIG.GRID_VIDEO_AUTOPLAY_MODE || "hover";
-}
+const videoMode = sharedVideoMode;
 
 onMounted(() => {
-    window.addEventListener("mjr-settings-changed", onSettingsChangedForVideo);
+    retainSharedVideoModeListener();
 });
 
 // --- Video thumb lifecycle (observe/unobserve) --------------------------------
@@ -623,12 +616,12 @@ watch(videoMode, (mode) => {
 });
 
 // Virtualized cards may keep the same <video> element while swapping the asset.
-// Release the previous cache reference and bind the new URL after Vue updates
-// `data-src`, otherwise the card can keep playing the video from the old row.
+// Release the previous source and bind the new URL after Vue updates `data-src`
+// and `poster`, otherwise the card can keep playing the video from the old row.
 watch(
-    videoUrl,
-    (nextUrl, previousUrl) => {
-        if (nextUrl === previousUrl) return;
+    [videoUrl, posterUrl],
+    ([nextUrl, nextPoster], [previousUrl, previousPoster]) => {
+        if (nextUrl === previousUrl && nextPoster === previousPoster) return;
         const video = videoRef.value;
         const thumb = thumbRef.value;
         if (!video || !thumb) return;
@@ -639,17 +632,11 @@ watch(
 );
 
 onBeforeUnmount(() => {
-    window.removeEventListener("mjr-settings-changed", onSettingsChangedForVideo);
-    imageLoadRequestId += 1;
-    releaseCachedImageSrc();
+    releaseSharedVideoModeListener();
     const v = videoRef.value;
     if (v) {
         try { unobserveVideoThumb(v); } catch {}
     }
-});
-
-onUnmounted(() => {
-    window.removeEventListener("mjr-settings-changed", onSettingsChangedForVideo);
 });
 
 // --- Workflow dot (imperative - createWorkflowDot has complex enrichment logic) --
@@ -683,12 +670,26 @@ watchEffect(() => {
 // --- Helpers -----------------------------------------------------------------
 
 function onImgError(_event: Event) {
-    imgError.value = true;
     try {
         const failedUrl = isWorkflow.value ? explicitThumbnailUrl.value : imageUrl.value;
-        imageErrorSourceKey = String(failedUrl || "").trim();
-        MediaBlobCache.markError(failedUrl);
+        if (failedUrl) MediaBlobCache.markError(failedUrl);
+        // If a generated image thumbnail failed, fall back seamlessly to the original view URL once.
+        if (
+            isImage.value &&
+            !useImageFallback.value &&
+            imageThumbnailUrl.value &&
+            failedUrl === imageThumbnailUrl.value &&
+            viewUrl.value &&
+            viewUrl.value !== failedUrl
+        ) {
+            useImageFallback.value = true;
+            return;
+        }
+        imageErrorSourceKey = isWorkflow.value
+            ? String(explicitThumbnailUrl.value || "").trim()
+            : `${imageThumbnailUrl.value}|${viewUrl.value}`;
     } catch {}
+    imgError.value = true;
 }
 
 function onModel3dImgError() {
@@ -789,12 +790,11 @@ function emitWorkflowAction(action: unknown, event?: Event) {
         <template v-else-if="isImage">
             <img
                 v-if="!imgError"
-                ref="imgRef"
                 class="mjr-thumb-media"
                 :alt="filename"
                 decoding="async"
                 loading="lazy"
-                :src="cachedImageSrc || imageUrl || undefined"
+                :src="imageUrl || undefined"
                 @error="onImgError"
             />
             <div v-if="imgError" class="mjr-media-error-placeholder">
@@ -826,6 +826,8 @@ function emitWorkflowAction(action: unknown, event?: Event) {
             <img
                 v-if="posterUrl"
                 class="mjr-thumb-media"
+                decoding="async"
+                loading="lazy"
                 :src="posterUrl"
                 :draggable="false"
                 alt=""
@@ -854,6 +856,8 @@ function emitWorkflowAction(action: unknown, event?: Event) {
             <img
                 v-if="posterUrl && !model3dImgError"
                 class="mjr-thumb-media"
+                decoding="async"
+                loading="lazy"
                 :src="posterUrl"
                 :draggable="false"
                 :alt="filename"

@@ -62,13 +62,10 @@ const gridContainerRef = ref<MjrGridContainer | null>(null);
 const hostWidth = ref(1024); // Fallback until ResizeObserver fires
 const hasMeasuredHostWidthOnce = ref(true); // Don't block first render
 const settingsVersion = ref(0);
-const scrollVelocityRows = ref(0);
+const uniformRowMeasuredHeight = ref<number | null>(null);
 const cardFilenameKeys = new WeakMap();
 let measureRaf = 0;
-let scrollVelocityRaf = 0;
-let scrollVelocityResetTimer = 0;
-let lastScrollSampleTop = 0;
-let lastScrollSampleAt = 0;
+let initialMeasureTimer: ReturnType<typeof setTimeout> | null = null;
 const pendingStackMemberLoads = new Map();
 const STACK_GROUP_FETCH_LIMIT = 501;
 let viewerOpenRequestModulePromise = null;
@@ -802,6 +799,10 @@ const justifiedLayout = computed(() => {
     return !isWorkflowScopeActive();
 });
 
+const hasVariableRowHeights = computed(
+    () => justifiedLayout.value || workflowGroupingMode.value !== "none",
+);
+
 function chunkAssetRows(list) {
     const assets = Array.isArray(list) ? list : [];
     if (justifiedLayout.value && gridContentWidth.value > 0) {
@@ -837,77 +838,37 @@ const estimateRowHeight = computed(() => {
     const showDetails = !!APP_CONFIG.GRID_SHOW_DETAILS;
     const thumbHeight = itemWidth.value;
     const metaHeight = showDetails ? 82 : 0;
+    if (!hasVariableRowHeights.value && uniformRowMeasuredHeight.value && uniformRowMeasuredHeight.value > 0) {
+        return uniformRowMeasuredHeight.value;
+    }
     if (workflowGroupingMode.value !== "none") {
         return Math.max(48, thumbHeight + metaHeight + gapPx.value);
     }
     return thumbHeight + metaHeight + gapPx.value;
 });
 
+watch(
+    () => `${itemWidth.value}|${gapPx.value}|${showGridDetails.value}|${workflowGroupingMode.value}`,
+    () => {
+        uniformRowMeasuredHeight.value = null;
+        scheduleVirtualizerMeasure();
+    },
+);
+
 const rows = computed(() => {
     if (props.virtualize) return [];
     return Array.isArray(displayRows.value) ? displayRows.value : [];
 });
 
-function updateScrollVelocity(element) {
-    if (scrollVelocityRaf) return;
-    try {
-        scrollVelocityRaf = requestAnimationFrame(() => {
-            scrollVelocityRaf = 0;
-            try {
-                const now = typeof performance !== "undefined" && typeof performance.now === "function"
-                    ? performance.now()
-                    : Date.now();
-                const top = Number(element?.scrollTop || 0) || 0;
-                const dt = Math.max(16, now - Number(lastScrollSampleAt || now));
-                const dy = Math.abs(top - Number(lastScrollSampleTop || top));
-                const rowsPerFrame = (dy / Math.max(1, estimateRowHeight.value)) * (16 / dt);
-                scrollVelocityRows.value = Math.max(0, Math.min(20, rowsPerFrame));
-                lastScrollSampleTop = top;
-                lastScrollSampleAt = now;
-                if (scrollVelocityResetTimer) clearTimeout(scrollVelocityResetTimer);
-                scrollVelocityResetTimer = setTimeout(() => {
-                    scrollVelocityResetTimer = 0;
-                    scrollVelocityRows.value = 0;
-                }, 140);
-            } catch (e) {
-                console.debug?.(e);
-            }
-        });
-    } catch (e) {
-        console.debug?.(e);
-        scrollVelocityRaf = 0;
-    }
-}
-
-function cancelScrollVelocityTracking() {
-    if (scrollVelocityRaf) {
-        try {
-            cancelAnimationFrame(scrollVelocityRaf);
-        } catch (e) {
-            console.debug?.(e);
-        }
-        scrollVelocityRaf = 0;
-    }
-    if (scrollVelocityResetTimer) {
-        try {
-            clearTimeout(scrollVelocityResetTimer);
-        } catch (e) {
-            console.debug?.(e);
-        }
-        scrollVelocityResetTimer = 0;
-    }
-    scrollVelocityRows.value = 0;
-}
-
-// Adaptive overscan: keep ~1 full viewport of rows buffered, plus extra rows
-// during fast scrolls, clamped to avoid runaway render bursts.
-const adaptiveOverscan = computed(() => {
+// Bounded, stable overscan: keeps ~2-4 rows buffered above and below the viewport
+// without changing reactively during scrolling (which previously caused TanStack
+// Virtual to mount/unmount up to 60 rows / 480 cards mid-scroll).
+const overscanCount = computed(() => {
     const rowH = Math.max(1, estimateRowHeight.value);
     const clientH = scrollElementRef.value?.clientHeight || 0;
-    if (clientH <= 0) return 6;
+    if (clientH <= 0) return 3;
     const viewportRows = Math.ceil(clientH / rowH);
-    const velocityRows = Math.ceil(scrollVelocityRows.value * 3);
-    return Math.max(3, Math.min(30, viewportRows + velocityRows));
+    return Math.max(2, Math.min(4, Math.ceil(viewportRows * 0.5)));
 });
 
 const gridVirtualRows = useGridVirtualRows({
@@ -917,8 +878,9 @@ const gridVirtualRows = useGridVirtualRows({
     columnCount,
     estimateRowHeight,
     estimateRowSize,
-    overscan: adaptiveOverscan,
+    overscan: overscanCount,
     enabled: computed(() => props.virtualize),
+    measure: computed(() => hasVariableRowHeights.value),
 });
 
 const rowCount = gridVirtualRows.rowCount;
@@ -1068,15 +1030,15 @@ function scheduleInitialHostMeasurements() {
         void maybeFillViewport();
     };
     try {
-        requestAnimationFrame(() => {
-            requestAnimationFrame(measureSoon);
-        });
+        requestAnimationFrame(measureSoon);
     } catch {
         setTimeout(measureSoon, 0);
     }
-    for (const delayMs of [80, 180, 400]) {
-        setTimeout(measureSoon, delayMs);
-    }
+    if (initialMeasureTimer) clearTimeout(initialMeasureTimer);
+    initialMeasureTimer = setTimeout(() => {
+        initialMeasureTimer = null;
+        measureSoon();
+    }, 180);
 }
 
 onMounted(() => {
@@ -1643,28 +1605,18 @@ function handleKeepAliveAttached() {
 
 function bindInfiniteScroll(element) {
     if (!element || !props.virtualize) return () => {};
-    const onScroll = () => {
-        updateScrollVelocity(element);
-    };
-    element.addEventListener("scroll", onScroll, { passive: true });
+    let cancelled = false;
     try {
         requestAnimationFrame(() => {
-            onScroll();
-            void maybeFillViewport();
+            if (!cancelled) void maybeFillViewport();
         });
     } catch {
         setTimeout(() => {
-            onScroll();
-            void maybeFillViewport();
+            if (!cancelled) void maybeFillViewport();
         }, 0);
     }
     return () => {
-        try {
-            element.removeEventListener("scroll", onScroll);
-        } catch (e) {
-            console.debug?.(e);
-        }
-        cancelScrollVelocityTracking();
+        cancelled = true;
     };
 }
 
@@ -1731,6 +1683,22 @@ watch(
 
 function measureRow(node) {
     if (!node || !props.virtualize) return;
+    if (!hasVariableRowHeights.value) {
+        // Uniform grid mode: measure a single rendered row once per layout change
+        // instead of forcing synchronous layout reflows on every row during scroll.
+        if (uniformRowMeasuredHeight.value === null) {
+            try {
+                const h = Math.round(Number(node.getBoundingClientRect?.().height || 0));
+                if (h > 40) {
+                    uniformRowMeasuredHeight.value = h;
+                    scheduleVirtualizerMeasure();
+                }
+            } catch (e) {
+                console.debug?.(e);
+            }
+        }
+        return;
+    }
     try {
         rowVirtualizer.value.measureElement(node);
     } catch (e) {
@@ -1738,14 +1706,27 @@ function measureRow(node) {
     }
 }
 
+const uniformCardStyle = computed(() => {
+    const w = `${itemWidth.value}px`;
+    return {
+        width: w,
+        flex: `0 0 ${w}`,
+        minWidth: w,
+    };
+});
+
 function cardStyle(row = null, index = 0) {
-    const width = Number(row?.itemWidths?.[index] || 0) || itemWidth.value;
-    const style = {
+    const customWidth = Number(row?.itemWidths?.[index] || 0);
+    const thumbHeight = Number(row?.thumbHeight || 0);
+    if (!customWidth && thumbHeight <= 0) {
+        return uniformCardStyle.value;
+    }
+    const width = customWidth || itemWidth.value;
+    const style: Record<string, string> = {
         width: `${width}px`,
         flex: `0 0 ${width}px`,
         minWidth: `${width}px`,
     };
-    const thumbHeight = Number(row?.thumbHeight || 0);
     if (thumbHeight > 0) style["--mjr-thumb-h"] = `${thumbHeight}px`;
     return style;
 }
@@ -1769,14 +1750,12 @@ function virtualRowStyle(index) {
     };
 }
 
-function staticRowStyle() {
-    return {
-        display: "flex",
-        gap: `${gapPx.value}px`,
-        paddingBottom: `${gapPx.value}px`,
-        boxSizing: "border-box",
-    };
-}
+const staticRowStyle = computed(() => ({
+    display: "flex",
+    gap: `${gapPx.value}px`,
+    paddingBottom: `${gapPx.value}px`,
+    boxSizing: "border-box",
+}));
 
 function onSettingsChanged() {
     settingsVersion.value += 1;
@@ -1835,7 +1814,10 @@ onBeforeUnmount(() => {
         console.debug?.(e);
     }
     measureRaf = 0;
-    cancelScrollVelocityTracking();
+    if (initialMeasureTimer) {
+        clearTimeout(initialMeasureTimer);
+        initialMeasureTimer = null;
+    }
     try {
         loader.dispose();
     } catch (e) {
@@ -2096,7 +2078,7 @@ defineExpose({
             <div
                 v-for="row in rows"
                 :key="`${row.kind || 'assets'}-${row.groupKey || ''}-${row.index ?? ''}`"
-                :style="staticRowStyle()"
+                :style="staticRowStyle"
             >
                 <template v-if="row.kind === 'header'">
                     <button

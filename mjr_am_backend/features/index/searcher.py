@@ -362,7 +362,7 @@ def _append_kind_and_source_filters(
         params.append(kind)
     source = filters.get("source")
     if isinstance(source, str) and source.strip():
-        clauses.append(f"AND LOWER({alias}.source) = ?")
+        clauses.append(f"AND {alias}.source = ?")
         params.append(source.strip().lower())
 
 
@@ -482,29 +482,38 @@ def _append_metadata_terms_filter(filters: dict[str, Any], clauses: list[str], p
 
 
 def _safe_positive_prompt_extract(max_len: int = 250) -> str:
-    """Extract positive prompt from metadata_raw across multiple storage formats.
+    """Extract positive prompt using the denormalized column first.
 
-    - ComfyUI workflow images store it at $.positive_prompt
-    - A1111/geninfo images store it at $.geninfo.positive.value
-    Gen Info is authoritative when available. The denormalized database field
-    remains a fallback for older indexed assets.
+    Checking ``m.positive_prompt`` first avoids parsing multi-hundred-kilobyte
+    ``metadata_raw`` JSON blobs on every row during browse queries. Older rows
+    without a denormalized prompt fall back to JSON extraction only when the
+    payload mentions ``positive``.
     """
     n = int(max_len)
     return (
         "COALESCE("
-        "CASE WHEN json_valid(COALESCE(m.metadata_raw, '')) THEN "
+        f"SUBSTR(NULLIF(TRIM(COALESCE(m.positive_prompt, '')), ''), 1, {n}), "
+        "CASE WHEN INSTR(COALESCE(m.metadata_raw, ''), 'positive') > 0 "
+        "AND json_valid(COALESCE(m.metadata_raw, '')) THEN "
         f"SUBSTR(COALESCE("
         f"NULLIF(TRIM(COALESCE(json_extract(m.metadata_raw, '$.geninfo.positive.value'), '')), ''), "
         f"NULLIF(TRIM(COALESCE(json_extract(m.metadata_raw, '$.positive_prompt'), '')), '')"
         f"), 1, {n}) "
-        "ELSE NULL END, "
-        "NULLIF(TRIM(COALESCE(m.positive_prompt, '')), '')"
+        "ELSE NULL END"
         ")"
     )
 
 
 def _generation_time_ms_select() -> str:
-    return f"COALESCE(m.generation_time_ms, {_safe_metadata_json_extract('$.generation_time_ms')})"
+    return (
+        "COALESCE("
+        "m.generation_time_ms, "
+        "CASE WHEN INSTR(COALESCE(m.metadata_raw, ''), 'generation_time_ms') > 0 "
+        "AND json_valid(COALESCE(m.metadata_raw, '')) "
+        "THEN json_extract(m.metadata_raw, '$.generation_time_ms') "
+        "ELSE NULL END"
+        ")"
+    )
 
 
 def _append_workflow_type_filter(filters: dict[str, Any], clauses: list[str], params: list[Any]) -> None:
@@ -2055,6 +2064,23 @@ class IndexSearcher:
 
         asset = self._hydrate_asset_payload(dict(result.data[0]))
         return Result.Ok(asset)
+
+    async def get_asset_filepath(self, asset_id: int) -> Result[str | None]:
+        """Fast primary-key lookup returning only an asset's filepath.
+
+        Avoids joining metadata/embeddings tables or parsing ``metadata_raw``
+        on hot media-serving routes such as ``/mjr/am/viewer/asset/{asset_id}``.
+        """
+        result = await self.db.aquery(
+            "SELECT filepath FROM assets WHERE id = ? LIMIT 1",
+            (asset_id,),
+        )
+        if not result.ok:
+            return Result.Err("QUERY_FAILED", result.error or "Asset filepath lookup failed")
+        if not result.data:
+            return Result.Ok(None)
+        raw_path = result.data[0].get("filepath")
+        return Result.Ok(str(raw_path) if isinstance(raw_path, str) and raw_path else None)
 
     async def get_assets(self, asset_ids: list[int]) -> Result[list[dict[str, Any]]]:
         """

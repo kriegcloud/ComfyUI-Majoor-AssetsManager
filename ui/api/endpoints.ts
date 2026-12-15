@@ -292,7 +292,12 @@ export function buildThumbnailURL(asset: any, size = 384): string {
     const filepath = String(asset?.filepath || asset?.path || asset?.file_path || "").trim();
     if (!filepath) return "";
     const requestedSize = Math.max(64, Math.min(1024, Math.floor(Number(size) || 384)));
-    return `${ENDPOINTS.THUMBNAIL}?filepath=${encodeURIComponent(filepath)}&size=${encodeURIComponent(String(requestedSize))}`;
+    let url = `${ENDPOINTS.THUMBNAIL}?filepath=${encodeURIComponent(filepath)}&size=${encodeURIComponent(String(requestedSize))}`;
+    const mtime = asset?.mtime;
+    if (mtime) {
+        url += `&v=${encodeURIComponent(String(mtime))}`;
+    }
+    return url;
 }
 
 /**

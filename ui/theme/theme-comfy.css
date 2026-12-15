@@ -2030,6 +2030,7 @@
 /* Card selection + focus (keeps a visible indicator when sidebar is open) */
 .mjr-assets-manager .mjr-asset-card {
     outline: none;
+    contain: layout style;
 }
 
 .mjr-assets-manager .mjr-asset-card.is-selected {
@@ -2668,15 +2669,13 @@
     padding: 0;
     border: 1px solid rgba(255, 255, 255, 0.34);
     border-radius: 7px;
-    background: rgba(8, 12, 18, 0.58);
+    background: rgba(8, 12, 18, 0.74);
     color: rgba(255, 255, 255, 0.92);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     line-height: 1;
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
 }
 
 .mjr-assets-manager .mjr-asset-card .mjr-workflow-action-btn:hover,
@@ -3218,7 +3217,7 @@
     align-items: center;
     padding: 2px 6px !important;
     border-radius: 4px !important;
-    background: rgba(0, 0, 0, 0.55) !important;
+    background: rgba(0, 0, 0, 0.72) !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
     font-size: 10px;
     font-weight: 800 !important;
@@ -3229,8 +3228,6 @@
     text-shadow:
         0 1px 2px rgba(0, 0, 0, 0.9),
         0 0 10px color-mix(in srgb, currentColor 35%, transparent);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
 }
 
 /* Keep rating/tags badges anchored. Do not force display here so grid visibility toggles still control show/hide. */
@@ -7422,6 +7419,7 @@ body.mjr-mfv-popout-body {
     background: color-mix(in srgb, var(--mjr-surface-1) 92%, #000 8%) !important;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22) !important;
     transform: none !important;
+    contain: layout style;
 }
 
 .mjr-bottom-feed .mjr-card:hover,

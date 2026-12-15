@@ -47,19 +47,28 @@ export function useGridVirtualRows({
     });
 
     const virtualizer = useVirtualizer(
-        computed(() => ({
-            count: rowCount.value,
-            getScrollElement: () => unref(scrollRef) || null,
-            estimateSize: (index: number) =>
-                Math.max(
-                    1,
-                    typeof estimateRowSize === "function"
-                        ? readNumber(estimateRowSize(index), readNumber(estimateRowHeight, 120))
-                        : readNumber(estimateRowHeight, 120),
-                ),
-            overscan: Math.max(0, readNumber(overscan, 8)),
-            measureElement: measure,
-        })),
+        computed(() => {
+            const resolvedMeasure = unref(measure);
+            const measureFn =
+                typeof resolvedMeasure === "function"
+                    ? resolvedMeasure
+                    : resolvedMeasure === true
+                      ? measureElement
+                      : undefined;
+            return {
+                count: rowCount.value,
+                getScrollElement: () => unref(scrollRef) || null,
+                estimateSize: (index: number) =>
+                    Math.max(
+                        1,
+                        typeof estimateRowSize === "function"
+                            ? readNumber(estimateRowSize(index), readNumber(estimateRowHeight, 120))
+                            : readNumber(estimateRowHeight, 120),
+                    ),
+                overscan: Math.max(0, readNumber(overscan, 4)),
+                ...(measureFn ? { measureElement: measureFn } : {}),
+            };
+        }),
     );
 
     const virtualRows = computed(() => {
