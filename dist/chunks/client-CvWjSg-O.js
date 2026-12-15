@@ -1,8 +1,9 @@
-import { t as e } from "./rolldown-runtime-CGnMp29N.js";
-import { a as t, n, s as r } from "./graphTraversal-DTdQWkn5.js";
-// ui/app/settingsStore.ts
+import { t as e } from "./rolldown-runtime-Dy4uBu1J.js";
+import { a as t, n, s as r } from "./graphTraversal-C94Q5bJN.js";
+//#region ui/app/settingsStore.ts
 var i = "mjrSettings", a = "mjrMinimapSettings";
-// ui/utils/ids.ts
+//#endregion
+//#region ui/utils/ids.ts
 function o(e) {
 	try {
 		return String(e ?? "").trim();
@@ -53,7 +54,8 @@ function p(e) {
 		return "";
 	}
 }
-// ui/utils/path.ts
+//#endregion
+//#region ui/utils/path.ts
 function m(e) {
 	return String(e || "").replace(/\\/g, "/");
 }
@@ -75,7 +77,8 @@ function h(e) {
 function g(e) {
 	return /^[a-zA-Z]:\//.test(String(e || ""));
 }
-// ui/api/endpoints.ts
+//#endregion
+//#region ui/api/endpoints.ts
 var _ = 200, v = 0, y = {
 	HEALTH: "/mjr/am/health",
 	HEALTH_COUNTERS: "/mjr/am/health/counters",
@@ -341,7 +344,8 @@ function pe(e, t = "") {
 function me(e) {
 	return e ? `${y.DOWNLOAD_CLEAN}?filepath=${encodeURIComponent(e)}` : "";
 }
-// ui/api/fetchUtils.ts
+//#endregion
+//#region ui/api/fetchUtils.ts
 var he = /* @__PURE__ */ new Set([
 	"POST",
 	"PUT",
@@ -658,7 +662,8 @@ function Re({ readObsEnabled: e = () => !1, readAuthToken: t = () => "", ensureW
 		post: s
 	};
 }
-// ui/utils/ttlCache.ts
+//#endregion
+//#region ui/utils/ttlCache.ts
 function w({ ttlMs: e = 0, maxSize: t = 100, now: n = () => Date.now() } = {}) {
 	let r = /* @__PURE__ */ new Map();
 	function i() {
@@ -708,8 +713,11 @@ function w({ ttlMs: e = 0, maxSize: t = 100, now: n = () => Date.now() } = {}) {
 			c(t, n);
 			let o = r.get(e);
 			if (o) {
-				if (s(o, t, n)) r.delete(e);
-				else return o.value;
+				if (s(o, t, n)) {
+					r.delete(e);
+					return;
+				}
+				return o.value;
 			}
 		},
 		has(e) {
@@ -742,7 +750,8 @@ function w({ ttlMs: e = 0, maxSize: t = 100, now: n = () => Date.now() } = {}) {
 		}
 	};
 }
-// ui/app/comfyApiBridge.ts
+//#endregion
+//#region ui/app/comfyApiBridge.ts
 var ze = null, Be = null, Ve = 50;
 function T(e) {
 	return !!e && typeof e == "object";
@@ -987,7 +996,8 @@ async function ct({ app: e = null, timeoutMs: t = 4e3, intervalMs: n = Ve, warnO
 	if (r && ot("waitForComfyApi", o), i) throw Error(`waitForComfyApi timeout after ${o}ms`);
 	return null;
 }
-// ui/app/hostAdapter.ts
+//#endregion
+//#region ui/app/hostAdapter.ts
 var A = null, lt = [
 	"selectionchange",
 	"selection-change",
@@ -1602,7 +1612,8 @@ function an() {
 		return console.debug?.(e), null;
 	}
 }
-// ui/app/settings/SettingsStore.ts
+//#endregion
+//#region ui/app/settings/SettingsStore.ts
 var P = /* @__PURE__ */ new Map(), on = !1, F = null;
 function sn() {
 	try {
@@ -3502,7 +3513,7 @@ function xn() {
 	});
 }
 function Sn() {
-	return vn ? Promise.resolve() : (yn ||= import("./i18n.generated-CezSPtOB.js").then(({ GENERATED_TRANSLATIONS: e }) => {
+	return vn ? Promise.resolve() : (yn ||= import("./i18n.generated-Dhv-ZCQc.js").then(({ GENERATED_TRANSLATIONS: e }) => {
 		bn(e);
 	}).catch((e) => {
 		console.warn("[Majoor i18n] Failed to load generated translations:", e), xn();
@@ -3835,7 +3846,8 @@ function $n() {
 function er() {
 	Gn(), U = [], Kn(), Yn(Date.now()), qn();
 }
-// ui/app/toast.ts
+//#endregion
+//#region ui/app/toast.ts
 function tr(e) {
 	let t = String(e || "info").trim().toLowerCase();
 	return t === "warn" ? "warning" : t === "danger" ? "error" : t === "success" || t === "warning" || t === "error" ? t : "info";
@@ -4104,7 +4116,8 @@ function pr() {
 	}
 	K.clear();
 }
-// ui/api/clientAuth.ts
+//#endregion
+//#region ui/api/clientAuth.ts
 var mr = 2e3, hr = 15e3, gr = 8e3, q = "token", _r = null, J = null, vr = null, yr = "", Y = w({
 	ttlMs: mr,
 	maxSize: 1
@@ -4297,7 +4310,7 @@ async function Fr({ force: e = !1, allowCookieRefresh: t = !1 } = {}) {
 	if (e && r?.ok && !r?.token && n) Cr();
 	else if (e && !r?.ok) {
 		let e = Ar(), t = String(e?.code || "").trim().toUpperCase();
-		t && ["NETWORK_ERROR", "INVALID_RESPONSE"].includes(t) || Cr();
+		(!t || !["NETWORK_ERROR", "INVALID_RESPONSE"].includes(t)) && Cr();
 	}
 	let i = wr();
 	return !i && t && r?.ok ? !0 : i;
@@ -4305,7 +4318,8 @@ async function Fr({ force: e = !1, allowCookieRefresh: t = !1 } = {}) {
 function Ir() {
 	Y.clear();
 }
-// ui/api/clientOps.ts
+//#endregion
+//#region ui/api/clientOps.ts
 async function Lr(e) {
 	return !e || typeof e != "string" ? {
 		ok: !1,
@@ -4800,7 +4814,8 @@ async function ra({ filter: e = "incomplete", sort: t = "alignment_asc", scope: 
 async function ia(e = 8) {
 	return $(y.VECTOR_SUGGEST_COLLECTIONS, { k: Math.max(2, Math.min(20, e)) });
 }
-// ui/api/client.ts
+//#endregion
+//#region ui/api/client.ts
 var aa = /* @__PURE__ */ e({
 	VECTOR_BACKFILL_DEFAULT_POLL_INTERVAL_MS: () => ua,
 	VECTOR_BACKFILL_DEFAULT_POLL_TIMEOUT_MS: () => da,
@@ -5297,4 +5312,5 @@ async function eo({ filepath: e = "", root_id: t = "", subfolder: n = "" } = {},
 	}
 	return l;
 }
+//#endregion
 export { Ei as $, ne as $n, Pn as $t, gi as A, Vt as An, fi as At, Fi as B, ut as Bn, qi as Bt, Za as C, zt as Cn, ci as Ct, Ma as D, kt as Dn, ei as Dt, Aa as E, Jt as En, hi as Et, Ri as F, St as Fn, Qi as Ft, ri as G, We as Gn, or as Gt, qr as H, Tt as Hn, ia as Ht, Ui as I, ht as In, Ji as It, ai as J, w as Jn, zn as Jt, ti as K, ct as Kn, pr as Kt, Oi as L, vt as Ln, ea as Lt, vi as M, Zt as Mn, Ci as Mt, Hi as N, N as Nn, Hr as Nt, Ra as O, Xt as On, Vr as Ot, Li as P, xt as Pn, Ti as Pt, $r as Q, me as Qn, $n as Qt, Yr as R, Yt as Rn, Yi as Rt, qa as S, Ct as Sn, zr as St, ja as T, qt as Tn, Qr as Tt, li as U, D as Un, Or as Ut, Ur as V, _t as Vn, Zi as Vt, oi as W, Ge as Wn, Dr as Wt, Di as X, le as Xn, Qn as Xt, Zr as Y, y as Yn, er as Yt, mi as Z, re as Zn, Zn as Zt, Ga as _, jt as _n, Jr as _t, Q as a, H as an, ee as ar, Vi as at, Va as b, dt as bn, ii as bt, Na as c, yt as cn, m as cr, _i as ct, Fa as d, $t as dn, f as dr, bi as dt, Fn as en, ce as er, Br as et, La as f, Wt as fn, p as fr, ji as ft, Xa as g, an as gn, Wr as gt, za as h, Bt as hn, Kr as ht, Ha as i, Nn as in, ae as ir, na as it, yi as j, Ot as jn, Pi as jt, Wi as k, gt as kn, xi as kt, $a as l, Ht as ln, l as lr, Gi as lt, Ja as m, Qt as mn, i as mr, Xr as mt, Wa as n, Mn as nn, te as nr, Si as nt, Pa as o, I as on, x as or, ki as ot, Ya as p, Et as pn, a as pr, Ai as pt, Rr as q, st as qn, rr as qt, Ba as r, V as rn, oe as rr, di as rt, Ia as s, bt as sn, se as sr, Ii as st, aa as t, jn as tn, S as tr, wi as tt, eo as u, rn as un, u as ur, Bi as ut, Ua as v, ft as vn, ui as vt, ka as w, pt as wn, Lr as wt, Ka as x, wt as xn, ni as xt, $ as y, Mt as yn, si as yt, Ki as z, mt as zn, Xi as zt };

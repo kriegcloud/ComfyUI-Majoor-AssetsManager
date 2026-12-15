@@ -9,6 +9,7 @@ vi.mock("../api/client.js", async (importOriginal) => ({
     getAssetMetadata: vi.fn(async () => ({ ok: true, data: { geninfo: { seed: { value: 7 } } } })),
     getFileMetadataScoped: vi.fn(async () => ({ ok: false })),
     getViewerInfo: vi.fn(async () => ({ ok: true, data: { fps_raw: "24/1", frame_count: 48 } })),
+    deleteAsset: vi.fn(async () => ({ ok: true })),
     updateAssetRating: vi.fn(async () => ({ ok: true, data: {} })),
 }));
 vi.mock("../features/viewer/genInfo.js", () => ({
@@ -18,7 +19,7 @@ vi.mock("../features/viewer/genInfo.js", () => ({
     })),
 }));
 
-import { updateAssetRating } from "../api/client.js";
+import { deleteAsset, updateAssetRating } from "../api/client.js";
 import {
     closeStudioViewer,
     openStudioViewer,
@@ -88,6 +89,38 @@ describe("StudioViewer", () => {
         for (const wrapper of mounted.splice(0)) wrapper.unmount();
         closeStudioViewer();
         document.body.innerHTML = "";
+    });
+
+    it("deletes only the displayed file and advances once per press", async () => {
+        const wrapper = mountViewer();
+        openStudioViewer(ASSETS, 1);
+        await flushPromises();
+        press("Delete", { repeat: true });
+        const input = document.body.appendChild(document.createElement("input"));
+        press("Delete", {}, input);
+        input.remove();
+        expect(deleteAsset).not.toHaveBeenCalled();
+        expect(press("Delete").defaultPrevented).toBe(true);
+        press("Delete");
+        await flushPromises();
+        expect(deleteAsset).toHaveBeenCalledExactlyOnceWith(ASSETS[1]);
+        expect(wrapper.find(".mjr-studio__filename").text()).toBe("clip.mp4");
+        expect(studioViewerState.assets).toEqual([ASSETS[0], ASSETS[2]]);
+        openStudioViewer([ASSETS[0]]);
+        await flushPromises();
+        press("Delete");
+        await flushPromises();
+        expect(studioViewerState.open).toBe(false);
+    });
+
+    it("keeps the displayed asset on delete failure", async () => {
+        mountViewer();
+        openStudioViewer(ASSETS);
+        await flushPromises();
+        vi.mocked(deleteAsset).mockRejectedValueOnce(new Error("failed"));
+        press("Delete");
+        await flushPromises();
+        expect(studioViewerState.assets).toEqual(ASSETS);
     });
 
     it("renders the current asset with its generation data and navigates", async () => {

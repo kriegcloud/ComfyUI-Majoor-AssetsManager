@@ -549,7 +549,7 @@ function resolveSamplerLinkedSettings(node: any, promptGraph: Record<string, any
     return out;
 }
 
-function resolveLinkedScalar(value: any, promptGraph: Record<string, any> | null, visited = new Set<string>()): any {
+export function resolveLinkedScalar(value: any, promptGraph: Record<string, any> | null, visited = new Set<string>()): any {
     if (value === undefined || value === null) return value;
     if (!Array.isArray(value)) return value;
     if (!promptGraph) return undefined;
