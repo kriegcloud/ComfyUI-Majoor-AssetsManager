@@ -363,27 +363,28 @@ async def handle_output_scope(
     if cursor:
         search_kwargs["cursor"] = cursor
     out_res = await svc["index"].search_scoped(query, **search_kwargs)
-    fallback = await _maybe_fallback_to_filesystem(
-        out_res=out_res,
-        query=query,
-        offset=offset,
-        filters=filters,
-        output_root=output_root,
-        subfolder=subfolder,
-        limit=limit,
-        sort_key=sort_key,
-        svc=svc,
-        show_folders=_show_folders,
-        input_root=input_root,
-        kickoff_background_scan=kickoff_background_scan,
-        list_filesystem_assets=list_filesystem_assets,
-        list_filesystem_folders=list_filesystem_folders,
-        exclude_assets_under_root=exclude_assets_under_root,
-        dedupe_result_assets_payload=dedupe_result_assets_payload,
-        json_response=json_response,
-    )
-    if fallback is not None:
-        return fallback
+    if not cursor:
+        fallback = await _maybe_fallback_to_filesystem(
+            out_res=out_res,
+            query=query,
+            offset=offset,
+            filters=filters,
+            output_root=output_root,
+            subfolder=subfolder,
+            limit=limit,
+            sort_key=sort_key,
+            svc=svc,
+            show_folders=_show_folders,
+            input_root=input_root,
+            kickoff_background_scan=kickoff_background_scan,
+            list_filesystem_assets=list_filesystem_assets,
+            list_filesystem_folders=list_filesystem_folders,
+            exclude_assets_under_root=exclude_assets_under_root,
+            dedupe_result_assets_payload=dedupe_result_assets_payload,
+            json_response=json_response,
+        )
+        if fallback is not None:
+            return fallback
 
     if not out_res.ok:
         return json_response(out_res)
@@ -396,6 +397,6 @@ async def handle_output_scope(
         subfolder=subfolder,
         offset=offset,
         list_filesystem_folders=list_filesystem_folders,
-        show_folders=_show_folders,
+        show_folders=_show_folders and not cursor,
     )
     return json_response(Result.Ok(payload))

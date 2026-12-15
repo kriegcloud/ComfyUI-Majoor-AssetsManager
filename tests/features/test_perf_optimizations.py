@@ -168,3 +168,48 @@ def test_thumbnail_executor_is_bounded():
     executor = thumb_mod.get_thumbnail_executor()
     assert isinstance(executor, ThreadPoolExecutor)
     assert 2 <= executor._max_workers <= 4
+
+
+@pytest.mark.asyncio
+async def test_index_service_search_scoped_forwards_cursor():
+    from mjr_am_backend.features.index.service import IndexService
+
+    captured: dict[str, object] = {}
+
+    class _FakeSearcher:
+        async def search_scoped(
+            self,
+            query,
+            roots,
+            limit=50,
+            offset=0,
+            filters=None,
+            include_total=False,
+            sort=None,
+            cursor=None,
+        ):
+            captured.update(
+                {
+                    "query": query,
+                    "roots": roots,
+                    "limit": limit,
+                    "offset": offset,
+                    "sort": sort,
+                    "cursor": cursor,
+                }
+            )
+            return Result.Ok({"assets": [], "next_cursor": "tok-2"})
+
+    svc = IndexService.__new__(IndexService)
+    svc.searcher = _FakeSearcher()  # type: ignore[assignment]
+    res = await svc.search_scoped(
+        "*",
+        roots=["/tmp/out"],
+        limit=20,
+        offset=0,
+        sort="mtime_desc",
+        cursor="tok-1",
+    )
+    assert res.ok
+    assert captured["cursor"] == "tok-1"
+    assert captured["offset"] == 0
