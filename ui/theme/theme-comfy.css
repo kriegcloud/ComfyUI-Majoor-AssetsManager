@@ -8199,7 +8199,11 @@ body.mjr-mfv-popout-body {
     grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
     min-height: 0;
 }
+.mjr-studio.is-inspector-expanded .mjr-studio__body {
+    grid-template-columns: minmax(0, 1fr) 50%;
+}
 .mjr-studio.is-inspector-closed .mjr-studio__body {
+    grid-template-rows: minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr);
 }
 .mjr-studio__stage {
@@ -8546,6 +8550,13 @@ body.mjr-mfv-popout-body {
     .mjr-studio__body {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr) minmax(0, 40%);
+    }
+    .mjr-studio.is-inspector-expanded .mjr-studio__body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) minmax(0, 70%);
+    }
+    .mjr-studio__resize-inspector .pi {
+        transform: rotate(90deg);
     }
     .mjr-studio__inspector {
         border-left: none;

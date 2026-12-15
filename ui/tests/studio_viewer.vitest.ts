@@ -42,6 +42,7 @@ function mountViewer() {
             stubs: {
                 teleport: true,
                 MButton: {
+                    emits: ["click"],
                     template:
                         '<button v-bind="$attrs" @click="$emit(\'click\', $event)"><slot /></button>',
                 },
@@ -89,6 +90,28 @@ describe("StudioViewer", () => {
         for (const wrapper of mounted.splice(0)) wrapper.unmount();
         closeStudioViewer();
         document.body.innerHTML = "";
+    });
+
+    it("expands the inspector and preserves its tab and size across hide and reopen", async () => {
+        const wrapper = mountViewer();
+        openStudioViewer(ASSETS, 1);
+        await flushPromises();
+        const resize = ".mjr-studio__resize-inspector";
+        await wrapper.findAll('[role="tab"]')[1].trigger("click");
+        await wrapper.get(resize).trigger("click");
+        expect(wrapper.get(".mjr-studio").classes()).toContain("is-inspector-expanded");
+        expect(wrapper.get(".mjr-studio__tabs .is-active").text()).toBe("Workflow");
+        press("Tab");
+        await nextTick();
+        expect(wrapper.find(resize).exists()).toBe(false);
+        expect(wrapper.get(".mjr-studio").classes()).not.toContain("is-inspector-expanded");
+        press("Tab");
+        await nextTick();
+        expect(wrapper.get(".mjr-studio").classes()).toContain("is-inspector-expanded");
+        press("Tab", { shiftKey: true });
+        await nextTick();
+        expect(wrapper.get(".mjr-studio").classes()).not.toContain("is-inspector-expanded");
+        expect(wrapper.get(".mjr-studio__tabs .is-active").text()).toBe("Workflow");
     });
 
     it("deletes only the displayed file and advances once per press", async () => {

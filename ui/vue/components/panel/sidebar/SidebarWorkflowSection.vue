@@ -1026,13 +1026,13 @@ onBeforeUnmount(() => {
             </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;margin-bottom:12px">
+        <div class="mjr-workflow-actions">
             <MButton
                 type="button"
                 severity="secondary"
                 text
                 rounded
-                style="height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:rgba(33,150,243,0.14);color:rgba(255,255,255,0.92);font-size:12px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:7px"
+                style="border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:rgba(33,150,243,0.14);color:rgba(255,255,255,0.92);font-size:12px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:7px"
                 @click="setWorkflowThumbnailFromLinkedAsset"
             >
                 <i class="pi pi-image" />
@@ -1043,7 +1043,7 @@ onBeforeUnmount(() => {
                 severity="secondary"
                 text
                 rounded
-                style="height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.92);font-size:12px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:7px"
+                style="border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.92);font-size:12px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:7px"
                 @click="inspectWorkflow"
             >
                 <i class="pi pi-search" />
@@ -1055,7 +1055,7 @@ onBeforeUnmount(() => {
                 text
                 rounded
                 :disabled="validationLoading"
-                style="height:34px;border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:rgba(76,175,80,0.12);color:rgba(255,255,255,0.92);font-size:12px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:7px"
+                style="border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:rgba(76,175,80,0.12);color:rgba(255,255,255,0.92);font-size:12px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;gap:7px"
                 @click="runWorkflowDiagnostics"
             >
                 <i :class="validationLoading ? 'pi pi-spin pi-spinner' : 'pi pi-check-circle'" />
@@ -1381,3 +1381,21 @@ onBeforeUnmount(() => {
         </details>
     </div>
 </template>
+
+<style scoped>
+.mjr-workflow-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.mjr-workflow-actions > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 34px;
+    height: auto;
+    padding: 7px 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+</style>
