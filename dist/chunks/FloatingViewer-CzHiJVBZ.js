@@ -1,12 +1,12 @@
-import { An as e, Cn as t, Dn as n, Gt as r, Nn as i, Pn as a, Sn as o, Tn as s, Zn as c, an as l, fn as u, hn as d, l as f, ln as p, mn as m, o as h, pn as g, yn as _ } from "./client-Beor1dCt.js";
-import { a as v, i as y, o as b, s as x } from "./graphTraversal-DTdQWkn5.js";
-import { t as S } from "./config-BFcjiyrf.js";
-import { C as ee, a as C, f as w, h as T, i as E, m as te, n as D, o as O, p as k, r as A, t as j, v as ne, y as re } from "./minimap-CZQXakAx.js";
-import { r as M } from "./events-1iwo5blr.js";
-import { _ as N, a as P, d as F, g as ie, h as I, m as ae, n as L, o as oe, r as se, s as ce, t as R, v as z } from "./tooltipShortcuts-DjzChgkI.js";
-import { I as le } from "./mjr-primevue-C07IsEdU.js";
-import { C as ue, S as de, n as fe, t as pe, w as me } from "./genInfo-B8cFojjM.js";
-// ui/features/viewer/videoSync.ts
+import { An as e, Cn as t, Dn as n, Gt as r, Nn as i, Pn as a, Sn as o, Tn as s, Zn as c, an as l, fn as u, hn as d, l as f, ln as p, mn as m, o as h, pn as g, yn as _ } from "./client-_g2eCB_-.js";
+import { a as v, i as y, o as b, s as x } from "./graphTraversal-C94Q5bJN.js";
+import { t as S } from "./config-o_KAH8K6.js";
+import { C as ee, a as C, f as w, h as T, i as E, m as te, n as D, o as O, p as k, r as A, t as j, v as ne, y as re } from "./minimap-B6Y__TQD.js";
+import { r as M } from "./events-CKNQKBLk.js";
+import { _ as N, a as P, d as F, g as ie, h as I, m as ae, n as L, o as oe, r as se, s as ce, t as R, v as z } from "./tooltipShortcuts-BC770Z5y.js";
+import { I as le } from "./mjr-primevue-DzKZkDgl.js";
+import { C as ue, S as de, n as fe, t as pe, w as me } from "./genInfo-DTm2Ay1R.js";
+//#region ui/features/viewer/videoSync.ts
 var he = () => {
 	try {
 		return !!S?.DEBUG_VIEWER;
@@ -181,12 +181,20 @@ function ge(e, t, { threshold: n = .15, correctionCooldownMs: r = 250 } = {}) {
 		});
 		for (let t of a) try {
 			t.addEventListener("play", () => {
-				c.has(t) ? (c.delete(t), g(e)) : (m(t, { force: !0 }), b(t), v(!0, t), g(t));
+				if (c.has(t)) {
+					c.delete(t), g(e);
+					return;
+				}
+				m(t, { force: !0 }), b(t), v(!0, t), g(t);
 			}, {
 				signal: i.signal,
 				passive: !0
 			}), t.addEventListener("pause", () => {
-				c.has(t) ? c.delete(t) : t?.ended || (d(), v(!1, t));
+				if (c.has(t)) {
+					c.delete(t);
+					return;
+				}
+				t?.ended || (d(), v(!1, t));
 			}, {
 				signal: i.signal,
 				passive: !0
@@ -252,7 +260,8 @@ function ge(e, t, { threshold: n = .15, correctionCooldownMs: r = 250 } = {}) {
 	}
 	return i;
 }
-// ui/features/viewer/floatingViewerConstants.ts
+//#endregion
+//#region ui/features/viewer/floatingViewerConstants.ts
 var B = Object.freeze({
 	SIMPLE: "simple",
 	AB: "ab",
@@ -360,9 +369,21 @@ function je(e, t = null, { kind: n = "" } = {}) {
 		console.debug?.(e);
 	}
 	let S = s ? String(e?.src || "") : "", ee = !1, C = "", w = null, T = null, E = () => {
-		i ? p.className = e.paused ? "pi pi-play" : "pi pi-pause" : s ? p.className = ee ? "pi pi-play" : "pi pi-pause" : p.className = "pi pi-play";
+		if (i) {
+			p.className = e.paused ? "pi pi-play" : "pi pi-pause";
+			return;
+		}
+		if (s) {
+			p.className = ee ? "pi pi-play" : "pi pi-pause";
+			return;
+		}
+		p.className = "pi pi-play";
 	}, te = () => {
-		e instanceof HTMLMediaElement ? x.className = e.muted ? "pi pi-volume-off" : "pi pi-volume-up" : (x.className = "pi pi-volume-off", b.disabled = !0, b.classList.add("is-disabled"));
+		if (e instanceof HTMLMediaElement) {
+			x.className = e.muted ? "pi pi-volume-off" : "pi pi-volume-up";
+			return;
+		}
+		x.className = "pi pi-volume-off", b.disabled = !0, b.classList.add("is-disabled");
 	}, D = () => {
 		if (!a || !(e instanceof HTMLVideoElement)) return;
 		let t = Ce(e, r), n = we(e, r);
@@ -472,11 +493,16 @@ function je(e, t = null, { kind: n = "" } = {}) {
 	}, L = (e) => {
 		let t = String(e?.key || "");
 		if (!(!t || e?.altKey || e?.ctrlKey || e?.metaKey)) {
-			if (t === " " || t === "Spacebar") e.preventDefault?.(), N(e);
-			else if (t === "ArrowLeft") {
+			if (t === " " || t === "Spacebar") {
+				e.preventDefault?.(), N(e);
+				return;
+			}
+			if (t === "ArrowLeft") {
 				if (!a) return;
 				e.preventDefault?.(), P(-1, e);
-			} else if (t === "ArrowRight") {
+				return;
+			}
+			if (t === "ArrowRight") {
 				if (!a) return;
 				e.preventDefault?.(), P(1, e);
 			}
@@ -507,7 +533,8 @@ function je(e, t = null, { kind: n = "" } = {}) {
 	}
 	return c;
 }
-// ui/features/viewer/studio/mountStudioPlayer.ts
+//#endregion
+//#region ui/features/viewer/studio/mountStudioPlayer.ts
 function Me(e) {
 	if (!e?.src || e.kind !== "video" && e.kind !== "audio") return null;
 	let t = document.createElement("div");
@@ -550,7 +577,8 @@ function Me(e) {
 		}
 	}, t;
 }
-// ui/features/viewer/floatingViewerMedia.ts
+//#endregion
+//#region ui/features/viewer/floatingViewerMedia.ts
 var Ne = /* @__PURE__ */ new Set([
 	".mp4",
 	".webm",
@@ -757,7 +785,8 @@ function Ge(e, t, n, r) {
 	let i = e.measureText(t).width;
 	e.fillStyle = "rgba(0,0,0,0.58)", We(e, n, r, i + 10, 18, 4), e.fill(), e.fillStyle = "#fff", e.fillText(t, n + 5, r + 13), e.restore();
 }
-// ui/features/viewer/workflowSidebar/NodeWidgetRenderer.ts
+//#endregion
+//#region ui/features/viewer/workflowSidebar/NodeWidgetRenderer.ts
 var Ke = /* @__PURE__ */ new Set([
 	"imageupload",
 	"button",
@@ -965,7 +994,8 @@ var it = class {
 function at(e) {
 	return e ? e.classList?.contains?.("mjr-ws-text-wrapper") ? e.querySelector?.("textarea") ?? e : e : null;
 }
-// ui/features/viewer/workflowSidebar/WorkflowNodesTab.ts
+//#endregion
+//#region ui/features/viewer/workflowSidebar/WorkflowNodesTab.ts
 var ot = class {
 	_searchQuery;
 	_expandedNodeIds;
@@ -1013,8 +1043,11 @@ var ot = class {
 			let r = String(n._node?.id ?? "") === e;
 			n.el?.classList?.toggle("is-selected-from-graph", r), r && (t = n);
 		}
-		if (!e) this._lastSelectedId = "";
-		else if (e !== this._lastSelectedId && (this._lastSelectedId = e, t)) {
+		if (!e) {
+			this._lastSelectedId = "";
+			return;
+		}
+		if (e !== this._lastSelectedId && (this._lastSelectedId = e, t)) {
 			t._expanded || t.setExpanded(!0);
 			try {
 				let e = t._mjrTreeItemEl || t.el;
@@ -1031,15 +1064,18 @@ var ot = class {
 	}
 	_maybeRebuildList() {
 		let e = lt(st()), t = (this._searchQuery || "").toLowerCase().trim(), n = t ? ut(e, t) : e, r = dt(n);
-		if (r === this._lastNodeSig) this._syncCanvasSelection();
-		else {
-			this._lastNodeSig = r;
-			for (let e of this._renderers) e.dispose();
-			if (this._renderers = [], this._list.innerHTML = "", !n.length) {
-				let t = document.createElement("div");
-				t.className = "mjr-ws-sidebar-empty", t.textContent = e.length ? "No nodes match your search" : "No nodes in workflow", this._list.appendChild(t);
-			} else this._renderItems(n, this._list, 0, null), this._syncCanvasSelection();
+		if (r === this._lastNodeSig) {
+			this._syncCanvasSelection();
+			return;
 		}
+		this._lastNodeSig = r;
+		for (let e of this._renderers) e.dispose();
+		if (this._renderers = [], this._list.innerHTML = "", !n.length) {
+			let t = document.createElement("div");
+			t.className = "mjr-ws-sidebar-empty", t.textContent = e.length ? "No nodes match your search" : "No nodes in workflow", this._list.appendChild(t);
+			return;
+		}
+		this._renderItems(n, this._list, 0, null), this._syncCanvasSelection();
 	}
 	_renderItems(e, t, n, r) {
 		for (let { node: i, children: a } of e) {
@@ -1149,7 +1185,8 @@ function mt() {
 	}
 	return [];
 }
-// ui/features/viewer/workflowGraphMap/workflowGraphMapData.ts
+//#endregion
+//#region ui/features/viewer/workflowGraphMap/workflowGraphMapData.ts
 var ht = /* @__PURE__ */ new Map(), gt = null;
 async function _t(e) {
 	let t = Array.from(new Set(yt(e).map((e) => G(e)).filter(Boolean)));
@@ -1611,7 +1648,8 @@ function an(e, t) {
 	}
 	return r;
 }
-// ui/features/viewer/workflowGraphMap/workflowGraphMapActions.ts
+//#endregion
+//#region ui/features/viewer/workflowGraphMap/workflowGraphMapActions.ts
 async function on(e) {
 	if (!e) return !1;
 	let t = JSON.stringify(mn(e), null, 2);
@@ -1750,7 +1788,8 @@ function Y(e) {
 		return e;
 	}
 }
-// ui/features/viewer/workflowGraphMap/WorkflowGraphMapPanel.ts
+//#endregion
+//#region ui/features/viewer/workflowGraphMap/WorkflowGraphMapPanel.ts
 var bn = 64, xn = class {
 	constructor({ large: e = !1 } = {}) {
 		this._asset = null, this._workflow = null, this._selectedNodeId = "", this._renderInfo = null, this._resizeObserver = null, this._resizeObservedTarget = null, this._resizeObserverWindow = null, this._large = !!e, this._view = {
@@ -1808,7 +1847,11 @@ var bn = 64, xn = class {
 		let t = e.getBoundingClientRect(), n = Math.max(1, Math.floor(t.width || e.clientWidth || 1)), r = Math.max(1, Math.floor(t.height || e.clientHeight || 1)), i = X(e), a = Math.max(1, Math.min(2, Number(i?.devicePixelRatio) || 1)), o = Math.floor(n * a), s = Math.floor(r * a);
 		(e.width !== o || e.height !== s) && (e.width = o, e.height = s);
 		let c = e.getContext?.("2d");
-		c && c.setTransform(a, 0, 0, a, 0, 0), this._workflow ? (this._renderInfo = j(e, this._workflow, {
+		if (c && c.setTransform(a, 0, 0, a, 0, 0), !this._workflow) {
+			c?.clearRect?.(0, 0, n, r), this._renderInfo = null;
+			return;
+		}
+		this._renderInfo = j(e, this._workflow, {
 			showNodeLabels: !0,
 			showViewport: !1,
 			expandSubgraphs: this._subgraphDisplayMode !== "host",
@@ -1818,7 +1861,7 @@ var bn = 64, xn = class {
 				centerX: this._view.centerX,
 				centerY: this._view.centerY
 			}
-		}), this._renderInfo?.resolvedView && (this._view.centerX = this._renderInfo.resolvedView.centerX, this._view.centerY = this._renderInfo.resolvedView.centerY, this._view.zoom = this._renderInfo.resolvedView.zoom)) : (c?.clearRect?.(0, 0, n, r), this._renderInfo = null);
+		}), this._renderInfo?.resolvedView && (this._view.centerX = this._renderInfo.resolvedView.centerX, this._view.centerY = this._renderInfo.resolvedView.centerY, this._view.zoom = this._renderInfo.resolvedView.zoom);
 	}
 	_renderDetails() {
 		let e = this._subgraphDisplayMode !== "host", t = yt(this._workflow, { includeSubgraphs: e }).length;
@@ -2140,7 +2183,8 @@ function Nn(e) {
 		id: e.id ?? ""
 	});
 }
-// ui/features/viewer/workflowSidebar/WorkflowSidebar.ts
+//#endregion
+//#region ui/features/viewer/workflowSidebar/WorkflowSidebar.ts
 var Pn = 16, Fn = 250, In = class {
 	_hostEl;
 	_onClose;
@@ -2233,7 +2277,11 @@ var Pn = 16, Fn = 250, In = class {
 			let t = Number.isFinite(Number(e)) ? Number(e) : Rn(this._el);
 			t - this._lastLiveSyncAt >= Fn && (this._lastLiveSyncAt = t, this.syncFromGraph()), this._startLiveSync();
 		};
-		typeof e.requestAnimationFrame == "function" ? (this._liveSyncMode = "raf", this._liveSyncHandle = e.requestAnimationFrame(t)) : (this._liveSyncMode = "timeout", this._liveSyncHandle = e.setTimeout(t, Pn));
+		if (typeof e.requestAnimationFrame == "function") {
+			this._liveSyncMode = "raf", this._liveSyncHandle = e.requestAnimationFrame(t);
+			return;
+		}
+		this._liveSyncMode = "timeout", this._liveSyncHandle = e.setTimeout(t, Pn);
 	}
 	_stopLiveSync() {
 		if (this._liveSyncHandle == null) return;
@@ -2285,7 +2333,8 @@ function Rn(e) {
 	}
 	return Date.now();
 }
-// ui/features/viewer/workflowSidebar/sidebarRunButton.ts
+//#endregion
+//#region ui/features/viewer/workflowSidebar/sidebarRunButton.ts
 var Q = Object.freeze({
 	IDLE: "idle",
 	RUNNING: "running",
@@ -2326,14 +2375,23 @@ function Hn() {
 		let n = Math.max(0, Number(e?.queue) || 0), r = e?.prompt || null, i = !!r?.currentlyExecuting, a = !!(r && (r.currentlyExecuting || r.errorDetails)), o = n > 0 || a, s = !!r?.errorDetails;
 		t && n === 0 && !r && (l = !1, u = !1);
 		let c = l || u || i || n > 0;
-		if ((i || o || n > 0) && (l = !1), s) u = !1, f(), p(Q.ERROR, { canStop: !1 });
-		else if (u) {
+		if ((i || o || n > 0) && (l = !1), s) {
+			u = !1, f(), p(Q.ERROR, { canStop: !1 });
+			return;
+		}
+		if (u) {
 			if (!c) {
 				u = !1, h(e);
 				return;
 			}
 			p(Q.STOPPING, { canStop: !1 });
-		} else l || i || o || n > 0 ? (f(), p(Q.RUNNING, { canStop: !0 })) : (f(), p(Q.IDLE, { canStop: !1 }));
+			return;
+		}
+		if (l || i || o || n > 0) {
+			f(), p(Q.RUNNING, { canStop: !0 });
+			return;
+		}
+		f(), p(Q.IDLE, { canStop: !1 });
 	}
 	function g() {
 		l = !1, u = !1, f(), p(Q.ERROR, { canStop: !1 }), d = setTimeout(() => {
@@ -2430,7 +2488,8 @@ async function Jn() {
 		}
 	}) };
 }
-// ui/features/viewer/floatingViewerUi.ts
+//#endregion
+//#region ui/features/viewer/floatingViewerUi.ts
 function Yn(e) {
 	let t = e?.models;
 	if (!t || typeof t != "object") return "";
@@ -3038,7 +3097,8 @@ function pr(e, t) {
 	}
 	return r.childNodes.length > 0 ? r : null;
 }
-// ui/features/viewer/floatingViewerMode.ts
+//#endregion
+//#region ui/features/viewer/floatingViewerMode.ts
 function mr(e) {
 	try {
 		e._controller?.onModeChanged?.(e._mode);
@@ -3198,7 +3258,8 @@ function Er(e, t) {
 	let i = document.createElement("i");
 	i.className = "pi pi-sitemap", i.setAttribute("aria-hidden", "true"), e._nodeStreamBtn.replaceChildren(i), e._nodeStreamBtn.title = r;
 }
-// ui/features/viewer/floatingViewerPopout.ts
+//#endregion
+//#region ui/features/viewer/floatingViewerPopout.ts
 var Dr = /* @__PURE__ */ "--border-color.--border-default.--button-hover-surface.--button-surface.--comfy-accent.--comfy-font.--comfy-input-bg.--comfy-menu-bg.--comfy-menu-secondary-bg.--comfy-status-error.--comfy-status-success.--comfy-status-warning.--content-bg.--content-fg.--descrip-text.--destructive-background.--font-inter.--input-text.--interface-menu-surface.--interface-panel-hover-surface.--interface-panel-selected-surface.--interface-panel-surface.--modal-card-background.--muted-foreground.--primary-background.--primary-background-hover.--radius-lg.--radius-md.--radius-sm.--success-background.--warning-background".split(".");
 function Or() {
 	try {
@@ -3317,61 +3378,76 @@ function Rr(e) {
 	let t = e.element;
 	e._stopEdgeResize();
 	let n = Or(), r = typeof window < "u" && "documentPictureInPicture" in window, i = String(window?.navigator?.userAgent || globalThis?.navigator?.userAgent || ""), a = Math.max(t.offsetWidth || 520, 400), o = Math.max(t.offsetHeight || 420, 300);
-	$("start", {
+	if ($("start", {
 		isElectronHost: n,
 		hasDocumentPiP: r,
 		userAgent: i,
 		width: a,
 		height: o,
 		desktopPopoutUnsupported: e._desktopPopoutUnsupported
-	}), n && e._desktopPopoutUnsupported ? ($("electron-in-app-fallback-reuse", null), e._setDesktopExpanded(!0)) : n && ($("electron-popup-request", {
+	}), n && e._desktopPopoutUnsupported) {
+		$("electron-in-app-fallback-reuse", null), e._setDesktopExpanded(!0);
+		return;
+	}
+	if (!(n && ($("electron-popup-request", {
 		width: a,
 		height: o
-	}), e._tryElectronPopupFallback(t, a, o, /* @__PURE__ */ Error("Desktop popup requested"))) || (n && "documentPictureInPicture" in window ? ($("electron-pip-request", {
-		width: a,
-		height: o
-	}), window.documentPictureInPicture.requestWindow({
-		width: a,
-		height: o
-	}).then((n) => {
-		$("electron-pip-opened", { hasDocument: !!n?.document }), e._popoutWindow = n, e._isPopped = !0, e._popoutRestoreGuard = !1;
-		try {
-			e._popoutAC?.abort();
-		} catch (e) {
-			console.debug?.(e);
-		}
-		e._popoutAC = new AbortController();
-		let r = e._popoutAC.signal, i = () => e._schedulePopInFromPopupClose();
-		e._popoutCloseHandler = i;
-		let a = n.document;
-		a.title = "Majoor Viewer", e._installPopoutStyles(a);
-		let o = Nr(a);
-		if (!o) e._activateDesktopExpandedFallback(/* @__PURE__ */ Error("Popup root creation failed"));
-		else {
-			try {
-				let e = typeof a.adoptNode == "function" ? a.adoptNode(t) : t;
-				o.appendChild(e), $("electron-pip-adopted", { usedAdoptNode: typeof a.adoptNode == "function" });
-			} catch (t) {
-				$("electron-pip-adopt-failed", { message: t?.message || String(t) }, "warn"), console.warn("[MFV] PiP adoptNode failed", t), e._isPopped = !1, e._popoutWindow = null;
+	}), e._tryElectronPopupFallback(t, a, o, /* @__PURE__ */ Error("Desktop popup requested"))))) {
+		if (n && "documentPictureInPicture" in window) {
+			$("electron-pip-request", {
+				width: a,
+				height: o
+			}), window.documentPictureInPicture.requestWindow({
+				width: a,
+				height: o
+			}).then((n) => {
+				$("electron-pip-opened", { hasDocument: !!n?.document }), e._popoutWindow = n, e._isPopped = !0, e._popoutRestoreGuard = !1;
 				try {
-					n.close();
+					e._popoutAC?.abort();
 				} catch (e) {
 					console.debug?.(e);
 				}
-				e._activateDesktopExpandedFallback(t);
-				return;
-			}
-			t.classList.add("is-visible"), e.isVisible = !0, Pr(e), $("electron-pip-ready", { isPopped: e._isPopped }), n.addEventListener("pagehide", i, { signal: r }), e._startPopoutCloseWatch(), e._popoutKeydownHandler = (t) => {
-				let n = String(t?.target?.tagName || "").toLowerCase();
-				t?.defaultPrevented || t?.target?.isContentEditable || n === "input" || n === "textarea" || n === "select" || e._forwardKeydownToController(t);
-			}, n.addEventListener("keydown", e._popoutKeydownHandler, { signal: r });
+				e._popoutAC = new AbortController();
+				let r = e._popoutAC.signal, i = () => e._schedulePopInFromPopupClose();
+				e._popoutCloseHandler = i;
+				let a = n.document;
+				a.title = "Majoor Viewer", e._installPopoutStyles(a);
+				let o = Nr(a);
+				if (!o) {
+					e._activateDesktopExpandedFallback(/* @__PURE__ */ Error("Popup root creation failed"));
+					return;
+				}
+				try {
+					let e = typeof a.adoptNode == "function" ? a.adoptNode(t) : t;
+					o.appendChild(e), $("electron-pip-adopted", { usedAdoptNode: typeof a.adoptNode == "function" });
+				} catch (t) {
+					$("electron-pip-adopt-failed", { message: t?.message || String(t) }, "warn"), console.warn("[MFV] PiP adoptNode failed", t), e._isPopped = !1, e._popoutWindow = null;
+					try {
+						n.close();
+					} catch (e) {
+						console.debug?.(e);
+					}
+					e._activateDesktopExpandedFallback(t);
+					return;
+				}
+				t.classList.add("is-visible"), e.isVisible = !0, Pr(e), $("electron-pip-ready", { isPopped: e._isPopped }), n.addEventListener("pagehide", i, { signal: r }), e._startPopoutCloseWatch(), e._popoutKeydownHandler = (t) => {
+					let n = String(t?.target?.tagName || "").toLowerCase();
+					t?.defaultPrevented || t?.target?.isContentEditable || n === "input" || n === "textarea" || n === "select" || e._forwardKeydownToController(t);
+				}, n.addEventListener("keydown", e._popoutKeydownHandler, { signal: r });
+			}).catch((t) => {
+				$("electron-pip-request-failed", { message: t?.message || String(t) }, "warn"), e._activateDesktopExpandedFallback(t);
+			});
+			return;
 		}
-	}).catch((t) => {
-		$("electron-pip-request-failed", { message: t?.message || String(t) }, "warn"), e._activateDesktopExpandedFallback(t);
-	})) : n ? ($("electron-no-pip-api", { hasDocumentPiP: r }), e._activateDesktopExpandedFallback(/* @__PURE__ */ Error("Document Picture-in-Picture unavailable after popup failure"))) : ($("browser-fallback-popup", {
-		width: a,
-		height: o
-	}), e._fallbackPopout(t, a, o)));
+		if (n) {
+			$("electron-no-pip-api", { hasDocumentPiP: r }), e._activateDesktopExpandedFallback(/* @__PURE__ */ Error("Document Picture-in-Picture unavailable after popup failure"));
+			return;
+		}
+		$("browser-fallback-popup", {
+			width: a,
+			height: o
+		}), e._fallbackPopout(t, a, o);
+	}
 }
 function zr(e, t, n, r) {
 	$("browser-popup-open", {
@@ -3521,7 +3597,8 @@ function Gr(e) {
 	let n = e._popoutBtn.querySelector("i") || document.createElement("i"), r = t ? l("tooltip.popInViewer", "Return to floating panel") : l("tooltip.popOutViewer", "Pop out viewer to separate window");
 	n.className = t ? "pi pi-sign-in" : "pi pi-external-link", e._popoutBtn.title = r, e._popoutBtn.setAttribute("aria-label", r), e._popoutBtn.setAttribute("aria-pressed", String(t)), e._popoutBtn.contains(n) || e._popoutBtn.replaceChildren(n);
 }
-// ui/features/viewer/floatingViewerPanel.ts
+//#endregion
+//#region ui/features/viewer/floatingViewerPanel.ts
 function Kr(e) {
 	return {
 		n: "ns-resize",
@@ -3662,7 +3739,8 @@ function Zr(e, t) {
 		d.addEventListener("pointermove", l, { signal: i }), d.addEventListener("pointerup", u, { signal: i }), d.addEventListener("pointercancel", u, { signal: i });
 	}, n ? { signal: n } : void 0);
 }
-// ui/features/viewer/floatingViewerCapture.ts
+//#endregion
+//#region ui/features/viewer/floatingViewerCapture.ts
 async function Qr(e, t, n, r, i, a, o, s) {
 	if (!n) return;
 	let c = V(n), l = null;
@@ -3859,7 +3937,8 @@ async function ti(e) {
 		e._captureBtn && (e._captureBtn.disabled = !1, e._captureBtn.setAttribute("aria-label", l("tooltip.captureView", "Save view as image")));
 	}
 }
-// ui/features/viewer/floatingViewerLoader.ts
+//#endregion
+//#region ui/features/viewer/floatingViewerLoader.ts
 var ni = "imageops-live-preview";
 function ri(e) {
 	return String(e?._source || "") === ni;
@@ -3930,7 +4009,8 @@ function oi(e, t, n, r, i) {
 		e._refreshGen === o && (e._mediaA = t || null, e._mediaB = n || null, e._mediaC = r || null, e._mediaD = i || null, e._refresh());
 	})();
 }
-// ui/features/viewer/FloatingViewer.impl.ts
+//#endregion
+//#region ui/features/viewer/FloatingViewer.impl.ts
 function si(e) {
 	try {
 		return !!e?.classList?.contains("mjr-mfv-simple-player") || !!e?.classList?.contains("mjr-mfv-player-host") || !!e?.querySelector?.(".mjr-video-controls, .mjr-mfv-simple-player-controls");
@@ -4423,7 +4503,11 @@ var ci = 0, li = class {
 			let s = document.createElement("div");
 			s.className = "mjr-mfv-gen-sidebar-body", s.appendChild(i), a.appendChild(o), a.appendChild(s), e.appendChild(a), r += 1;
 		}
-		r ? (e.removeAttribute("hidden"), e.classList.add("open"), this._updateGenBtnUI?.()) : (e.classList.remove("open"), e.setAttribute("hidden", ""));
+		if (!r) {
+			e.classList.remove("open"), e.setAttribute("hidden", "");
+			return;
+		}
+		e.removeAttribute("hidden"), e.classList.add("open"), this._updateGenBtnUI?.();
 	}
 	_getGenInfoSidebarSlots() {
 		let e = {
@@ -4959,4 +5043,5 @@ var ci = 0, li = class {
 		this._mediaA = null, this._mediaB = null, this._mediaC = null, this._mediaD = null, this.isVisible = !1;
 	}
 };
+//#endregion
 export { li as FloatingViewer };

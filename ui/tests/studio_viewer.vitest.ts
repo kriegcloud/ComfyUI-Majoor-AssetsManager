@@ -89,6 +89,7 @@ describe("StudioViewer", () => {
     afterEach(() => {
         for (const wrapper of mounted.splice(0)) wrapper.unmount();
         closeStudioViewer();
+        localStorage.removeItem("mjr.studio.inspectorWidth");
         document.body.innerHTML = "";
     });
 
@@ -112,6 +113,40 @@ describe("StudioViewer", () => {
         await nextTick();
         expect(wrapper.get(".mjr-studio").classes()).not.toContain("is-inspector-expanded");
         expect(wrapper.get(".mjr-studio__tabs .is-active").text()).toBe("Workflow");
+    });
+
+    it("remembers the dragged inspector width, clamps it and supports reset", async () => {
+        const wrapper = mountViewer();
+        openStudioViewer(ASSETS, 1);
+        await flushPromises();
+        const divider = wrapper.get(".mjr-studio__divider");
+        const panel = wrapper.get(".mjr-studio__inspector").element;
+        Object.defineProperty(panel, "offsetWidth", { value: 380 });
+        const handle = divider.element as HTMLElement;
+        handle.setPointerCapture = vi.fn();
+        const pointer = (type: string, x: number) =>
+            handle.dispatchEvent(new PointerEvent(type, {
+                pointerId: 1, clientX: x, button: 0, isPrimary: true,
+            }));
+        pointer("pointerdown", 600);
+        pointer("pointermove", 420);
+        pointer("lostpointercapture", 420);
+        await nextTick();
+        const key = "mjr.studio.inspectorWidth";
+        expect(localStorage.getItem(key)).toBe("560");
+        wrapper.unmount();
+        mounted.pop();
+        const reopened = mountViewer();
+        await flushPromises();
+        expect(reopened.get(".mjr-studio__body").attributes("style")).toContain("560px");
+        expect(reopened.get(".mjr-studio").classes()).toContain("is-inspector-expanded");
+        const grip = reopened.get(".mjr-studio__divider");
+        Object.defineProperty(grip.element.parentElement, "offsetWidth", { value: window.innerWidth });
+        expect(press("ArrowLeft", {}, grip.element).defaultPrevented).toBe(true);
+        expect(Number(localStorage.getItem(key))).toBe(Math.floor(window.innerWidth * 0.7));
+        await grip.trigger("dblclick");
+        expect(localStorage.getItem(key)).toBeNull();
+        expect(reopened.get(".mjr-studio").classes()).not.toContain("is-inspector-expanded");
     });
 
     it("deletes only the displayed file and advances once per press", async () => {
