@@ -15,6 +15,7 @@
 import { computed, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from "vue";
 
 import {
+    deleteAsset,
     getAssetMetadata,
     getFileMetadataScoped,
     getViewerInfo,
@@ -25,6 +26,9 @@ import {
     ASSET_RATING_CHANGED_EVENT,
     VIEWER_ACTIVE_ASSET_CHANGED_EVENT,
 } from "../../../../app/events.js";
+import { isHotkeysSuspended } from "../../../../features/panel/controllers/hotkeysState.js";
+import { getActiveGridContainer } from "../../../../features/panel/panelRuntimeRefs.js";
+import { normalizeAssetId } from "../../../../utils/ids.js";
 import { t } from "../../../../app/i18n.js";
 import { comfyToast } from "../../../../app/toast.js";
 import { ensureViewerMetadataAsset } from "../../../../features/viewer/genInfo.js";
@@ -348,9 +352,38 @@ async function setRating(value: number) {
     );
 }
 
+let deleting = false;
+
+async function deleteCurrent() {
+    const target = asset.value;
+    if (deleting || !target || (!target.id && !target.filepath)) return;
+    const { session, assets } = studioViewerState;
+    const grid = getActiveGridContainer();
+    deleting = true;
+    try {
+        const result = await deleteAsset(target);
+        if (!result?.ok) {
+            comfyToast(result?.error || t("toast.fileDeleteFailed"), "error");
+            return;
+        }
+        if (!normalizeAssetId(target.id)) grid?._mjrRefreshGrid?.();
+        if (studioViewerState.session !== session) return;
+        const removed = assets.indexOf(target);
+        if (removed < 0) return;
+        const index = studioViewerState.index;
+        assets.splice(removed, 1);
+        if (!assets.length) closeStudioViewer();
+        else studioViewerState.index = Math.min(index - Number(removed < index), assets.length - 1);
+    } catch {
+        comfyToast(t("toast.fileDeleteFailed"), "error");
+    } finally {
+        deleting = false;
+    }
+}
+
 function isTypingTarget(target: EventTarget | null): boolean {
     const el = target as HTMLElement | null;
-    return !!el?.closest?.("input, textarea, select, [contenteditable='true']");
+    return !!el?.isContentEditable || !!el?.closest?.("input, textarea, select, [contenteditable], [role=textbox]");
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -365,7 +398,10 @@ function onKeydown(event: KeyboardEvent) {
     const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
     const tool = canAnalyse.value && plain;
     let handled = true;
-    if (key === "Escape" && toolRail.value?.closePanel?.()) {
+    if (key === "Delete") {
+        if (plain && !event.shiftKey && !event.repeat && !event.isComposing &&
+            !event.defaultPrevented && !isHotkeysSuspended()) void deleteCurrent();
+    } else if (key === "Escape" && toolRail.value?.closePanel?.()) {
         /* closed the open tool panel */
     } else if (key === "Escape") close();
     else if (lower === "c" && (event.ctrlKey || event.metaKey) && canAnalyse.value)

@@ -18,6 +18,7 @@ import {
     renameAsset,
     removeFilepathsFromCollection,
 } from "../../api/client.js";
+import { studioViewerState } from "../viewer/studio/studioViewerState.js";
 import { deleteAssetsInChunks } from "./bulkDelete.js";
 import { buildDownloadURL } from "../../api/endpoints.js";
 import { ASSET_RATING_CHANGED_EVENT } from "../../app/events.js";
@@ -206,6 +207,8 @@ export function installGridKeyboard({
     let dragstartHandler: any = null;
     let activateGridHandler: any = null;
     let bound = false;
+    let deleting = false;
+    let ownsKeyboard = false;
     let pendingDownloadShortcut = false;
     const openInViewer = ({ assets = [] as any[], index = 0, mode = "" } = {}) => {
         void loadViewerOpenRequestModule()
@@ -437,6 +440,9 @@ export function installGridKeyboard({
     };
 
     const handleKeydown = async (e: any) => {
+        if (e.key === "Delete" && (studioViewerState.open || e.defaultPrevented ||
+            e.isComposing || !ownsKeyboard || !gridContainer.isConnected ||
+            e.target?.closest?.("select, [role=textbox], [contenteditable]"))) return;
         // Skip if typing in input
         const target = e.target;
         if (
@@ -803,11 +809,14 @@ export function installGridKeyboard({
             matchesShortcut(e, GRID_SHORTCUTS.DELETE) ||
             matchesShortcut(e, GRID_SHORTCUTS.DELETE_ALT)
         ) {
-            if (asset?.id || selected.length > 0) {
+            if (asset?.id || asset?.filepath || selected.length > 0) {
                 consume();
+                e.stopImmediatePropagation?.();
+                if (deleting || e.repeat) return;
+                deleting = true;
                 const toDelete = selected.length > 0 ? selected : [asset];
-                const { deletedIds, failedCount } = await deleteAssetsInChunks(
-                    toDelete.filter((a: any) => a?.id),
+                const { deletedIds, failedCount, deletedByFilepath } = await deleteAssetsInChunks(
+                    toDelete,
                     {
                         onProgress: ({ done, total }) => {
                             if (done < total) {
@@ -823,8 +832,9 @@ export function installGridKeyboard({
                             }
                         },
                     },
-                );
-                const successCount = deletedIds.length;
+                ).finally(() => { deleting = false; });
+                if (deletedByFilepath) gridContainer._mjrRefreshGrid?.();
+                const successCount = deletedIds.length + deletedByFilepath;
                 const errorCount = failedCount;
 
                 if (deletedIds.length) {
@@ -965,9 +975,23 @@ export function installGridKeyboard({
         pendingDownloadShortcut = false;
     };
 
+    // Claim Delete before ComfyUI's document-level canvas shortcuts. A click
+    // outside relinquishes ownership even if focus falls back to the body.
+    const trackFocus = (event: Event) => {
+        ownsKeyboard = event.composedPath().includes(gridContainer);
+    };
+    const captureDelete = (event: KeyboardEvent) => {
+        if (event.key === "Delete") void handleKeydown(event);
+    };
+
     const bind = () => {
         if (bound) return;
-        keydownHandler = handleKeydown;
+        keydownHandler = (event: KeyboardEvent) => {
+            if (event.key !== "Delete") void handleKeydown(event);
+        };
+        window.addEventListener("pointerdown", trackFocus, true);
+        window.addEventListener("focusin", trackFocus, true);
+        window.addEventListener("keydown", captureDelete, true);
         keyupHandler = handleKeyup;
         dragstartHandler = handleDragStart;
         activateGridHandler = () => markGridActive();
@@ -981,6 +1005,9 @@ export function installGridKeyboard({
 
     const unbind = () => {
         if (!bound || !keydownHandler) return;
+        window.removeEventListener("pointerdown", trackFocus, true);
+        window.removeEventListener("focusin", trackFocus, true);
+        window.removeEventListener("keydown", captureDelete, true);
         document.removeEventListener("keydown", keydownHandler, true);
         if (keyupHandler) document.removeEventListener("keyup", keyupHandler, true);
         if (dragstartHandler) document.removeEventListener("dragstart", dragstartHandler, true);

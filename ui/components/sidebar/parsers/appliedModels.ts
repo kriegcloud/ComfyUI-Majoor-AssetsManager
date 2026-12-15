@@ -1,0 +1,76 @@
+import { looksLikeComfyPromptGraph } from "./comfyWorkflowParser.js";
+
+type RecordData = Record<string, any>;
+
+function graphFrom(value: any): RecordData | null {
+    try {
+        const graph = typeof value === "string" ? JSON.parse(value) : value;
+        return looksLikeComfyPromptGraph(graph) ? graph : null;
+    } catch {
+        return null;
+    }
+}
+
+function enabled(value: unknown) {
+    return !/^(off|false|disabled|0)$/i.test(String(value));
+}
+
+// Follow the saved output, since a prompt can include multiple independent renders.
+export function applyPromptModels(metadata: RecordData, asset: RecordData) {
+    const graph = graphFrom(asset.prompt) ?? graphFrom(asset.metadata_raw?.prompt) ??
+        graphFrom(asset.workflow?.prompt) ?? graphFrom(asset.metadata?.prompt);
+    if (!graph || metadata.is_override) return;
+    const output = String(asset.source_node_id ?? "");
+    const pending = graph[output]?.inputs ? [output] : Object.keys(graph);
+    const seen = new Set<string>();
+    const models: RecordData = {};
+    const clips = new Set<string>();
+    const loras: RecordData[] = [];
+    let hasLoraSlots = false;
+    function addLora(name: any, model: any, clip: any, active: any) {
+        hasLoraSlots = true;
+        if (!enabled(active) || typeof name !== "string" || !name.trim() || /^none$/i.test(name.trim())) return;
+        loras.push({
+            name,
+            strength_model: Array.isArray(model) ? undefined : model,
+            strength_clip: Array.isArray(clip) ? undefined : clip,
+        });
+    }
+    while (pending.length) {
+        const id = pending.pop()!;
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const node = graph[id];
+        const inputs = node?.inputs;
+        if (!inputs || node.mode === 2 || node.mode === 4) continue;
+        const type = String(node.class_type || "").toLowerCase();
+        for (const [key, value] of Object.entries(inputs)) {
+            if (Array.isArray(value) && value.length === 2 && graph[value[0]]?.inputs) {
+                pending.push(String(value[0]));
+            }
+            if (typeof value === "string" && value.trim()) {
+                if (/^(clip_name_?\d*|text_encoder_name)$/.test(key)) clips.add(value);
+                if (key === "vae_name") models.vae ??= value;
+                if (key === "unet_name" || key === "diffusion_model") models.unet ??= value;
+                if (/upscal|steppe/.test(type) && /^(model_name|upscale_model|model)$/.test(key)) models.upscaler ??= value;
+            }
+            if (!type.includes("lora")) continue;
+            const slot = /^lora_name_(\d+)$/.exec(key)?.[1];
+            if (slot) {
+                addLora(value, inputs[`model_weight_${slot}`] ?? inputs[`strength_model_${slot}`],
+                    inputs[`clip_weight_${slot}`] ?? inputs[`strength_clip_${slot}`], inputs[`switch_${slot}`]);
+            } else if (/^lora_?\d+$/i.test(key) && value && typeof value === "object" && "lora" in value) {
+                const item = value as RecordData;
+                addLora(item.lora, item.strength, item.strengthTwo ?? item.strength, item.on);
+            }
+        }
+        if (type.includes("lora") && (inputs.lora_name || typeof inputs.lora === "string")) {
+            addLora(inputs.lora_name ?? inputs.lora, inputs.strength_model ?? inputs.strength ??
+                inputs.model_weight ?? inputs.weight ?? inputs.lora_strength,
+                inputs.strength_clip ?? inputs.clip_weight, inputs.enabled ?? inputs.switch);
+        }
+    }
+    if (clips.size) models.clip = [...clips].map(name => name.split(/[\\/]/).pop()).join(" + ");
+    if (hasLoraSlots) metadata.loras = loras;
+    if (hasLoraSlots || Object.keys(models).length) metadata.models = { ...metadata.models, ...models };
+}
