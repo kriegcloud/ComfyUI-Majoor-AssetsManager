@@ -91,13 +91,14 @@ def _custom_prune_policy(root_id: str | None) -> str:
         return "block"
 
 
-def _release_prune_hold(root_id: str | None) -> None:
+def _release_prune_hold(root_id: str | None, present: set[int], missing: set[int]) -> bool:
     try:
         from ...custom_roots import release_prune_hold
 
-        release_prune_hold(str(root_id or ""))
+        return release_prune_hold(str(root_id or ""), present_ids=present, missing_ids=missing)
     except Exception:
         logger.debug("_release_prune_hold: suppressed exception", exc_info=True)
+        return False
 
 
 def _find_missing_filepaths(candidates: list[tuple[int, str]]) -> list[int]:
@@ -255,9 +256,9 @@ async def prune_missing_assets_after_scan(
     if is_custom and policy == "hold":
         # A drive confirmed without proof of identity: keep every row until the
         # registered files are seen again, then allow pruning on later scans.
-        present = len(candidates) - len(stale_ids)
-        if present and present * 2 >= len(candidates):
-            await asyncio.to_thread(_release_prune_hold, root_id)
+        missing = set(stale_ids)
+        present = {key for key, _ in candidates} - missing
+        if await asyncio.to_thread(_release_prune_hold, root_id, present, missing):
             logger.info("Custom root %s: registered files seen again; prune hold released", root_id)
         else:
             logger.info(

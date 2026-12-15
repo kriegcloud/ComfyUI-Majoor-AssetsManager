@@ -798,6 +798,7 @@ def _directory_is_empty(path: Path) -> bool:
 def confirm_custom_root_identity(
     root_id: str,
     *,
+    prior_max_id: int | None = None,
     expected_token: str | None = None,
     expected_status: str | None = None,
     user_id: str | None = None,
@@ -825,7 +826,9 @@ def confirm_custom_root_identity(
         for row in roots:
             if not isinstance(row, dict) or str(row.get("id") or "") != rid:
                 continue
-            return _confirm_row(store, row, token=token, expected_status=expected_status, user_id=user_id)
+            return _confirm_row(
+                store, row, token=token, expected_status=expected_status, user_id=user_id, prior_max_id=prior_max_id
+            )
     return Result.Err("NOT_FOUND", f"Custom root not found: {rid}")
 
 
@@ -834,6 +837,7 @@ def _confirm_row(
     row: dict[str, Any],
     *,
     token: str,
+    prior_max_id: int | None,
     expected_status: str | None,
     user_id: str | None,
 ) -> Result[dict[str, Any]]:
@@ -864,6 +868,7 @@ def _confirm_row(
     previous = row.get("identity")
     _stamp_identity(row, identity)
     row["prune_hold"] = {
+        "prior_max_id": prior_max_id,
         "since": _utc_now_iso(),
         "reason": status,
         "previous_identity": previous if isinstance(previous, dict) else None,
@@ -1008,7 +1013,8 @@ def custom_root_prune_policy(root_id: str | None) -> str:
     return PRUNE_HOLD if row.get("prune_hold") else PRUNE_ALLOW
 
 
-def release_prune_hold(root_id: str) -> bool:
+def release_prune_hold(root_id: str, *, present_ids: set[int] | None = None,
+                       missing_ids: set[int] | None = None) -> bool:
     """Clear a root's prune hold once its registered files were seen again."""
     rid = str(root_id or "").strip()
     with _LOCK:
@@ -1016,6 +1022,15 @@ def release_prune_hold(root_id: str) -> bool:
         if found is None:
             return False
         store_path, store, row = found
+        if present_ids is not None:
+            cutoff = (row.get("prune_hold") or {}).get("prior_max_id")
+            # Older holds without a watermark must stay in place.
+            if type(cutoff) is not int or cutoff < 0:
+                return False
+            seen = sum(0 < key <= cutoff for key in present_ids)
+            missing = sum(0 < key <= cutoff for key in missing_ids or ())
+            if cutoff and (not seen or seen < missing):
+                return False
         if not row.pop("prune_hold", None):
             return False
         return bool(_write_store_at(store_path, store).ok)

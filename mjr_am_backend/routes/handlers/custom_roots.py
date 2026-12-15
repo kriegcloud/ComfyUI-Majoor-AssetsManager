@@ -793,9 +793,21 @@ def register_custom_roots_routes(routes: web.RouteTableDef) -> None:
             return _json_response(body_res)
         body = body_res.data or {}
         rid = str(body.get("id") or body.get("root_id") or "")
+        # Freeze the old population before any watcher or scan can start.
+        svc, _ = await _require_services()
+        db = svc.get("db") if svc else None
+        if db is None:
+            return _json_response(Result.Err("DB_ERROR", "Cannot verify existing index entries"))
+        prior = await db.aquery(
+            "SELECT COALESCE(MAX(id), 0) AS last_id FROM assets WHERE LOWER(source) = 'custom' AND root_id = ?",
+            (rid,),
+        )
+        if not prior.ok or not prior.data:
+            return _json_response(Result.Err("DB_ERROR", "Cannot verify existing index entries"))
         result = await asyncio.to_thread(
             lambda: confirm_custom_root_identity(
                 rid,
+                prior_max_id=int(prior.data[0]["last_id"]),
                 expected_token=str(body.get("expected_token") or ""),
                 expected_status=str(body.get("expected_status") or "") or None,
             )

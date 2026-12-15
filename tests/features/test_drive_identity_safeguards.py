@@ -183,17 +183,21 @@ async def test_prune_hold_after_confirmation_keeps_rows_until_files_return(store
         stash.mkdir()
         for name in ("a.png", "b.png", "c.png"):
             (root / name).rename(stash / name)
-        (root / "new.png").write_bytes(b"n")
+        for i in range(6):
+            (root / f"new-{i}.png").write_bytes(b"n")
+        before = await index.db.aquery("SELECT MAX(id) AS last_id FROM assets WHERE root_id = ?", (rid,))
         cr.invalidate_identity_cache()
         row = cr.list_custom_roots().data[0]
         confirmed = cr.confirm_custom_root_identity(
-            rid, expected_token=row["identity_token"], expected_status=row["identity_status"]
+            rid, prior_max_id=before.data[0]["last_id"], expected_token=row["identity_token"], expected_status=row["identity_status"]
         )
         assert confirmed.ok and confirmed.data["prune_hold"]
 
         # It was in fact a different drive: nothing is pruned, ratings stay.
         stats = await _scan(index, root, rid)
         assert stats["pruned"] == 0
+        assert len(await _rows(index)) == 9
+        assert (await _scan(index, root, rid))["pruned"] == 0
         rows = await _rows(index)
         assert all(rows[n] == 4 for n in ("a.png", "b.png", "c.png"))
         assert cr.custom_root_prune_policy(rid) == cr.PRUNE_HOLD
@@ -332,7 +336,18 @@ async def test_confirm_route_forwards_shown_identity_and_skips_scan_on_refusal(m
     seen: dict = {}
     scans: list = []
 
-    def fake_confirm(rid, *, expected_token=None, expected_status=None, user_id=None):
+    class DB:
+        async def aquery(self, sql, params):
+            assert "MAX(id)" in sql and params == ("r1",)
+            return Result.Ok([{"last_id": 37}])
+
+    async def services():
+        return {"db": DB()}, None
+
+    monkeypatch.setattr(m, "_require_services", services)
+
+    def fake_confirm(rid, *, expected_token=None, expected_status=None, user_id=None, prior_max_id=None):
+        assert prior_max_id == 37
         seen.update(rid=rid, token=expected_token, status=expected_status)
         return Result.Err("IDENTITY_CHANGED", "different drive")
 
