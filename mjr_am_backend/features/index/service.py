@@ -594,6 +594,7 @@ class IndexService:
         filters: dict[str, Any] | None = None,
         include_total: bool = True,
         sort: str | None = None,
+        cursor: str | None = None,
     ) -> Result[dict[str, Any]]:
         """
         Search assets but restrict results to files whose absolute filepath is under one of the provided roots.
@@ -608,6 +609,7 @@ class IndexService:
             filters,
             include_total=include_total,
             sort=sort,
+            cursor=cursor,
         )
 
     async def has_assets_under_root(self, root: str) -> Result[bool]:
