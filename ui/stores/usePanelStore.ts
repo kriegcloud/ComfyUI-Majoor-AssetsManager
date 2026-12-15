@@ -283,7 +283,6 @@ export const usePanelStore = defineStore("mjr-panel", () => {
             sort,
             searchQuery,
             metadataSearchMode,
-            scrollTop,
             activeAssetId,
             selectedAssetIds,
             sidebarOpen,
@@ -291,6 +290,10 @@ export const usePanelStore = defineStore("mjr-panel", () => {
         scheduleSave,
         { deep: true },
     );
+
+    // Keep scrollTop out of the deep watcher above so scrolling does not trigger
+    // deep traversal of selectedAssetIds (up to 5,000 items) on every frame.
+    watch(scrollTop, scheduleSave);
 
     // ── cross-tab sync ───────────────────────────────────────────────────────
     const _onStorage = (event: StorageEvent) => {

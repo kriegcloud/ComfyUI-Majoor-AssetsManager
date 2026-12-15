@@ -594,6 +594,7 @@ class IndexService:
         filters: dict[str, Any] | None = None,
         include_total: bool = True,
         sort: str | None = None,
+        cursor: str | None = None,
     ) -> Result[dict[str, Any]]:
         """
         Search assets but restrict results to files whose absolute filepath is under one of the provided roots.
@@ -608,6 +609,7 @@ class IndexService:
             filters,
             include_total=include_total,
             sort=sort,
+            cursor=cursor,
         )
 
     async def has_assets_under_root(self, root: str) -> Result[bool]:
@@ -634,6 +636,10 @@ class IndexService:
         """Fetch a single asset row by id."""
         # Async path: return the DB row; deep "self-heal" is handled by scan/enrich flows.
         return await self.searcher.get_asset(asset_id)
+
+    async def get_asset_filepath(self, asset_id: int) -> Result[str | None]:
+        """Fast primary-key lookup returning only an asset's filepath."""
+        return await self.searcher.get_asset_filepath(asset_id)
 
     async def get_assets_batch(self, asset_ids: list[int]) -> Result[list[dict[str, Any]]]:
         """

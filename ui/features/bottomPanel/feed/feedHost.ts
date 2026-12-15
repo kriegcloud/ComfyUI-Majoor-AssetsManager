@@ -386,10 +386,13 @@ function _decorateFeedCard(host: any, card: any, groupedAsset: any) {
     badge.style.cssText = "position:absolute; top:34px; right:6px; z-index:11;";
     bindCardOverlayButton(badge);
 
-    const popover = _buildGroupPopover(host, groupedAsset);
+    let popover: HTMLElement | null = null;
     badge.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
+        if (!popover || !popover.isConnected) {
+            popover = _buildGroupPopover(host, groupedAsset);
+        }
         host.popoverManager?.toggle?.(popover, badge);
     });
 
@@ -676,7 +679,7 @@ function _buildGrid(host: any, externalGridWrapper = null) {
 
     const { app } = createMjrApp(VirtualAssetGridHost, {
         scrollElement: wrapper,
-        virtualize: false,
+        virtualize: true,
         applyDefaultSettingsClasses: false,
         // MFV listens on window selection events; feed selection changes must be forwarded too.
         emitWindowSelectionEvents: true,

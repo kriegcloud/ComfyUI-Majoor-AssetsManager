@@ -453,7 +453,7 @@ export function useGridLoader({
         const resolvedDelayMs = Math.max(0, Number(delayMs) || 0);
         prefetchTimer = setTimeout(() => {
             prefetchTimer = null;
-            if (state.requestId !== requestId || state.done || state.loading) {
+            if (state.requestId !== requestId || state.done || state.loading || !canLoadFromHost()) {
                 return;
             }
             loadNextPage().catch((error) => {

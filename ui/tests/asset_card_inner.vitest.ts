@@ -152,10 +152,7 @@ describe("AssetCardInner media display", () => {
         expect(video.getAttribute("src") || (video as any).src).toContain("/api/assets/clip-no-poster");
     });
 
-    it("releases and replaces the video source when a virtualized card changes asset", async () => {
-        MediaBlobCache.acquireUrl
-            .mockResolvedValueOnce("blob:old-video")
-            .mockResolvedValueOnce("blob:new-video");
+    it("replaces the video source when a virtualized card changes asset without blob buffering", async () => {
         const wrapper = mount(AssetCardInner, {
             attachTo: document.body,
             props: {
@@ -171,6 +168,9 @@ describe("AssetCardInner media display", () => {
         await nextTick();
         await Promise.resolve();
 
+        const video = wrapper.find("video.mjr-thumb-media").element;
+        expect(video.getAttribute("src") || (video as any).src).toContain("/api/assets/old");
+
         await wrapper.setProps({
             asset: {
                 id: "video-new",
@@ -182,18 +182,51 @@ describe("AssetCardInner media display", () => {
         await nextTick();
         await Promise.resolve();
 
-        const video = wrapper.find("video.mjr-thumb-media").element;
-        expect(MediaBlobCache.releaseUrl).toHaveBeenCalledWith("/api/assets/old");
-        expect(video.getAttribute("src") || (video as any).src).toContain("blob:new-video");
+        expect(MediaBlobCache.acquireUrl).not.toHaveBeenCalled();
+        expect(video.getAttribute("src") || (video as any).src).toContain("/api/assets/new");
         wrapper.unmount();
     });
 
+    it("defers video loading in hover mode when a poster thumbnail is available", async () => {
+        vi.useFakeTimers();
+        const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+        const wrapper = mount(AssetCardInner, {
+            attachTo: document.body,
+            props: {
+                asset: {
+                    id: "video-poster",
+                    filename: "clip.mp4",
+                    filepath: "/output/clip.mp4",
+                    kind: "video",
+                    preview_url: "/api/assets/clip-stream",
+                    thumbnail_url: "/mjr/am/thumbnail?filepath=%2Foutput%2Fclip.mp4&size=384",
+                },
+            },
+            global: assetCardGlobal(),
+        });
+        await nextTick();
+
+        const video = wrapper.find("video.mjr-thumb-media").element;
+        expect(video.getAttribute("src")).toBeNull();
+
+        await wrapper.find(".mjr-thumb").trigger("mouseenter");
+        await vi.advanceTimersByTimeAsync(100);
+        expect(video.getAttribute("src") || (video as any).src).toContain("/api/assets/clip-stream");
+        expect(play).toHaveBeenCalled();
+
+        await wrapper.find(".mjr-thumb").trigger("mouseleave");
+        expect(video.getAttribute("src")).toBeNull();
+
+        wrapper.unmount();
+        vi.useRealTimers();
+    });
+
     it("autoplays only after at least 25 percent of the video card is visible", async () => {
-        let intersectionCallback;
+        let intersectionCallback: any;
         vi.stubGlobal(
             "IntersectionObserver",
             class {
-                constructor(callback) {
+                constructor(callback: any) {
                     intersectionCallback = callback;
                 }
                 observe() {}
@@ -217,15 +250,15 @@ describe("AssetCardInner media display", () => {
         });
         await nextTick();
 
-        intersectionCallback([{ isIntersecting: true, intersectionRatio: 0.1 }]);
+        const video = wrapper.find("video.mjr-thumb-media").element;
+        intersectionCallback([{ target: video, isIntersecting: true, intersectionRatio: 0.1 }]);
         await Promise.resolve();
-        expect(MediaBlobCache.acquireUrl).not.toHaveBeenCalled();
+        expect(video.getAttribute("src")).toBeNull();
         expect(play).not.toHaveBeenCalled();
 
-        intersectionCallback([{ isIntersecting: true, intersectionRatio: 0.25 }]);
+        intersectionCallback([{ target: video, isIntersecting: true, intersectionRatio: 0.25 }]);
         await Promise.resolve();
-        await Promise.resolve();
-        expect(MediaBlobCache.acquireUrl).toHaveBeenCalledWith("/api/assets/visible");
+        expect(video.getAttribute("src") || (video as any).src).toContain("/api/assets/visible");
         expect(play).toHaveBeenCalled();
         wrapper.unmount();
     });
@@ -405,69 +438,59 @@ describe("AssetCardInner media display", () => {
         expect(wrapper.find(".mjr-workflow-thumb.has-graph-map").exists()).toBe(true);
     });
 
-    it("keeps the previous cached image visible while acquiring a new thumbnail blob", async () => {
-        vi.useFakeTimers();
-        const acquireResolvers = [];
-        MediaBlobCache.acquireUrl.mockImplementation(
-            (url) =>
-                new Promise((resolve) => {
-                    acquireResolvers.push({ url, resolve });
-                }),
-        );
-
+    it("uses lightweight thumbnails for static image cards with filepath and falls back to view URL on error", async () => {
         const wrapper = mount(AssetCardInner, {
             attachTo: document.body,
             props: {
                 asset: {
-                    id: "asset-cache",
-                    filename: "cache-a.png",
+                    id: 42,
+                    filename: "render_4k.png",
+                    filepath: "/output/render_4k.png",
                     kind: "image",
-                    subfolder: "renders",
+                    mtime: 1700000000,
                 },
             },
-            global: {
-                stubs: {
-                    MButton: true,
-                    RatingBadge: true,
-                    TagsBadge: true,
-                    GenTimeBadge: true,
-                },
-            },
+            global: assetCardGlobal(),
         });
 
         await nextTick();
-        await vi.advanceTimersByTimeAsync(120);
-        acquireResolvers.shift().resolve("blob:cache-a");
-        await nextTick();
-        await Promise.resolve();
-        await Promise.resolve();
-        await nextTick();
-        expect(wrapper.find("img.mjr-thumb-media").attributes("src")).toBe("blob:cache-a");
-
-        await wrapper.setProps({
-            asset: {
-                id: "asset-cache",
-                filename: "cache-b.png",
-                kind: "image",
-                subfolder: "renders",
-            },
-        });
-        await nextTick();
-
-        expect(wrapper.find("img.mjr-thumb-media").attributes("src")).toBe("blob:cache-a");
-
-        await vi.advanceTimersByTimeAsync(120);
-        acquireResolvers.shift().resolve("blob:cache-b");
-        await nextTick();
-        await Promise.resolve();
-        await Promise.resolve();
-        await nextTick();
-
-        expect(wrapper.find("img.mjr-thumb-media").attributes("src")).toBe("blob:cache-b");
-        expect(MediaBlobCache.releaseUrl).toHaveBeenCalledWith(
-            "/view?filename=cache-a.png&subfolder=renders&type=output",
+        expect(wrapper.find("img.mjr-thumb-media").attributes("src")).toBe(
+            "/mjr/am/thumbnail?filepath=%2Foutput%2Frender_4k.png&size=512&v=1700000000",
         );
-        vi.useRealTimers();
+        expect(MediaBlobCache.acquireUrl).not.toHaveBeenCalled();
+
+        // Triggering error on the thumbnail seamlessly falls back to the full asset URL once
+        await wrapper.find("img.mjr-thumb-media").trigger("error");
+        await nextTick();
+        expect(wrapper.find("img.mjr-thumb-media").exists()).toBe(true);
+        expect(wrapper.find("img.mjr-thumb-media").attributes("src")).toBe(
+            "/mjr/am/viewer/asset/42?v=1700000000",
+        );
+
+        // If the fallback also fails, show the error placeholder
+        await wrapper.find("img.mjr-thumb-media").trigger("error");
+        await nextTick();
+        expect(wrapper.find(".mjr-media-error-placeholder").exists()).toBe(true);
+        wrapper.unmount();
+    });
+
+    it("keeps direct view URL for animated GIF image cards", () => {
+        const wrapper = mount(AssetCardInner, {
+            props: {
+                asset: {
+                    id: 99,
+                    filename: "loop.gif",
+                    filepath: "/output/loop.gif",
+                    kind: "image",
+                    mtime: 123,
+                },
+            },
+            global: assetCardGlobal(),
+        });
+
+        expect(wrapper.find("img.mjr-thumb-media").attributes("src")).toBe(
+            "/mjr/am/viewer/asset/99?v=123",
+        );
     });
 
     it("retries image rendering when a reused card receives a new image source after an error", async () => {

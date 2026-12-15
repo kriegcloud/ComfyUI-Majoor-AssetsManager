@@ -29,9 +29,10 @@ const CONSTRAINED_MAX_CONCURRENT_FETCHES = 3;
 function _createCache() {
     /** @type {Map<string, CacheEntry>} */
     const _entries = new Map();
+    const _inFlight = new Map<string, Promise<string | null>>();
     let _cleanupTimer: any = null;
     let _activeFetches = 0;
-    const _fetchQueue: any[] = [];
+    const _fetchQueue: Array<{ resolve: (acquired: boolean) => void; signal: AbortSignal | null }> = [];
 
     function _isConstrainedRuntime() {
         try {
@@ -53,17 +54,46 @@ function _createCache() {
         return _isConstrainedRuntime() ? CONSTRAINED_MAX_CONCURRENT_FETCHES : MAX_CONCURRENT_FETCHES;
     }
 
-    async function _withFetchSlot(task: any) {
+    function _dequeueNextSlot() {
+        while (_fetchQueue.length > 0) {
+            const item = _fetchQueue.shift();
+            if (!item) break;
+            if (item.signal?.aborted) {
+                item.resolve(false);
+                continue;
+            }
+            item.resolve(true);
+            return;
+        }
+    }
+
+    async function _withFetchSlot(task: any, signal: AbortSignal | null = null) {
+        if (signal?.aborted) return null;
         if (_activeFetches >= _maxConcurrentFetches()) {
-            await new Promise((resolve) => _fetchQueue.push(resolve));
+            const acquired = await new Promise<boolean>((resolve) => {
+                const entry = { resolve, signal };
+                const onAbort = () => {
+                    const idx = _fetchQueue.indexOf(entry);
+                    if (idx >= 0) _fetchQueue.splice(idx, 1);
+                    resolve(false);
+                };
+                if (signal) {
+                    signal.addEventListener("abort", onAbort, { once: true });
+                    entry.resolve = (ok: boolean) => {
+                        signal.removeEventListener("abort", onAbort);
+                        resolve(ok);
+                    };
+                }
+                _fetchQueue.push(entry);
+            });
+            if (!acquired || signal?.aborted) return null;
         }
         _activeFetches += 1;
         try {
             return await task();
         } finally {
             _activeFetches = Math.max(0, _activeFetches - 1);
-            const next = _fetchQueue.shift();
-            if (next) next();
+            _dequeueNextSlot();
         }
     }
 
@@ -80,6 +110,10 @@ function _createCache() {
                     _revokeEntry(entry);
                     _entries.delete(url);
                 }
+            }
+            if (_entries.size === 0 && _cleanupTimer) {
+                clearInterval(_cleanupTimer);
+                _cleanupTimer = null;
             }
         } catch (e: any) {
             console.debug?.(e);
@@ -175,6 +209,7 @@ function _createCache() {
 
     /**
      * Acquire a blob URL for src (fetches if not cached, increments refcount).
+     * Deduplicates concurrent in-flight fetches for the same URL.
      * Returns null if the URL has a known error or the fetch fails.
      * @param {string} src
      * @param {{ signal?: AbortSignal|null }} [options]
@@ -193,27 +228,54 @@ function _createCache() {
                 _touch(existing);
                 return existing.blobUrl;
             }
-            const resp = await _withFetchSlot(() => {
-                if (signal?.aborted) return Promise.resolve(null);
-                return fetch(src, { credentials: "same-origin", ...(signal ? { signal } : {}) });
-            });
-            if (!resp) return null;
-            if (!resp.ok) {
-                markError(src);
+            const inflight = _inFlight.get(key);
+            if (inflight) {
+                const sharedUrl = await inflight;
+                if (!sharedUrl || signal?.aborted) return null;
+                const cached = _entries.get(key);
+                if (cached?.blobUrl) {
+                    cached.refcount += 1;
+                    _touch(cached);
+                    return cached.blobUrl;
+                }
                 return null;
             }
-            const blob = await resp.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            if (_entries.size >= _maxEntries()) _evictLRU();
-            _entries.set(key, {
-                blobUrl,
-                refcount: 1,
-                expiresAt: Date.now() + ACTIVE_TTL_MS,
-                hasError: false,
-            });
-            _trimToLimit();
-            _scheduleCleanup();
-            return blobUrl;
+
+            const fetchPromise = (async (): Promise<string | null> => {
+                try {
+                    const resp = await _withFetchSlot(() => {
+                        if (signal?.aborted) return Promise.resolve(null);
+                        return fetch(src, { credentials: "same-origin", ...(signal ? { signal } : {}) });
+                    }, signal);
+                    if (!resp) return null;
+                    if (!resp.ok) {
+                        markError(src);
+                        return null;
+                    }
+                    const blob = await resp.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    if (_entries.size >= _maxEntries()) _evictLRU();
+                    _entries.set(key, {
+                        blobUrl,
+                        refcount: 1,
+                        expiresAt: Date.now() + ACTIVE_TTL_MS,
+                        hasError: false,
+                    });
+                    _trimToLimit();
+                    _scheduleCleanup();
+                    return blobUrl;
+                } catch (e: any) {
+                    if (String(e?.name || "") === "AbortError") return null;
+                    console.debug?.(e);
+                    markError(src);
+                    return null;
+                } finally {
+                    _inFlight.delete(key);
+                }
+            })();
+
+            _inFlight.set(key, fetchPromise);
+            return await fetchPromise;
         } catch (e: any) {
             if (String(e?.name || "") === "AbortError") return null;
             console.debug?.(e);
@@ -224,7 +286,7 @@ function _createCache() {
 
     /**
      * Decrement refcount for src. Once unused, keep it briefly for scroll-back
-     * reuse, then let cleanup revoke the blob URL.
+     * reuse, then let periodic cleanup revoke the blob URL.
      * @param {string} src
      */
     function releaseUrl(src: any) {
@@ -234,10 +296,14 @@ function _createCache() {
             const entry = _entries.get(key);
             if (entry) {
                 entry.refcount = Math.max(0, entry.refcount - 1);
-                if (entry.refcount <= 0) _touch(entry, RELEASED_TTL_MS);
+                if (entry.refcount <= 0) {
+                    _touch(entry, RELEASED_TTL_MS);
+                    _scheduleCleanup();
+                }
             }
-            _runCleanup();
-            _trimToLimit();
+            if (_entries.size > _maxEntries()) {
+                _trimToLimit();
+            }
         } catch (e: any) {
             console.debug?.(e);
         }
@@ -249,6 +315,7 @@ function _createCache() {
                 clearInterval(_cleanupTimer);
                 _cleanupTimer = null;
             }
+            _inFlight.clear();
             for (const entry of _entries.values()) _revokeEntry(entry);
             _entries.clear();
         } catch (e: any) {

@@ -148,19 +148,19 @@ describe("InfiniteScroll upsert", () => {
         );
     });
 
-    it("uses offset pagination without sending stale cursors on later pages", async () => {
+    it("uses keyset cursor with offset=0 on later pages and falls back to offset when cursor is absent", async () => {
         const buildListURL = vi.fn(() => "/mjr/am/list");
         const deps = {
             sanitizeQuery: (value) => value,
             buildListURL,
             get: vi.fn(async () => ({
                 ok: true,
-                data: { assets: [], limit: 100, offset: 80 },
+                data: { assets: [], limit: 100, offset: 0 },
             })),
             getGridState: () => ({ requestId: 1 }),
         };
 
-        await fetchPage(
+        const cursorPage = await fetchPage(
             { dataset: { mjrScope: "output", mjrSort: "mtime_desc" } },
             "*",
             100,
@@ -169,6 +169,20 @@ describe("InfiniteScroll upsert", () => {
             { requestId: 1, cursor: "cursor-from-previous-page" },
         );
 
+        expect(buildListURL).toHaveBeenCalledWith(
+            expect.objectContaining({ offset: 0, cursor: "cursor-from-previous-page" }),
+        );
+        expect(cursorPage.offset).toBe(80);
+
+        buildListURL.mockClear();
+        await fetchPage(
+            { dataset: { mjrScope: "output", mjrSort: "mtime_desc" } },
+            "*",
+            100,
+            80,
+            deps,
+            { requestId: 1, cursor: null },
+        );
         expect(buildListURL).toHaveBeenCalledWith(
             expect.objectContaining({ offset: 80, cursor: null }),
         );

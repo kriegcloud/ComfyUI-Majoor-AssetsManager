@@ -104,6 +104,8 @@ export function createContextController({
         }
     };
 
+    let lastBadgeVarsKey = "";
+    let lastBadgeVarsRoot: any = null;
     const applyBadgeCssVars = () => {
         try {
             const root =
@@ -111,30 +113,22 @@ export function createContextController({
                 document.querySelector?.(".mjr-assets-manager") ||
                 document.documentElement;
             if (!root?.style?.setProperty) return;
-            root.style.setProperty(
-                "--mjr-star-active",
-                String(APP_CONFIG.BADGE_STAR_COLOR || "#FFD45A"),
-            );
-            root.style.setProperty(
-                "--mjr-badge-image",
-                String(APP_CONFIG.BADGE_IMAGE_COLOR || "#2196F3"),
-            );
-            root.style.setProperty(
-                "--mjr-badge-video",
-                String(APP_CONFIG.BADGE_VIDEO_COLOR || "#9C27B0"),
-            );
-            root.style.setProperty(
-                "--mjr-badge-audio",
-                String(APP_CONFIG.BADGE_AUDIO_COLOR || "#FF9800"),
-            );
-            root.style.setProperty(
-                "--mjr-badge-model3d",
-                String(APP_CONFIG.BADGE_MODEL3D_COLOR || "#4CAF50"),
-            );
-            root.style.setProperty(
-                "--mjr-badge-duplicate-alert",
-                String(APP_CONFIG.BADGE_DUPLICATE_ALERT_COLOR || "#FF1744"),
-            );
+            const star = String(APP_CONFIG.BADGE_STAR_COLOR || "#FFD45A");
+            const img = String(APP_CONFIG.BADGE_IMAGE_COLOR || "#2196F3");
+            const vid = String(APP_CONFIG.BADGE_VIDEO_COLOR || "#9C27B0");
+            const aud = String(APP_CONFIG.BADGE_AUDIO_COLOR || "#FF9800");
+            const m3d = String(APP_CONFIG.BADGE_MODEL3D_COLOR || "#4CAF50");
+            const dup = String(APP_CONFIG.BADGE_DUPLICATE_ALERT_COLOR || "#FF1744");
+            const nextKey = `${star}|${img}|${vid}|${aud}|${m3d}|${dup}`;
+            if (root === lastBadgeVarsRoot && nextKey === lastBadgeVarsKey) return;
+            lastBadgeVarsRoot = root;
+            lastBadgeVarsKey = nextKey;
+            root.style.setProperty("--mjr-star-active", star);
+            root.style.setProperty("--mjr-badge-image", img);
+            root.style.setProperty("--mjr-badge-video", vid);
+            root.style.setProperty("--mjr-badge-audio", aud);
+            root.style.setProperty("--mjr-badge-model3d", m3d);
+            root.style.setProperty("--mjr-badge-duplicate-alert", dup);
         } catch (e) {
             console.debug?.(e);
         }
