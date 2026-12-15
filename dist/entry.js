@@ -1,11 +1,11 @@
 import { $ as e, $n as t, At as n, B as r, Bn as i, Bt as a, C as o, Ct as s, D as c, E as l, En as u, F as d, Fn as f, Ft as p, Gn as m, Gt as h, Ht as g, I as _, It as v, Jn as y, Jt as b, Kn as x, Kt as S, L as C, Ln as w, M as T, Mt as E, N as D, Nt as O, On as k, P as A, Pn as ee, Qn as j, Qt as M, Rn as N, S as te, Sn as ne, Un as P, Vt as re, Wn as F, Xn as ie, Xt as ae, Yn as I, Yt as oe, Zn as se, Zt as ce, _ as le, a as ue, an as L, ar as de, at as fe, b as pe, cn as me, cr as he, ct as ge, dr as _e, dt as ve, er as ye, f as be, fr as xe, ft as Se, g as Ce, i as we, ir as Te, it as Ee, j as De, jt as Oe, k as ke, kt as Ae, l as je, lr as Me, lt as Ne, m as Pe, n as Fe, nr as Ie, nt as Le, o as Re, or as ze, ot as Be, p as Ve, pt as He, qn as Ue, qt as We, rr as Ge, s as Ke, sn as qe, st as Je, tr as Ye, u as Xe, ur as Ze, ut as Qe, v as R, vt as $e, w as et, x as tt, xn as nt, y as rt, z as it, zn as at, zt as ot } from "./chunks/client-CvWjSg-O.js";
 import { a as st, i as ct, n as lt, t as ut } from "./chunks/graphTraversal-C94Q5bJN.js";
 import { t as z } from "./chunks/config-BvAvJ4PS.js";
-import { _ as dt, c as ft, d as pt, f as mt, g as ht, h as gt, l as _t, m as vt, o as yt, p as bt, s as xt, u as St } from "./chunks/floatingViewerManager-B0Q1YiEu.js";
-import { A as Ct, C as wt, D as Tt, E as Et, M as Dt, N as Ot, O as kt, T as At, _ as jt, g as Mt, h as Nt, j as Pt, k as Ft, w as It } from "./chunks/generationSectionState-DGvi9RM1.js";
+import { _ as dt, c as ft, d as pt, f as mt, g as ht, h as gt, l as _t, m as vt, o as yt, p as bt, s as xt, u as St } from "./chunks/floatingViewerManager-BvxVeyV2.js";
+import { A as Ct, C as wt, D as Tt, E as Et, M as Dt, N as Ot, O as kt, T as At, _ as jt, g as Mt, h as Nt, j as Pt, k as Ft, w as It } from "./chunks/generationSectionState-BE8fu7rA.js";
 import { n as Lt, r as B, t as Rt } from "./chunks/events-CKNQKBLk.js";
-import { E as zt, S as Bt, c as Vt, i as Ht, l as Ut, n as Wt, o as Gt, r as Kt, s as qt, t as Jt, u as Yt, x as Xt, y as Zt } from "./chunks/tooltipShortcuts-CREbKHht.js";
-import { $ as Qt, A as $t, B as en, C as tn, D as nn, E as rn, F as an, G as on, I as sn, J as cn, K as ln, L as un, M as dn, N as fn, O as pn, P as mn, Q as hn, R as gn, S as _n, T as vn, X as yn, Y as bn, Z as xn, _ as Sn, a as Cn, b as wn, c as Tn, d as En, et as Dn, f as On, g as kn, h as An, i as jn, j as Mn, k as Nn, l as Pn, m as Fn, n as In, o as Ln, p as Rn, q as zn, r as Bn, s as Vn, t as Hn, tt as Un, u as Wn, v as Gn, w as Kn, x as qn, y as Jn, z as Yn } from "./chunks/TagsEditor-Cf0tbfKn.js";
+import { E as zt, S as Bt, c as Vt, i as Ht, l as Ut, n as Wt, o as Gt, r as Kt, s as qt, t as Jt, u as Yt, x as Xt, y as Zt } from "./chunks/tooltipShortcuts-DBLZHycr.js";
+import { $ as Qt, A as $t, B as en, C as tn, D as nn, E as rn, F as an, G as on, I as sn, J as cn, K as ln, L as un, M as dn, N as fn, O as pn, P as mn, Q as hn, R as gn, S as _n, T as vn, X as yn, Y as bn, Z as xn, _ as Sn, a as Cn, b as wn, c as Tn, d as En, et as Dn, f as On, g as kn, h as An, i as jn, j as Mn, k as Nn, l as Pn, m as Fn, n as In, o as Ln, p as Rn, q as zn, r as Bn, s as Vn, t as Hn, tt as Un, u as Wn, v as Gn, w as Kn, x as qn, y as Jn, z as Yn } from "./chunks/TagsEditor-BCcAxcJl.js";
 import { $ as Xn, B as Zn, C as V, D as Qn, E as H, F as $n, G as er, H as tr, J as nr, K as rr, M as U, N as ir, O as W, P as ar, Q as G, R as or, S as sr, T as K, U as cr, V as lr, W as q, X as ur, Z as dr, at as fr, b as pr, ct as mr, ft as hr, gt as J, ht as gr, j as _r, k as Y, lt as vr, mt as X, ot as yr, pt as Z, q as br, st as Q, ut as xr, v as Sr, w as Cr, x as wr, y as Tr } from "./chunks/mjr-primevue-DzKZkDgl.js";
 import { n as Er, r as Dr } from "./chunks/mjr-vue-vendor-CNnEdoRW.js";
 import { app as Or } from "../../scripts/app.js";
@@ -2072,7 +2072,7 @@ function Da() {
 	return Ta ||= import("./chunks/viewerOpenRequest-C4oY5rzd.js").then((e) => e.n), Ta;
 }
 function Oa() {
-	return Ea ||= import("./chunks/floatingViewerManager-B0Q1YiEu.js").then((e) => e.n), Ea;
+	return Ea ||= import("./chunks/floatingViewerManager-BvxVeyV2.js").then((e) => e.n), Ea;
 }
 function ka(e) {
 	let t = String(e || "").trim().toLowerCase();
@@ -8432,7 +8432,7 @@ var kd = {
 			return g ||= import("./chunks/viewerOpenRequest-C4oY5rzd.js").then((e) => e.n), g;
 		}
 		function y() {
-			return _ ||= import("./chunks/floatingViewerManager-B0Q1YiEu.js").then((e) => e.n), _;
+			return _ ||= import("./chunks/floatingViewerManager-BvxVeyV2.js").then((e) => e.n), _;
 		}
 		function b(e) {
 			return (Array.isArray(e) ? e : []).slice().sort((e, t) => {
@@ -9735,7 +9735,7 @@ function Yd() {
 	return qd ||= import("./chunks/viewerOpenRequest-C4oY5rzd.js").then((e) => e.n), qd;
 }
 function Xd() {
-	return Jd ||= import("./chunks/floatingViewerManager-B0Q1YiEu.js").then((e) => e.n), Jd;
+	return Jd ||= import("./chunks/floatingViewerManager-BvxVeyV2.js").then((e) => e.n), Jd;
 }
 function Zd(e) {
 	let t = document.createElement("button");
@@ -12030,7 +12030,7 @@ function Dm() {
 var Om = /* @__PURE__ */ ar({
 	__name: "GlobalRuntime",
 	setup(e) {
-		let t = ir(() => import("./chunks/ViewerPortal-6HGRRP9_.js")), n = Q(!1), r = [
+		let t = ir(() => import("./chunks/ViewerPortal-DGEyWHeO.js")), n = Q(!1), r = [
 			B.OPEN_VIEWER,
 			B.MFV_OPEN,
 			B.MFV_TOGGLE,
@@ -25379,7 +25379,7 @@ async function Tw(e) {
 	try {
 		let t = await Sw(e);
 		if (t.length) {
-			let { floatingViewerManager: e } = await import("./chunks/floatingViewerManager-B0Q1YiEu.js").then((e) => e.n);
+			let { floatingViewerManager: e } = await import("./chunks/floatingViewerManager-BvxVeyV2.js").then((e) => e.n);
 			if (await e.openAssets({
 				assets: t,
 				index: 0
@@ -25851,7 +25851,7 @@ function Qw({ cleanupEntryRuntimeFn: e = Xw, teardownLiveStreamTracker: t, teard
 //#region ui/entry.ts
 var $w = null, eT = null, tT = null;
 function nT() {
-	return tT ||= import("./chunks/floatingViewerManager-B0Q1YiEu.js").then((e) => e.n), tT;
+	return tT ||= import("./chunks/floatingViewerManager-BvxVeyV2.js").then((e) => e.n), tT;
 }
 function rT() {
 	tT && tT.then((e) => e?.teardownFloatingViewerManager?.()).catch((e) => console.debug?.("[Majoor] MFV teardown skipped", e));
@@ -25971,7 +25971,7 @@ function ST(e = 1200) {
 	}, Math.max(250, Number(e) || 0));
 }
 function CT(e) {
-	import("./chunks/LiveStreamTracker-D-tfUvnA.js").then((t) => {
+	import("./chunks/LiveStreamTracker-Cw_ptCRb.js").then((t) => {
 		$w = t;
 		try {
 			t.initLiveStreamTracker(e);

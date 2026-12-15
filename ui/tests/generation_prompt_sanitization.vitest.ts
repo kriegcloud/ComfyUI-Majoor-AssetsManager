@@ -1441,3 +1441,19 @@ it("shows applied stack and loader weights alongside all output models", () => {
     expect(base.modelFields.map(field => field.value)).toEqual(expect.arrayContaining(["base", "a + b", "decoder", "sharp"]));
     expect(base.loras.sort()).toEqual(["detail (m=1, c=-0.2)", "style (m=0.8, c=0)"]);
 });
+
+it("follows only the selected switch and preserves a known model for ambiguous outputs", () => {
+    const prompt = {
+        1: { class_type: "LoraLoader", inputs: { lora_name: "active", strength_model: 1 } },
+        2: { class_type: "LoraLoader", inputs: { lora_name: "inactive" } },
+        3: { class_type: "ComfySwitchNode", inputs: { switch: false, on_false: ["1", 0], on_true: ["2", 0] } },
+        4: { class_type: "SaveImage", inputs: { images: ["3", 0] } },
+    };
+    const geninfo = { models: { unet: "base" }, loras: [{ name: "canonical" }] };
+    const state = buildGenerationSectionState({ kind: "image", prompt, geninfo });
+    expect(state.branchCards.flatMap(card => card.loras)).toEqual(["active (m=1)"]);
+    const ambiguous = buildGenerationSectionState({
+        kind: "image", geninfo, prompt: { ...prompt, 5: { class_type: "SaveImage", inputs: { images: ["2", 0] } } },
+    });
+    expect(ambiguous.branchCards.flatMap(card => card.loras)).toEqual(["canonical"]);
+});

@@ -1,12 +1,12 @@
 import { Gt as e, P as t, Xn as n, an as r, ar as i, d as a, dr as o, l as s, o as c, w as l } from "./client-CvWjSg-O.js";
-import { a as u, i as d, m as f, r as p, s as ee } from "./floatingViewerManager-B0Q1YiEu.js";
+import { a as u, i as d, m as f, r as p, s as ee } from "./floatingViewerManager-BvxVeyV2.js";
 import { i as m, r as h, t as te } from "./events-CKNQKBLk.js";
-import { G as g, H as _, U as ne, V as re, W as ie, a as ae, i as oe, n as v, r as se, t as ce } from "./TagsEditor-Cf0tbfKn.js";
+import { G as g, H as _, U as ne, V as re, W as ie, a as ae, i as oe, n as v, r as se, t as ce } from "./TagsEditor-BCcAxcJl.js";
 import { $ as y, A as b, B as le, C as x, D as S, E as C, H as w, J as ue, K as T, M as E, O as D, P as O, Q as k, S as A, T as j, U as M, V as de, W as N, X as P, Y as F, b as I, gt as L, ht as R, j as z, k as B, lt as fe, mt as V, ot as pe, pt as H, q as U, rt as me, st as W, w as he, z as G } from "./mjr-primevue-DzKZkDgl.js";
-import { C as K, _ as q, a as ge, b as _e, c as ve, d as ye, f as be, g as xe, h as Se, i as Ce, l as we, m as Te, n as Ee, o as J, p as Y, r as De, s as Oe, t as ke, u as Ae, v as je, x as Me, y as Ne } from "./genInfo-K8EbOZlv.js";
+import { C as K, _ as q, a as ge, b as _e, c as ve, d as ye, f as be, g as xe, h as Se, i as Ce, l as we, m as Te, n as Ee, o as J, p as Y, r as De, s as Oe, t as ke, u as X, v as Ae, x as je, y as Me } from "./genInfo-DQ2wr5E_.js";
 //#endregion
 //#region ui/vue/components/viewer/FloatingViewerHost.vue
-var Pe = /* @__PURE__ */ O({
+var Ne = /* @__PURE__ */ O({
 	__name: "FloatingViewerHost",
 	setup(e) {
 		let t = W(null), n = null;
@@ -26,7 +26,7 @@ var Pe = /* @__PURE__ */ O({
 			}
 		}, null, 512));
 	}
-}), X = null, Z = null;
+}), Z = null, Pe = null;
 function Fe(e, t, n) {
 	let r = e || document.createElement("canvas");
 	return r.width !== t && (r.width = t), r.height !== n && (r.height = n), {
@@ -54,11 +54,11 @@ function $(e) {
 }
 function Ie(e, t = 256) {
 	if (!$(e)) return null;
-	let { w: n, h: r } = Q(e), i = Me(n, r, t);
+	let { w: n, h: r } = Q(e), i = je(n, r, t);
 	if (!i.w || !i.h) return null;
 	try {
-		let { c: t, ctx: n } = Fe(X, i.w, i.h);
-		return X = t, n ? (n.clearRect(0, 0, i.w, i.h), n.drawImage(e, 0, 0, i.w, i.h), {
+		let { c: t, ctx: n } = Fe(Z, i.w, i.h);
+		return Z = t, n ? (n.clearRect(0, 0, i.w, i.h), n.drawImage(e, 0, 0, i.w, i.h), {
 			data: n.getImageData(0, 0, i.w, i.h).data,
 			width: i.w,
 			height: i.h
@@ -72,8 +72,8 @@ function Le(e, t, n) {
 	let { w: r, h: i } = Q(e), a = Math.floor(t), o = Math.floor(n);
 	if (a < 0 || o < 0 || a >= r || o >= i) return null;
 	try {
-		let { c: t, ctx: n } = Fe(Z, 1, 1);
-		if (Z = t, !n) return null;
+		let { c: t, ctx: n } = Fe(Pe, 1, 1);
+		if (Pe = t, !n) return null;
 		n.clearRect(0, 0, 1, 1), n.drawImage(e, a, o, 1, 1, 0, 0, 1, 1);
 		let r = n.getImageData(0, 0, 1, 1).data;
 		return [
@@ -218,7 +218,7 @@ var Be = {
 		maskOpacity: {}
 	},
 	setup(e) {
-		let t = e, n = j(() => je(t.width, t.height, t.grid)), r = j(() => ve(t.width, t.height, t.aspect)), i = j(() => {
+		let t = e, n = j(() => Ae(t.width, t.height, t.grid)), r = j(() => ve(t.width, t.height, t.aspect)), i = j(() => {
 			let e = r.value;
 			if (!e) return "";
 			let { width: n, height: i } = t;
@@ -301,7 +301,7 @@ var Be = {
 		}), l = W(1), u = W({
 			x: 0,
 			y: 0
-		}), d = W(!0), f = W(!1), p = W(!1), ee = W(!1), m = null, h = null, te = j(() => !!r.compareSrc && r.compare !== "off"), g = j(() => te.value && r.compare === "side"), _ = j(() => te.value && (r.compare === "wipe" || r.compare === "wipeV")), ne = j(() => te.value ? Ae(r.compare) : null), re = j(() => te.value && r.compare !== "subtract");
+		}), d = W(!0), f = W(!1), p = W(!1), ee = W(!1), m = null, h = null, te = j(() => !!r.compareSrc && r.compare !== "off"), g = j(() => te.value && r.compare === "side"), _ = j(() => te.value && (r.compare === "wipe" || r.compare === "wipeV")), ne = j(() => te.value ? X(r.compare) : null), re = j(() => te.value && r.compare !== "subtract");
 		function ie() {
 			return g.value ? c.value.w * 2 + pt : c.value.w;
 		}
@@ -1358,11 +1358,11 @@ var Be = {
 				asset: t,
 				index: e + n
 			}));
-		}), Y = pe(Te()), Oe = `mjr-studio-fx-${Math.random().toString(36).slice(2, 9)}`, Ae = W(null), je = W(0), Me = null, Pe = -1, X = j(() => G.value === "image" || G.value === "video"), Z = j(() => {
-			if (!X.value) return null;
-			let e = Ae.value, t = g.assets, n = g.index;
+		}), Y = pe(Te()), Oe = `mjr-studio-fx-${Math.random().toString(36).slice(2, 9)}`, X = W(null), Ae = W(0), je = null, Ne = -1, Z = j(() => G.value === "image" || G.value === "video"), Pe = j(() => {
+			if (!Z.value) return null;
+			let e = X.value, t = g.assets, n = g.index;
 			return e != null && e !== n && t[e] && J(t[e]) === G.value ? e : _e(t, n, 1, (e) => J(e) === G.value);
-		}), Fe = j(() => Z.value != null), Q = j(() => Z.value == null ? null : g.assets[Z.value]), $ = j(() => Y.compare !== "off" && !!Q.value), Ie = j(() => $.value && Q.value ? n(Q.value) : null), Le = j(() => $.value && Y.compare === "subtract" && G.value === "image" ? Ie.value : null), Re = j(() => X.value && (Ne(Y) || Le.value) ? `url(#${Oe})` : ""), Be = j(() => X.value && (Y.zebra || Y.scopes !== "off"));
+		}), Fe = j(() => Pe.value != null), Q = j(() => Pe.value == null ? null : g.assets[Pe.value]), $ = j(() => Y.compare !== "off" && !!Q.value), Ie = j(() => $.value && Q.value ? n(Q.value) : null), Le = j(() => $.value && Y.compare === "subtract" && G.value === "image" ? Ie.value : null), Re = j(() => Z.value && (Me(Y) || Le.value) ? `url(#${Oe})` : ""), Be = j(() => Z.value && (Y.zebra || Y.scopes !== "off"));
 		function Ve() {
 			return G.value === "image" ? p.value?.getSource?.() ?? null : G.value === "video" ? h.value?.getSource?.() ?? null : null;
 		}
@@ -1370,35 +1370,35 @@ var Be = {
 			return G.value === "image" ? p.value?.getBox?.() ?? null : G.value === "video" ? h.value?.getBox?.() ?? null : null;
 		}
 		function Ue() {
-			je.value += 1;
+			Ae.value += 1;
 		}
 		function We() {
-			Me && clearInterval(Me), Me = null;
+			je && clearInterval(je), je = null;
 		}
 		P([
 			Be,
 			G,
 			() => g.open
 		], ([e, t, n]) => {
-			We(), e && n && t === "video" && (Pe = -1, Me = setInterval(() => {
+			We(), e && n && t === "video" && (Ne = -1, je = setInterval(() => {
 				let e = Ve()?.currentTime ?? -1;
-				e !== Pe && (Pe = e, Ue());
+				e !== Ne && (Ne = e, Ue());
 			}, 120));
 		}, { immediate: !0 }), P(Be, (e) => {
 			e && le(Ue);
 		});
 		function Ge(e) {
-			let t = Z.value ?? g.index, n = _e(g.assets, t, e, (e, t) => t !== g.index && J(e) === G.value);
-			n != null && (Ae.value = n);
+			let t = Pe.value ?? g.index, n = _e(g.assets, t, e, (e, t) => t !== g.index && J(e) === G.value);
+			n != null && (X.value = n);
 		}
 		function Ke() {
-			Ae.value = g.index;
+			X.value = g.index;
 			let e = _e(g.assets, g.index, 1, (e) => J(e) === G.value);
 			e != null && _(e), Y.compare === "off" && (Y.compare = "wipe");
 		}
 		function qe() {
-			let e = Z.value;
-			e != null && (Ae.value = g.index, _(e));
+			let e = Pe.value;
+			e != null && (X.value = g.index, _(e));
 		}
 		function Je() {
 			Fe.value && (Y.compare = Y.compare === "off" ? "wipe" : "off");
@@ -1431,7 +1431,7 @@ var Be = {
 			return e[(e.indexOf(t) + 1) % e.length];
 		}
 		P(() => g.session, () => {
-			Ae.value = null, Y.compare = g.compare || "off", le(() => {
+			X.value = null, Y.compare = g.compare || "off", le(() => {
 				let e = document.activeElement;
 				e && d.value?.contains(e) && ct(e) && e.blur(), d.value?.focus?.({ preventScroll: !0 });
 			});
@@ -1506,8 +1506,8 @@ var Be = {
 				if (o(n.id) || s?._mjrRefreshGrid?.(), g.session !== i) return;
 				let l = a.indexOf(n);
 				if (l < 0) return;
-				let u = g.index;
-				a.splice(l, 1), a.length ? g.index = Math.min(u - Number(l < u), a.length - 1) : re();
+				let u = g.index, d = X.value;
+				d === l ? X.value = null : d != null && d > l && (X.value = d - 1), a.splice(l, 1), a.length ? g.index = Math.min(u - Number(l < u), a.length - 1) : re();
 			} catch {
 				e(r("toast.fileDeleteFailed"), "error");
 			} finally {
@@ -1524,8 +1524,8 @@ var Be = {
 				e.key === "Escape" && e.target?.blur?.();
 				return;
 			}
-			let t = G.value === "video" || G.value === "audio", n = e.key, r = n.length === 1 ? n.toLowerCase() : n, i = !e.ctrlKey && !e.metaKey && !e.altKey, a = X.value && i, o = !0;
-			n === "Delete" ? i && !e.shiftKey && !e.repeat && !e.isComposing && !e.defaultPrevented && !ee() && st() : n === "Escape" && ne.value?.closePanel?.() || (n === "Escape" ? tt() : r === "c" && (e.ctrlKey || e.metaKey) && X.value ? Ye() : n === "ArrowLeft" && !e.shiftKey ? ie(-1) : n === "ArrowRight" && !e.shiftKey ? ie(1) : n === "ArrowLeft" && e.shiftKey && t ? h.value?.seekBy?.(-5) : n === "ArrowRight" && e.shiftKey && t ? h.value?.seekBy?.(5) : n === "Home" ? _(0) : n === "End" ? _(q.value - 1) : n === " " && t ? h.value?.togglePlay?.() : n === "," && t ? h.value?.stepFrame?.(-1) : n === "." && t ? h.value?.stepFrame?.(1) : (n === "i" || n === "I") && t ? h.value?.setLoopA?.() : (n === "o" || n === "O") && t ? h.value?.setLoopB?.() : (n === "u" || n === "U") && t ? h.value?.clearLoop?.() : (n === "m" || n === "M") && t ? h.value?.toggleMute?.() : n === "]" && t ? h.value?.cycleRate?.(1) : n === "[" && t ? h.value?.cycleRate?.(-1) : n === "Tab" ? y.value = !y.value : n === "f" || n === "F" ? nt() : (n === "+" || n === "=") && G.value === "image" ? p.value?.zoomBy?.(1.25) : n === "-" && G.value === "image" ? p.value?.zoomBy?.(.8) : n === "0" && G.value === "image" && e.altKey ? p.value?.fit?.() : /^[0-5]$/.test(n) && !e.ctrlKey && !e.metaKey && !e.altKey ? at(Number(n)) : r === "c" && i && Fe.value ? Je() : r === "b" && i && Fe.value ? Ke() : r === "x" && i && $.value ? qe() : r === "z" && a ? Y.zebra = !Y.zebra : r === "s" && a ? Y.scopes = $e(Xe, Y.scopes) : r === "g" && i && X.value ? Y.grid = $e(Ze, Y.grid) : r === "p" && a ? Y.probe = !Y.probe : r === "l" && a ? Y.loupe = !Y.loupe : r === "r" && a ? Object.assign(Y, Te(), {
+			let t = G.value === "video" || G.value === "audio", n = e.key, r = n.length === 1 ? n.toLowerCase() : n, i = !e.ctrlKey && !e.metaKey && !e.altKey, a = Z.value && i, o = !0;
+			n === "Delete" ? i && !e.shiftKey && !e.repeat && !e.isComposing && !e.defaultPrevented && !ee() && st() : n === "Escape" && ne.value?.closePanel?.() || (n === "Escape" ? tt() : r === "c" && (e.ctrlKey || e.metaKey) && Z.value ? Ye() : n === "ArrowLeft" && !e.shiftKey ? ie(-1) : n === "ArrowRight" && !e.shiftKey ? ie(1) : n === "ArrowLeft" && e.shiftKey && t ? h.value?.seekBy?.(-5) : n === "ArrowRight" && e.shiftKey && t ? h.value?.seekBy?.(5) : n === "Home" ? _(0) : n === "End" ? _(q.value - 1) : n === " " && t ? h.value?.togglePlay?.() : n === "," && t ? h.value?.stepFrame?.(-1) : n === "." && t ? h.value?.stepFrame?.(1) : (n === "i" || n === "I") && t ? h.value?.setLoopA?.() : (n === "o" || n === "O") && t ? h.value?.setLoopB?.() : (n === "u" || n === "U") && t ? h.value?.clearLoop?.() : (n === "m" || n === "M") && t ? h.value?.toggleMute?.() : n === "]" && t ? h.value?.cycleRate?.(1) : n === "[" && t ? h.value?.cycleRate?.(-1) : n === "Tab" ? y.value = !y.value : n === "f" || n === "F" ? nt() : (n === "+" || n === "=") && G.value === "image" ? p.value?.zoomBy?.(1.25) : n === "-" && G.value === "image" ? p.value?.zoomBy?.(.8) : n === "0" && G.value === "image" && e.altKey ? p.value?.fit?.() : /^[0-5]$/.test(n) && !e.ctrlKey && !e.metaKey && !e.altKey ? at(Number(n)) : r === "c" && i && Fe.value ? Je() : r === "b" && i && Fe.value ? Ke() : r === "x" && i && $.value ? qe() : r === "z" && a ? Y.zebra = !Y.zebra : r === "s" && a ? Y.scopes = $e(Xe, Y.scopes) : r === "g" && i && Z.value ? Y.grid = $e(Ze, Y.grid) : r === "p" && a ? Y.probe = !Y.probe : r === "l" && a ? Y.loupe = !Y.loupe : r === "r" && a ? Object.assign(Y, Te(), {
 				loupeSize: Y.loupeSize,
 				loupeZoom: Y.loupeZoom
 			}) : o = !1), o && (e.preventDefault(), e.stopPropagation(), e.stopImmediatePropagation?.());
@@ -1682,7 +1682,7 @@ var Be = {
 						}, 8, ["title"])
 					])
 				]),
-				C("main", ln, [C("section", { class: V(["mjr-studio__stage", { "has-rail": X.value }]) }, [
+				C("main", ln, [C("section", { class: V(["mjr-studio__stage", { "has-rail": Z.value }]) }, [
 					Re.value ? (N(), S(Qe, {
 						key: 0,
 						"filter-id": Oe,
@@ -1717,7 +1717,7 @@ var Be = {
 							key: 0,
 							"get-source": Ve,
 							threshold: H(Y).zebraThreshold,
-							tick: je.value
+							tick: Ae.value
 						}, null, 8, ["threshold", "tick"])) : D("", !0), E(it, {
 							width: e,
 							height: t,
@@ -1763,7 +1763,7 @@ var Be = {
 							key: 0,
 							"get-source": Ve,
 							threshold: H(Y).zebraThreshold,
-							tick: je.value
+							tick: Ae.value
 						}, null, 8, ["threshold", "tick"])) : D("", !0), E(it, {
 							width: e,
 							height: t,
@@ -1797,14 +1797,14 @@ var Be = {
 						class: "pi pi-file",
 						"aria-hidden": "true"
 					}, null, -1), C("span", null, L(H(r)("viewer.studio.unsupported", "No preview for this file type.")), 1)])),
-					X.value ? (N(), S(Zt, {
+					Z.value ? (N(), S(Zt, {
 						key: 5,
 						ref_key: "toolRail",
 						ref: ne,
 						tools: H(Y),
 						"onUpdate:tools": t[9] ||= (e) => me(Y) ? Y.value = e : Y = e,
 						"is-video": G.value === "video",
-						"can-analyse": X.value,
+						"can-analyse": Z.value,
 						"can-compare": Fe.value,
 						"compare-name": Q.value?.filename,
 						onCycleB: Ge,
@@ -1818,13 +1818,13 @@ var Be = {
 						"can-compare",
 						"compare-name"
 					])) : D("", !0),
-					X.value && H(Y).scopes !== "off" ? (N(), S(Et, {
+					Z.value && H(Y).scopes !== "off" ? (N(), S(Et, {
 						key: 6,
 						"get-source": Ve,
 						mode: H(Y).scopes,
-						tick: je.value
+						tick: Ae.value
 					}, null, 8, ["mode", "tick"])) : D("", !0),
-					X.value && (H(Y).probe || H(Y).loupe) ? (N(), S(bt, {
+					Z.value && (H(Y).probe || H(Y).loupe) ? (N(), S(bt, {
 						key: 7,
 						"get-source": Ve,
 						"get-box": He,
@@ -1961,7 +1961,7 @@ var Be = {
 			} catch (e) {
 				console.debug?.(e);
 			}
-		}), (e, t) => (N(), B(x, null, [E(bn), E(Pe)], 64));
+		}), (e, t) => (N(), B(x, null, [E(bn), E(Ne)], 64));
 	}
 });
 //#endregion

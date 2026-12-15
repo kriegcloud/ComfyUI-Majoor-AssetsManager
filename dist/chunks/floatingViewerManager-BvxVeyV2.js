@@ -207,7 +207,7 @@ var he = /* @__PURE__ */ e({
 	teardownFloatingViewerManager: () => Ue
 }), S = null, C = null;
 async function ge() {
-	return S || (C ||= import("./FloatingViewer-BF_9k2vW.js").then((e) => (S = e.FloatingViewer, S)), C);
+	return S || (C ||= import("./FloatingViewer-DtfCr9n0.js").then((e) => (S = e.FloatingViewer, S)), C);
 }
 var w = null, _e = null;
 async function ve() {

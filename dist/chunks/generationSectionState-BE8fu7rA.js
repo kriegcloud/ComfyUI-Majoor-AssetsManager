@@ -4305,35 +4305,43 @@ function ti(e) {
 function ni(e, t) {
 	let n = ei(t.prompt) ?? ei(t.metadata_raw?.prompt) ?? ei(t.workflow?.prompt) ?? ei(t.metadata?.prompt);
 	if (!n || e.is_override) return;
-	let r = String(t.source_node_id ?? ""), i = n[r]?.inputs ? [r] : Object.keys(n), a = /* @__PURE__ */ new Set(), o = {}, s = /* @__PURE__ */ new Set(), c = [], l = !1;
-	function u(e, t, n, r) {
-		l = !0, ti(r) && typeof e == "string" && e.trim() && !/^none$/i.test(e.trim()) && c.push({
+	let r = String(t.source_node_id ?? ""), i = Object.keys(n).filter((e) => /^(SaveImage|SaveAnimatedWEBP|SaveVideo|VHS_VideoCombine)$/i.test(n[e]?.class_type)), a = n[r]?.inputs ? r : i.length === 1 ? i[0] : null;
+	if (!a && (i.length > 1 || t.geninfo?.models || t.geninfo?.loras || t.metadata_raw?.geninfo?.models || t.metadata_raw?.geninfo?.loras)) return;
+	let o = a ? [a] : Object.keys(n), s = /* @__PURE__ */ new Set(), c = {}, l = /* @__PURE__ */ new Set(), u = [], d = !1;
+	function f(e, t, n, r) {
+		d = !0, ti(r) && typeof e == "string" && e.trim() && !/^none$/i.test(e.trim()) && u.push({
 			name: e,
 			strength_model: Array.isArray(t) ? void 0 : t,
 			strength_clip: Array.isArray(n) ? void 0 : n
 		});
 	}
-	for (; i.length;) {
-		let e = i.pop();
-		if (a.has(e)) continue;
-		a.add(e);
+	for (let e of o) {
+		if (s.has(e)) continue;
+		s.add(e);
 		let t = n[e], r = t?.inputs;
 		if (!r || t.mode === 2 || t.mode === 4) continue;
-		let c = String(t.class_type || "").toLowerCase();
+		let i = String(t.class_type || "").toLowerCase();
+		if (i.includes("switch") && "on_true" in r && "on_false" in r) {
+			let e = K(r.switch, n);
+			if (e == null) return;
+			let t = e ? r.on_true : r.on_false;
+			Array.isArray(t) && o.push(String(t[0]));
+			continue;
+		}
 		for (let [e, t] of Object.entries(r)) {
-			if (Array.isArray(t) && t.length === 2 && n[t[0]]?.inputs && i.push(String(t[0])), typeof t == "string" && t.trim() && (/^(clip_name_?\d*|text_encoder_name)$/.test(e) && s.add(t), e === "vae_name" && (o.vae ??= t), (e === "unet_name" || e === "diffusion_model") && (o.unet ??= t), /upscal|steppe/.test(c) && /^(model_name|upscale_model|model)$/.test(e) && (o.upscaler ??= t)), !c.includes("lora")) continue;
+			if (Array.isArray(t) && t.length === 2 && n[t[0]]?.inputs && o.push(String(t[0])), typeof t == "string" && t.trim() && (/^(clip_name_?\d*|text_encoder_name)$/.test(e) && l.add(t), e === "vae_name" && (c.vae ??= t), (e === "unet_name" || e === "diffusion_model") && (c.unet ??= t), /upscal|steppe/.test(i) && /^(model_name|upscale_model|model)$/.test(e) && (c.upscaler ??= t)), !i.includes("lora")) continue;
 			let a = /^lora_name_(\d+)$/.exec(e)?.[1];
-			if (a) u(t, r[`model_weight_${a}`] ?? r[`strength_model_${a}`], r[`clip_weight_${a}`] ?? r[`strength_clip_${a}`], r[`switch_${a}`]);
+			if (a) f(t, r[`model_weight_${a}`] ?? r[`strength_model_${a}`], r[`clip_weight_${a}`] ?? r[`strength_clip_${a}`], r[`switch_${a}`]);
 			else if (/^lora_?\d+$/i.test(e) && t && typeof t == "object" && "lora" in t) {
 				let e = t;
-				u(e.lora, e.strength, e.strengthTwo ?? e.strength, e.on);
+				f(e.lora, e.strength, e.strengthTwo ?? e.strength, e.on);
 			}
 		}
-		c.includes("lora") && (r.lora_name || typeof r.lora == "string") && u(r.lora_name ?? r.lora, r.strength_model ?? r.strength ?? r.model_weight ?? r.weight ?? r.lora_strength, r.strength_clip ?? r.clip_weight, r.enabled ?? r.switch);
+		i.includes("lora") && (r.lora_name || typeof r.lora == "string") && f(r.lora_name ?? r.lora, r.strength_model ?? r.strength ?? r.model_weight ?? r.weight ?? r.lora_strength, r.strength_clip ?? r.clip_weight, r.enabled ?? r.switch);
 	}
-	s.size && (o.clip = [...s].map((e) => e.split(/[\\/]/).pop()).join(" + ")), l && (e.loras = c), (l || Object.keys(o).length) && (e.models = {
+	l.size && (c.clip = [...l].map((e) => e.split(/[\\/]/).pop()).join(" + ")), e.models?.unet && delete c.unet, d && (e.loras = u), (d || Object.keys(c).length) && (e.models = {
 		...e.models,
-		...o
+		...c
 	});
 }
 //#endregion
