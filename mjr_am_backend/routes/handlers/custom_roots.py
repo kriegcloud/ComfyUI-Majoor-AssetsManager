@@ -16,8 +16,10 @@ from aiohttp import web
 from mjr_am_backend.adapters.comfy_core import get_input_directory
 from mjr_am_backend.config import OUTPUT_ROOT, get_runtime_output_root
 from mjr_am_backend.custom_roots import (
+    IDENTITY_LEGACY,
     add_custom_root,
     add_custom_roots_batch,
+    adopt_legacy_roots,
     confirm_custom_root_identity,
     list_custom_roots,
     remove_custom_root,
@@ -127,6 +129,44 @@ async def _kickoff_custom_root_scan(root_path: str, root_id: str) -> None:
         )
     except Exception as exc:
         logger.debug("Background scan kickoff skipped: %s", exc)
+
+
+_LEGACY_SAMPLE_SQL = (
+    "SELECT filepath FROM assets WHERE LOWER(COALESCE(source, '')) = 'custom' "
+    "AND COALESCE(root_id, '') = ? ORDER BY id DESC LIMIT 25"
+)
+
+
+async def _adopt_legacy_custom_roots() -> None:
+    """Adopt pre-identity registrations whose indexed files are on the drive now.
+
+    Evidence is a sample of the root's indexed files existing under its path;
+    a path that merely exists (an empty mount point, another volume) is not
+    evidence, so those rows stay ``legacy`` and need confirmation.
+    """
+    try:
+        listed = list_custom_roots()
+        legacy = [
+            str(r.get("id") or "")
+            for r in (listed.data or [])
+            if isinstance(r, dict) and r.get("identity_status") == IDENTITY_LEGACY
+        ]
+        if not legacy:
+            return
+        svc, _ = await _require_services()
+        db = svc.get("db") if svc else None
+        if db is None:
+            return
+        samples: dict[str, list[str]] = {}
+        for rid in legacy:
+            res = await db.aquery(_LEGACY_SAMPLE_SQL, (rid,))
+            if res.ok:
+                samples[rid] = [str(row.get("filepath") or "") for row in (res.data or []) if isinstance(row, dict)]
+        adopted = await asyncio.to_thread(adopt_legacy_roots, lambda rid: samples.get(rid, []))
+        if adopted.ok and adopted.data:
+            logger.info("Adopted drive identity for %s legacy indexed folder(s)", len(adopted.data))
+    except Exception:
+        logger.debug("Legacy custom root adoption skipped", exc_info=True)
 
 
 def _resolve_custom_root_path_safe(root_id: object) -> str | None:
@@ -352,15 +392,26 @@ async def _run_native_folder_dialog(command: list[str]) -> Result:
     try:
         stdout, _ = await asyncio.wait_for(proc.communicate(), timeout=_NATIVE_DIALOG_TIMEOUT_S)
     except asyncio.TimeoutError:
-        with contextlib.suppress(ProcessLookupError):
-            proc.kill()
+        await _stop_dialog_process(proc)
         return Result.Err("CANCELLED", "Folder picker timed out")
+    except asyncio.CancelledError:
+        # The HTTP request went away (dialog closed, client disconnected):
+        # close the desktop picker instead of leaving it on screen.
+        await _stop_dialog_process(proc)
+        raise
     picked = (stdout or b"").decode("utf-8", errors="replace").strip()
     if proc.returncode == 0 and picked:
         return Result.Ok({"path": picked, "picker": Path(command[0]).name})
     if proc.returncode in (0, 1):
         return Result.Err("CANCELLED", "Selection cancelled")
     return Result.Err("NATIVE_DIALOG_ERROR", "Folder picker failed")
+
+
+async def _stop_dialog_process(proc) -> None:
+    with contextlib.suppress(ProcessLookupError):
+        proc.kill()
+    with contextlib.suppress(Exception):
+        await asyncio.wait_for(proc.wait(), timeout=5)
 
 
 def _list_dir_shortcuts() -> list[dict[str, str]]:
@@ -582,6 +633,7 @@ def register_custom_roots_routes(routes: web.RouteTableDef) -> None:
 
     @routes.get("/mjr/am/custom-roots")
     async def get_custom_roots(request):
+        await _adopt_legacy_custom_roots()
         result = list_custom_roots()
         return _json_response(result)
 
@@ -741,7 +793,13 @@ def register_custom_roots_routes(routes: web.RouteTableDef) -> None:
             return _json_response(body_res)
         body = body_res.data or {}
         rid = str(body.get("id") or body.get("root_id") or "")
-        result = await asyncio.to_thread(confirm_custom_root_identity, rid)
+        result = await asyncio.to_thread(
+            lambda: confirm_custom_root_identity(
+                rid,
+                expected_token=str(body.get("expected_token") or ""),
+                expected_status=str(body.get("expected_status") or "") or None,
+            )
+        )
         if result.ok and isinstance(result.data, dict) and not result.data.get("needs_confirmation"):
             root_path = str(result.data.get("path") or "")
             await _attach_custom_root_watcher(root_path, rid)

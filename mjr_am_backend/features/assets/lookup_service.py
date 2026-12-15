@@ -111,7 +111,8 @@ async def find_rename_row_by_filepath(db: Any, filepath: str) -> dict[str, Any] 
 
 
 def _custom_root_candidate(item: object) -> tuple[str, Path] | None:
-    if not isinstance(item, dict):
+    if not isinstance(item, dict) or item.get("needs_confirmation"):
+        # An unconfirmed drive at the path must not claim files for the root.
         return None
     rid = str(item.get("id") or "").strip()
     root_path = str(item.get("path") or "").strip()

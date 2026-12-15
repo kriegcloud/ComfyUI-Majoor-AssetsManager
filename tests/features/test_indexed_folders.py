@@ -122,17 +122,68 @@ def test_batch_rejects_empty_input(store):
     assert not store.exists()
 
 
-def test_legacy_rows_adopt_identity_once(store, tmp_path: Path):
+def _write_legacy(store: Path, folder: Path, rid: str = "r1") -> None:
+    store.parent.mkdir(parents=True, exist_ok=True)
+    store.write_text(json.dumps({"version": 1, "roots": [{"id": rid, "path": str(folder), "label": "L"}]}))
+
+
+def test_legacy_rows_are_not_adopted_by_listing(store, tmp_path: Path):
     (folder,) = _dirs(tmp_path, "legacy")
-    store.parent.mkdir(parents=True)
-    store.write_text(json.dumps({"version": 1, "roots": [{"id": "r1", "path": str(folder), "label": "L"}]}))
-    listed = cr.list_custom_roots().data
-    assert listed[0]["identity_status"] == cr.IDENTITY_VERIFIED
+    (folder / "a.png").write_bytes(b"x")
+    _write_legacy(store, folder)
+    before = store.read_text()
+    row = cr.list_custom_roots().data[0]
+    assert row["identity_status"] == cr.IDENTITY_LEGACY
+    assert row["needs_confirmation"] and row["confirmable"] and row["identity_token"]
+    assert cr.resolve_custom_root("r1").code == "IDENTITY_UNVERIFIED"
+    assert store.read_text() == before
+
+
+def test_legacy_rows_adopt_identity_on_indexed_file_evidence(store, tmp_path: Path):
+    (folder,) = _dirs(tmp_path, "legacy")
+    files = [folder / f"{i}.png" for i in range(3)]
+    for f in files:
+        f.write_bytes(b"x")
+    _write_legacy(store, folder)
+    adopted = cr.adopt_legacy_roots(lambda rid: [str(f) for f in files] if rid == "r1" else [])
+    assert adopted.ok and adopted.data == ["r1"]
+    assert cr.list_custom_roots().data[0]["identity_status"] == cr.IDENTITY_VERIFIED
     stored = json.loads(store.read_text())
     assert stored["version"] == 1
     assert stored["roots"][0]["identity"]["ino"] == folder.stat().st_ino
+    assert "prune_hold" not in stored["roots"][0]
     # Fields a pre-identity reader expects are untouched (rollback stays readable).
     assert {k: stored["roots"][0][k] for k in ("id", "path", "label")} == {"id": "r1", "path": str(folder), "label": "L"}
+
+
+def test_legacy_row_on_empty_mount_point_is_not_adopted(store, tmp_path: Path):
+    (mount_point,) = _dirs(tmp_path, "mnt")
+    _write_legacy(store, mount_point)
+    indexed = [str(mount_point / "a.png"), str(mount_point / "b.png")]
+    assert cr.adopt_legacy_roots(lambda _rid: indexed).data == []
+    assert cr.list_custom_roots().data[0]["identity_status"] == cr.IDENTITY_LEGACY
+    assert "identity" not in json.loads(store.read_text())["roots"][0]
+    # Confirming the empty folder is refused as well.
+    row = cr.list_custom_roots().data[0]
+    res = cr.confirm_custom_root_identity("r1", expected_token=row["identity_token"], expected_status="legacy")
+    assert res.code == "EMPTY_FOLDER"
+
+
+def test_legacy_row_on_different_volume_is_not_adopted(store, tmp_path: Path):
+    (folder,) = _dirs(tmp_path, "mnt")
+    (folder / "someone-else.png").write_bytes(b"x")
+    _write_legacy(store, folder)
+    indexed = [str(folder / f"orig-{i}.png") for i in range(4)]
+    assert cr.adopt_legacy_roots(lambda _rid: indexed).data == []
+    assert cr.list_custom_roots().data[0]["identity_status"] == cr.IDENTITY_LEGACY
+
+
+def test_legacy_row_without_indexed_files_is_not_adopted(store, tmp_path: Path):
+    (folder,) = _dirs(tmp_path, "mnt")
+    (folder / "a.png").write_bytes(b"x")
+    _write_legacy(store, folder)
+    assert cr.adopt_legacy_roots(lambda _rid: []).data == []
+    assert cr.list_custom_roots().data[0]["identity_status"] == cr.IDENTITY_LEGACY
 
 
 @pytest.mark.parametrize(
@@ -147,6 +198,55 @@ def test_legacy_rows_adopt_identity_once(store, tmp_path: Path):
         ({"fs_uuid": "", "dev": 1, "ino": 5}, {"fs_uuid": "", "dev": 1, "ino": 7}, "changed"),
         ({"fs_uuid": "", "dev": 1, "ino": 5}, {"fs_uuid": "U3", "dev": 1, "ino": 5}, "changed"),
         (None, {"fs_uuid": "U1", "dev": 1, "ino": 5}, "legacy"),
+        # exFAT/FAT: inode numbers change on every mount; folder = mount-relative path.
+        (
+            {"fs_uuid": "U1", "dev": 1, "ino": 5, "fs_type": "exfat", "rel_path": "pics"},
+            {"fs_uuid": "U1", "dev": 2, "ino": 991, "fs_type": "exfat", "rel_path": "pics"},
+            "verified",
+        ),
+        (
+            {"fs_uuid": "U1", "dev": 1, "ino": 5, "fs_type": "exfat", "rel_path": "pics"},
+            {"fs_uuid": "U1", "dev": 1, "ino": 5, "fs_type": "exfat", "rel_path": "other"},
+            "changed",
+        ),
+        (
+            {"fs_uuid": "U1", "dev": 1, "ino": 5, "fs_type": "vfat", "rel_path": "dcim"},
+            {"fs_uuid": "U1", "dev": 1, "ino": 77, "fs_type": "vfat", "rel_path": "dcim"},
+            "verified",
+        ),
+        (
+            {"fs_uuid": "U1", "dev": 1, "ino": 5, "fs_type": "exfat", "rel_path": "pics"},
+            {"fs_uuid": "U2", "dev": 1, "ino": 5, "fs_type": "exfat", "rel_path": "pics"},
+            "changed",
+        ),
+        # Identity captured before rel_path existed still verifies on the UUID.
+        (
+            {"fs_uuid": "U1", "dev": 1, "ino": 5, "fs_type": "exfat"},
+            {"fs_uuid": "U1", "dev": 1, "ino": 8, "fs_type": "exfat", "rel_path": "pics"},
+            "verified",
+        ),
+        # ext4 keeps the inode check: a recreated folder is a change.
+        (
+            {"fs_uuid": "U1", "dev": 1, "ino": 5, "fs_type": "ext4", "rel_path": "pics"},
+            {"fs_uuid": "U1", "dev": 1, "ino": 8, "fs_type": "ext4", "rel_path": "pics"},
+            "changed",
+        ),
+        # Network mounts: no UUID, new device number per mount; keyed on source.
+        (
+            {"fs_uuid": "", "dev": 40, "ino": 5, "fs_type": "nfs4", "source": "nas:/export/pics"},
+            {"fs_uuid": "", "dev": 51, "ino": 5, "fs_type": "nfs4", "source": "nas:/export/pics"},
+            "verified",
+        ),
+        (
+            {"fs_uuid": "", "dev": 40, "ino": 5, "fs_type": "cifs", "source": "//nas/pics"},
+            {"fs_uuid": "", "dev": 51, "ino": 5, "fs_type": "cifs", "source": "//other/pics"},
+            "uncertain",
+        ),
+        (
+            {"fs_uuid": "", "dev": 40, "ino": 5, "fs_type": "tmpfs", "source": "tmpfs"},
+            {"fs_uuid": "", "dev": 51, "ino": 5, "fs_type": "tmpfs", "source": "tmpfs"},
+            "uncertain",
+        ),
         ({"fs_uuid": "U1", "dev": 1, "ino": 5}, None, "offline"),
     ],
 )
@@ -169,15 +269,61 @@ def test_unconfirmed_drive_blocks_resolution_and_path_access(store, monkeypatch,
         cr, "probe_drive_identity", lambda p: dict(real_probe(p) or {}, fs_uuid="OTHER", ino=1)
     )
     cr.invalidate_identity_cache()
+    original_identity = json.loads(store.read_text())["roots"][0]["identity"]
     row = cr.list_custom_roots().data[0]
     assert row["identity_status"] == cr.IDENTITY_CHANGED
-    assert row["needs_confirmation"] and row["offline"]
+    assert row["needs_confirmation"] and row["offline"] and not row["confirmable"]
     assert cr.resolve_custom_root(rid).code == "IDENTITY_UNVERIFIED"
     assert not core_paths._is_path_allowed_custom(folder / "x.png")
 
-    confirmed = cr.confirm_custom_root_identity(rid)
+    # A positively different drive is never reassigned in place, even with its token.
+    refused = cr.confirm_custom_root_identity(rid, expected_token=row["identity_token"], expected_status="changed")
+    assert refused.code == "IDENTITY_CHANGED" and "kept" in refused.error
+    assert json.loads(store.read_text())["roots"][0]["identity"] == original_identity
+    assert "prune_hold" not in json.loads(store.read_text())["roots"][0]
+
+
+def test_uncertain_confirmation_is_bound_to_the_shown_drive(store, monkeypatch, tmp_path: Path):
+    (folder,) = _dirs(tmp_path, "drive")
+    (folder / "x.png").write_bytes(b"")
+    monkeypatch.setattr(cr, "_resolve_builtin_roots", lambda: (None, None))
+    rid = cr.add_custom_root(str(folder)).data["id"]
+    stored = json.loads(store.read_text())
+    stored["roots"][0]["identity"].update(fs_uuid="ORIG")
+    store.write_text(json.dumps(stored))
+
+    real_probe = cr.probe_drive_identity
+    shown = {"ino": None}
+
+    def probe(p):
+        ident = dict(real_probe(p) or {}, fs_uuid="")
+        if shown["ino"] is not None:
+            ident["ino"] = shown["ino"]
+        return ident
+
+    monkeypatch.setattr(cr, "probe_drive_identity", probe)
+    cr.invalidate_identity_cache()
+    row = cr.list_custom_roots().data[0]
+    assert row["identity_status"] == cr.IDENTITY_UNCERTAIN and row["confirmable"]
+    token = row["identity_token"]
+
+    assert cr.confirm_custom_root_identity(rid).code == "INVALID_INPUT"
+    assert cr.confirm_custom_root_identity(rid, expected_token=token, expected_status="legacy").code == "IDENTITY_MOVED"
+    # The drive is swapped between the prompt and the click.
+    shown["ino"] = 424242
+    assert cr.confirm_custom_root_identity(rid, expected_token=token, expected_status="uncertain").code == "IDENTITY_MOVED"
+    assert json.loads(store.read_text())["roots"][0]["identity"]["fs_uuid"] == "ORIG"
+
+    shown["ino"] = None
+    confirmed = cr.confirm_custom_root_identity(rid, expected_token=token, expected_status="uncertain")
     assert confirmed.ok and confirmed.data["identity_status"] == cr.IDENTITY_VERIFIED
+    assert confirmed.data["prune_hold"] is True
+    saved = json.loads(store.read_text())["roots"][0]
+    assert saved["prune_hold"]["reason"] == "uncertain"
+    assert saved["prune_hold"]["previous_identity"]["fs_uuid"] == "ORIG"
     assert cr.resolve_custom_root(rid).ok
+    assert cr.custom_root_prune_policy(rid) == cr.PRUNE_HOLD
+    assert cr.release_prune_hold(rid) and cr.custom_root_prune_policy(rid) == cr.PRUNE_ALLOW
 
 
 def test_storage_location_warnings(monkeypatch, tmp_path: Path):
@@ -214,7 +360,12 @@ _PHASE = textwrap.dedent(
         out["add"] = [r["status"] for r in res.data["results"]]
     rows = cr.list_custom_roots().data
     if action == "confirm" and rows:
-        out["confirm"] = cr.confirm_custom_root_identity(rows[0]["id"]).ok
+        res = cr.confirm_custom_root_identity(
+            rows[0]["id"],
+            expected_token=rows[0].get("identity_token"),
+            expected_status=rows[0].get("identity_status"),
+        )
+        out["confirm"] = res.ok or res.code
         rows = cr.list_custom_roots().data
     if rows:
         out["status"] = rows[0]["identity_status"]
@@ -264,11 +415,23 @@ def test_restart_with_missing_original_and_different_volume(tmp_path: Path):
     mount_at.rmdir()
     assert phase(None) == {"status": "offline", "resolve": "OFFLINE"}
     mount_at.mkdir()
-    # Confirming the other volume adopts it; the original then needs confirmation.
-    assert phase(other, "confirm") == {"confirm": True, "status": "verified", "resolve": "OK"}
-    assert phase(original) == {"status": "changed", "resolve": "IDENTITY_UNVERIFIED"}
+    # Confirming the other volume is refused: the original's index is not reassigned.
+    assert phase(other, "confirm") == {"confirm": "IDENTITY_CHANGED", "status": "changed", "resolve": "IDENTITY_UNVERIFIED"}
+    assert phase(original) == {"status": "verified", "resolve": "OK"}
     stored = json.loads((index_dir / "custom_roots.json").read_text())
-    assert len(stored["roots"]) == 1
+    assert len(stored["roots"]) == 1 and "prune_hold" not in stored["roots"][0]
+
+    # A pre-identity registration whose drive is absent (bare mount point) is
+    # neither adopted nor resolved, so no scan can prune its rows.
+    rid = stored["roots"][0]["id"]
+    stored["roots"][0].pop("identity")
+    (index_dir / "custom_roots.json").write_text(json.dumps(stored))
+    assert phase(None) == {"status": "legacy", "resolve": "IDENTITY_UNVERIFIED"}
+    assert phase(None, "confirm") == {"confirm": "EMPTY_FOLDER", "status": "legacy", "resolve": "IDENTITY_UNVERIFIED"}
+    # ... nor when a different volume is mounted there.
+    assert phase(other) == {"status": "legacy", "resolve": "IDENTITY_UNVERIFIED"}
+    assert "identity" not in json.loads((index_dir / "custom_roots.json").read_text())["roots"][0]
+    assert rid
 
 
 # ---------------------------------------------------------------------------

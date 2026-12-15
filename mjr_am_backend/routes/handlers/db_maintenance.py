@@ -277,7 +277,9 @@ def _trash_roots() -> list[Path]:
         custom = list_custom_roots()
         if custom.ok:
             for item in custom.data or []:
-                raw = item.get("path") if isinstance(item, dict) else None
+                if not isinstance(item, dict) or item.get("needs_confirmation"):
+                    continue
+                raw = item.get("path")
                 if not raw:
                     continue
                 try:

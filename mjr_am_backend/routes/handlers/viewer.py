@@ -87,7 +87,7 @@ def _custom_view_roots() -> list[Path]:
         custom_res = list_custom_roots()
         if custom_res.ok:
             for item in custom_res.data or []:
-                if not isinstance(item, dict):
+                if not isinstance(item, dict) or item.get("needs_confirmation"):
                     continue
                 raw_path = str(item.get("path") or "").strip()
                 if not raw_path:

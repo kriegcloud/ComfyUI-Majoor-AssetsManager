@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sqlite3
 import sys
@@ -34,6 +35,9 @@ ENV_NAMES = ("MJR_AM_INDEX_DIRECTORY", "MAJOOR_INDEX_DIRECTORY")
 MANIFEST = "relocation.json"
 SQLITE_SUFFIXES = (".sqlite", ".db")
 SKIP_SUFFIXES = ("-wal", "-shm", "-journal")
+# Atomic-write temporaries (custom_roots.json.tmp_<hex>, pointer.tmp-<pid>);
+# other names that merely contain ".tmp" are real files and are copied.
+_TRANSIENT_TMP_RE = re.compile(r"\.tmp[-_][0-9A-Za-z]+$")
 
 
 def _now() -> str:
@@ -109,7 +113,7 @@ def _open_holders(directory: Path) -> list[str]:
 def _inventory(src: Path) -> list[dict]:
     items = []
     for path in sorted(src.rglob("*")):
-        if not path.is_file() or path.name.endswith(SKIP_SUFFIXES) or ".tmp" in path.name:
+        if not path.is_file() or path.name.endswith(SKIP_SUFFIXES) or _TRANSIENT_TMP_RE.search(path.name):
             continue
         rel = path.relative_to(src).as_posix()
         items.append({"path": rel, "bytes": path.stat().st_size, "sqlite": path.suffix in SQLITE_SUFFIXES})

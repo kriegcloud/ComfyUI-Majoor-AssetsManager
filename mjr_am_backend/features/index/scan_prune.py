@@ -5,7 +5,10 @@ file is only treated as gone when the filesystem positively says so. A stat
 that fails for any other reason (permission error, network share hiccup,
 unmounted drive) is "unknown" and never deletes a row -- deleting it would
 throw away the user's ratings, tags and collections for a file that is
-still there. Removed ids are announced with a ``mjr-assets-removed`` event so
+still there. Custom roots are pruned only while their registered drive is
+verified (see ``custom_roots.custom_root_prune_policy``), never when the root
+is empty, and not at all while a confirmed-but-unproven drive is on hold.
+Removed ids are announced with a ``mjr-assets-removed`` event so
 open grids drop the cards without a full reload.
 """
 
@@ -68,6 +71,33 @@ def _root_is_readable(directory: str) -> bool:
         return True
     except OSError:
         return False
+
+
+def _root_is_empty(directory: str) -> bool:
+    try:
+        with os.scandir(directory) as entries:
+            return next(entries, None) is None
+    except OSError:
+        return True
+
+
+def _custom_prune_policy(root_id: str | None) -> str:
+    try:
+        from ...custom_roots import custom_root_prune_policy
+
+        return custom_root_prune_policy(root_id)
+    except Exception:
+        logger.debug("_custom_prune_policy: suppressed exception", exc_info=True)
+        return "block"
+
+
+def _release_prune_hold(root_id: str | None) -> None:
+    try:
+        from ...custom_roots import release_prune_hold
+
+        release_prune_hold(str(root_id or ""))
+    except Exception:
+        logger.debug("_release_prune_hold: suppressed exception", exc_info=True)
 
 
 def _find_missing_filepaths(candidates: list[tuple[int, str]]) -> list[int]:
@@ -199,7 +229,41 @@ async def prune_missing_assets_after_scan(
         )
         return Result.Ok(0)
 
+    is_custom = str(source or "").strip().lower() == "custom"
+    policy = "allow"
+    if is_custom:
+        policy = await asyncio.to_thread(_custom_prune_policy, root_id)
+        if policy == "block":
+            logger.warning(
+                "Skipping prune: drive identity of custom root %s at %s is not verified; %s indexed asset(s) kept",
+                root_id,
+                directory,
+                len(candidates),
+            )
+            return Result.Ok(0)
+        if await asyncio.to_thread(_root_is_empty, directory):
+            # An empty folder with indexed files is most likely a mount point
+            # whose drive is absent; deleting every row would lose ratings/tags.
+            logger.warning(
+                "Skipping prune: custom root %s is empty; %s indexed asset(s) kept",
+                directory,
+                len(candidates),
+            )
+            return Result.Ok(0)
+
     stale_ids = await asyncio.to_thread(_find_missing_filepaths, candidates)
+    if is_custom and policy == "hold":
+        # A drive confirmed without proof of identity: keep every row until the
+        # registered files are seen again, then allow pruning on later scans.
+        present = len(candidates) - len(stale_ids)
+        if present and present * 2 >= len(candidates):
+            await asyncio.to_thread(_release_prune_hold, root_id)
+            logger.info("Custom root %s: registered files seen again; prune hold released", root_id)
+        else:
+            logger.info(
+                "Custom root %s is on a prune hold; %s missing asset(s) kept", root_id, len(stale_ids)
+            )
+        return Result.Ok(0)
     if not stale_ids:
         return Result.Ok(0)
 

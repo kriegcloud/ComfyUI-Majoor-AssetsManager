@@ -4,7 +4,10 @@
  * One dialog to pick or paste one or more folders, edit their labels and see
  * duplicates or overlaps before an explicit "Add valid folders" submission.
  * Cancelling never sends a registration request: only the read-only validate
- * and list-dirs endpoints are called before the user submits.
+ * and list-dirs endpoints are called before the user submits. Once the
+ * registration request is in flight, Cancel, Escape and a backdrop click are
+ * ignored until it settles, so the dialog never reports a cancel for folders
+ * the server has registered.
  */
 import { t } from "../../app/i18n.js";
 
@@ -207,6 +210,12 @@ export function openIndexedFoldersDialog(deps: IndexedFoldersDialogDeps): Promis
             note.textContent = text;
         };
 
+        // Cancel is honoured only while nothing has been sent for registration.
+        const requestCancel = () => {
+            if (submitting) return;
+            finish(null);
+        };
+
         const finish = (value: IndexedFoldersDialogResult | null) => {
             if (closed) return;
             closed = true;
@@ -245,6 +254,7 @@ export function openIndexedFoldersDialog(deps: IndexedFoldersDialogDeps): Promis
             }
             const valid = countValid(rows);
             addBtn.disabled = submitting || valid === 0;
+            cancelBtn.disabled = submitting;
             addBtn.textContent = valid === 1
                 ? t("indexedFolders.addOne", "Add 1 valid folder")
                 : t("indexedFolders.addMany", `Add ${valid} valid folders`, { count: valid });
@@ -349,7 +359,7 @@ export function openIndexedFoldersDialog(deps: IndexedFoldersDialogDeps): Promis
             if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
-                finish(null);
+                requestCancel();
             }
         };
 
@@ -394,16 +404,19 @@ export function openIndexedFoldersDialog(deps: IndexedFoldersDialogDeps): Promis
                 nativeBtn.disabled = false;
             }
         });
-        cancelBtn.addEventListener("click", () => finish(null));
+        cancelBtn.addEventListener("click", requestCancel);
         backdrop.addEventListener("mousedown", (event) => {
-            if (event.target === backdrop) finish(null);
+            if (event.target === backdrop) requestCancel();
         });
         addBtn.addEventListener("click", async () => {
+            if (submitting || closed) return;
             if (validateTimer) {
                 clearTimeout(validateTimer);
                 validateTimer = null;
                 await validateNow();
             }
+            // The user may have cancelled while the last check was running.
+            if (closed) return;
             const valid = rows.filter((row) => row.status === "ok");
             if (!valid.length || submitting) return;
             submitting = true;

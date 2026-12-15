@@ -44,6 +44,9 @@ export function bindPinnedFolders({
             path,
             offline: Boolean(root?.offline),
             needs_confirmation: Boolean(root?.needs_confirmation),
+            identity_status: String(root?.identity_status || ""),
+            identity_token: String(root?.identity_token || ""),
+            confirmable: root?.confirmable !== false,
         };
     };
 

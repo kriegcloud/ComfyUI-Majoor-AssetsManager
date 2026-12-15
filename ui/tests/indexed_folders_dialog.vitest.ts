@@ -186,6 +186,74 @@ describe("indexed folders dialog", () => {
         expect(calls.some(([url]) => url === "/batch")).toBe(false);
     });
 
+    it("ignores Cancel, Escape and backdrop while the registration request is in flight", async () => {
+        let release: (value: any) => void = () => {};
+        const { post, calls } = makePost({
+            "/batch": (body: any) =>
+                new Promise((resolve) => {
+                    release = () =>
+                        resolve({
+                            ok: true,
+                            data: { added: body.items.map((it: any) => ({ id: "x", path: it.path, label: "a" })), results: [] },
+                        });
+                }),
+        });
+        let settled: unknown = "pending";
+        const pending = openIndexedFoldersDialog({ post, ENDPOINTS, validateDelayMs: 0 }).then((value) => {
+            settled = value;
+            return value;
+        });
+        (document.querySelector(".mjr-if-paste") as HTMLTextAreaElement).value = "/media/a";
+        $(".mjr-if-paste-add")!.click();
+        await flush(20);
+        $(".mjr-if-submit")!.click();
+        await flush();
+        expect(calls.filter(([url]) => url === "/batch")).toHaveLength(1);
+        expect(($(".mjr-if-cancel") as HTMLButtonElement).disabled).toBe(true);
+
+        $(".mjr-if-cancel")!.click();
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        $(".mjr-if-backdrop")!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        await flush();
+        expect(settled).toBe("pending");
+        expect($(".mjr-if-dialog")).not.toBeNull();
+
+        release(null);
+        const result = await pending;
+        expect(result?.added).toEqual([{ id: "x", path: "/media/a", label: "a" }]);
+    });
+
+    it("sends no registration when cancelled during the pre-submit check", async () => {
+        let releaseValidate: () => void = () => {};
+        let holdValidate = false;
+        const base = makePost();
+        const { post, calls } = makePost({
+            "/validate": (body: any) => {
+                if (!holdValidate) return base.post("/validate", body);
+                return new Promise((resolve) => {
+                    releaseValidate = () => resolve(base.post("/validate", body));
+                });
+            },
+        });
+        const pending = openIndexedFoldersDialog({ post, ENDPOINTS, validateDelayMs: 50 });
+        (document.querySelector(".mjr-if-paste") as HTMLTextAreaElement).value = "/media/a";
+        $(".mjr-if-paste-add")!.click();
+        await flush(80);
+        expect(($(".mjr-if-submit") as HTMLButtonElement).disabled).toBe(false);
+        // A new path schedules another check; Add runs it immediately and waits.
+        holdValidate = true;
+        (document.querySelector(".mjr-if-paste") as HTMLTextAreaElement).value = "/media/b";
+        $(".mjr-if-paste-add")!.click();
+        ($(".mjr-if-submit") as HTMLButtonElement).disabled = false;
+        $(".mjr-if-submit")!.click();
+        await flush();
+        $(".mjr-if-cancel")!.click();
+        expect(await pending).toBeNull();
+        releaseValidate();
+        await flush(20);
+        expect(calls.some(([url]) => url === "/batch")).toBe(false);
+    });
+
     it("submit stays disabled when nothing is valid", async () => {
         const { post } = makePost();
         const pending = openIndexedFoldersDialog({ post, ENDPOINTS, validateDelayMs: 0 });
@@ -202,7 +270,15 @@ describe("drive confirmation", () => {
     it("asks before using an unconfirmed drive and stops on refusal", async () => {
         const post = vi.fn(async () => ({ ok: true }));
         const comfyToast = vi.fn();
-        const root = { id: "r1", path: "/mnt/d", label: "D", needs_confirmation: true };
+        const root = {
+            id: "r1",
+            path: "/mnt/d",
+            label: "D",
+            needs_confirmation: true,
+            identity_status: "uncertain",
+            identity_token: "tok-1",
+            confirmable: true,
+        };
         const refuse = await ensureCustomRootIdentity(root, {
             post,
             ENDPOINTS,
@@ -211,15 +287,36 @@ describe("drive confirmation", () => {
         });
         expect(refuse).toBe(false);
         expect(post).not.toHaveBeenCalled();
-        const accept = await ensureCustomRootIdentity(root, {
-            post,
-            ENDPOINTS,
-            comfyConfirm: vi.fn(async () => true),
-            comfyToast,
-        });
+        const comfyConfirm = vi.fn(async () => true);
+        const accept = await ensureCustomRootIdentity(root, { post, ENDPOINTS, comfyConfirm, comfyToast });
         expect(accept).toBe(true);
-        expect(post).toHaveBeenCalledWith("/confirm", { id: "r1" });
+        expect(post).toHaveBeenCalledWith("/confirm", { id: "r1", expected_token: "tok-1", expected_status: "uncertain" });
+        const prompt = String((comfyConfirm.mock.calls[0] as unknown[])[0]);
+        expect(prompt).toMatch(/cannot verify/);
+        expect(prompt).toMatch(/ratings and tags are kept/);
         expect(await ensureCustomRootIdentity({ id: "r2" }, { post, ENDPOINTS })).toBe(true);
+    });
+
+    it("never offers to confirm a different drive and says the index is kept", async () => {
+        const post = vi.fn(async () => ({ ok: true }));
+        const comfyConfirm = vi.fn(async () => true);
+        const comfyToast = vi.fn();
+        const root = { id: "r1", path: "/mnt/d", label: "D", needs_confirmation: true, identity_status: "changed", confirmable: false };
+        expect(await ensureCustomRootIdentity(root, { post, ENDPOINTS, comfyConfirm, comfyToast })).toBe(false);
+        expect(comfyConfirm).not.toHaveBeenCalled();
+        expect(post).not.toHaveBeenCalled();
+        expect(String(comfyToast.mock.calls[0][0])).toMatch(/different drive.*kept/);
+        expect(customRootDisplayName(root)).toBe("D (different drive)");
+    });
+
+    it("names the legacy state and reports a drive swapped before the click", async () => {
+        const post = vi.fn(async () => ({ ok: false, code: "IDENTITY_MOVED", error: "moved" }));
+        const comfyConfirm = vi.fn(async () => true);
+        const comfyToast = vi.fn();
+        const root = { id: "r1", path: "/mnt/d", label: "D", needs_confirmation: true, identity_status: "legacy", identity_token: "t", confirmable: true };
+        expect(await ensureCustomRootIdentity(root, { post, ENDPOINTS, comfyConfirm, comfyToast })).toBe(false);
+        expect(String((comfyConfirm.mock.calls[0] as unknown[])[0])).toMatch(/before Majoor checked drives/);
+        expect(String(comfyToast.mock.calls[0][0])).toMatch(/changed after it was shown/);
     });
 
     it("controller add button opens the dialog and a cancel changes nothing", async () => {

@@ -617,6 +617,8 @@ def register_scan_routes(routes: web.RouteTableDef) -> None:
                                 roots_res = list_custom_roots()
                                 if roots_res.ok and isinstance(roots_res.data, list):
                                     for r in roots_res.data:
+                                        if not isinstance(r, dict) or r.get("needs_confirmation"):
+                                            continue
                                         try:
                                             rp = Path(str(r.get("path") or "")).resolve(strict=True)
                                             if _is_within_root(normalized, rp):

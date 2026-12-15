@@ -170,7 +170,10 @@ def _canonical_path_key(path_value: str) -> str:
 
 
 def _read_store(*, user_id: str | None = None) -> dict[str, Any]:
-    store_path = _store_path_for_user(user_id)
+    return _read_store_at(_store_path_for_user(user_id))
+
+
+def _read_store_at(store_path: Path) -> dict[str, Any]:
     if not store_path.exists():
         return {"version": 1, "roots": []}
     try:
@@ -194,7 +197,10 @@ def _read_store(*, user_id: str | None = None) -> dict[str, Any]:
 
 
 def _write_store(data: dict, *, user_id: str | None = None) -> Result[bool]:
-    store_path = _store_path_for_user(user_id)
+    return _write_store_at(_store_path_for_user(user_id), data)
+
+
+def _write_store_at(store_path: Path, data: dict) -> Result[bool]:
     try:
         store_path.parent.mkdir(parents=True, exist_ok=True)
         # Atomic write to prevent corruption on crash/interruption.
@@ -210,26 +216,19 @@ def _write_store(data: dict, *, user_id: str | None = None) -> Result[bool]:
 
 def list_custom_roots(*, user_id: str | None = None) -> Result[list[dict[str, Any]]]:
     """List configured custom root directories (id/path/label/created_at)."""
+    # Rows written before identity capture are reported as ``legacy`` and need
+    # confirmation: a directory existing at the stored path is not evidence that
+    # the original drive is mounted (an empty mount point or a different volume
+    # also exists). ``adopt_legacy_roots`` adopts them only on positive evidence.
     with _LOCK:
         store = _read_store(user_id=user_id)
         roots = store.get("roots") or []
         cleaned: list[dict[str, Any]] = []
-        adopted = False
         for r in roots:
             normalized_row = _normalize_custom_root_row(r)
             if normalized_row is None:
                 continue
-            if normalized_row.get("identity_status") == IDENTITY_LEGACY and isinstance(r, dict):
-                # Registrations made before identity capture adopt the volume that is
-                # online now; this is the one-time, additive store migration.
-                identity = _cached_drive_identity(Path(normalized_row["path"]))
-                if identity is not None:
-                    _stamp_identity(r, identity)
-                    normalized_row["identity_status"] = IDENTITY_VERIFIED
-                    adopted = True
             cleaned.append(normalized_row)
-        if adopted:
-            _write_store(store, user_id=user_id)
         return Result.Ok(cleaned)
 
 
@@ -256,14 +255,16 @@ def _normalize_custom_root_row(row: Any) -> dict[str, Any] | None:
 def _normalized_root_payload(row: dict[str, Any], *, rid: str, normalized: Path) -> dict[str, Any]:
     exists, is_dir = _path_exists_and_is_dir(normalized)
     offline = not (exists and is_dir)
+    current: dict[str, Any] | None = None
     if offline:
         identity_status = IDENTITY_OFFLINE
     else:
-        identity_status = compare_drive_identity(row.get("identity"), _cached_drive_identity(normalized))
+        current = _cached_drive_identity(normalized)
+        identity_status = compare_drive_identity(row.get("identity"), current)
         if identity_status == IDENTITY_OFFLINE:
             offline = True
     needs_confirmation = identity_status in _BLOCKING_IDENTITY_STATES
-    return {
+    payload: dict[str, Any] = {
         "id": rid,
         "path": str(normalized),
         "label": str(row.get("label") or "").strip() or normalized.name or str(normalized),
@@ -271,7 +272,16 @@ def _normalized_root_payload(row: dict[str, Any], *, rid: str, normalized: Path)
         "offline": bool(offline or needs_confirmation),
         "identity_status": identity_status,
         "needs_confirmation": needs_confirmation,
+        # Only a drive that may be confirmed carries a token; a ``changed``
+        # drive cannot be confirmed (it would reassign the original index).
+        "confirmable": identity_status in _CONFIRMABLE_IDENTITY_STATES,
     }
+    if needs_confirmation and current is not None:
+        payload["identity_token"] = identity_token(current)
+        payload["drive"] = _drive_description(current)
+    if row.get("prune_hold"):
+        payload["prune_hold"] = True
+    return payload
 
 
 def _path_exists_and_is_dir(path: Path) -> tuple[bool, bool]:
@@ -563,7 +573,20 @@ IDENTITY_LEGACY = "legacy"
 IDENTITY_OFFLINE = "offline"
 IDENTITY_CHANGED = "changed"
 IDENTITY_UNCERTAIN = "uncertain"
-_BLOCKING_IDENTITY_STATES = frozenset({IDENTITY_CHANGED, IDENTITY_UNCERTAIN})
+_BLOCKING_IDENTITY_STATES = frozenset({IDENTITY_CHANGED, IDENTITY_UNCERTAIN, IDENTITY_LEGACY})
+# A ``changed`` drive is positively different from the registered one. Confirming
+# it in place would reassign the folder's index (ratings, tags, collections) to
+# another volume and let a scan prune the originals, so it is never confirmable.
+_CONFIRMABLE_IDENTITY_STATES = frozenset({IDENTITY_UNCERTAIN, IDENTITY_LEGACY})
+
+# Filesystems whose non-root inode numbers are not stable across mounts (Linux
+# exfat/vfat derive them from iunique(); FUSE block filesystems may too). For
+# them the folder is identified by its path relative to the mount point.
+_UNSTABLE_INODE_FS = frozenset({"exfat", "vfat", "msdos", "fat", "umsdos", "fuseblk", "fuse.exfat", "fuse.exfat-fuse"})
+# Network and FUSE filesystems carry no UUID and usually get a new device
+# number on each mount; their mount source (server:/export, //host/share)
+# identifies them instead.
+_NETWORK_FS_PREFIXES = ("nfs", "cifs", "smb", "fuse.sshfs", "fuse.rclone", "9p", "afs", "ceph", "glusterfs")
 
 _MOUNTINFO_PATH = Path("/proc/self/mountinfo")
 _BY_UUID_DIR = Path("/dev/disk/by-uuid")
@@ -659,14 +682,42 @@ def probe_drive_identity(path: str | Path) -> dict[str, Any] | None:
     mount_point, fs_type, source = ("", "", "")
     if sys.platform.startswith("linux"):
         mount_point, fs_type, source = _mount_for_device(p, st.st_dev)
+    rel_path = ""
+    if mount_point:
+        try:
+            rel_path = Path(os.path.relpath(str(p), mount_point)).as_posix()
+        except ValueError:
+            rel_path = ""
     return {
         "fs_uuid": _fs_uuid_for_source(source) if source else "",
         "dev": int(st.st_dev),
         "ino": int(st.st_ino),
         "mount_point": mount_point,
+        "rel_path": rel_path,
         "fs_type": fs_type,
         "source": source,
     }
+
+
+def _fs_has_unstable_inodes(fs_type: str) -> bool:
+    return str(fs_type or "").strip().lower() in _UNSTABLE_INODE_FS
+
+
+def _is_network_fs(fs_type: str) -> bool:
+    value = str(fs_type or "").strip().lower()
+    return any(value == prefix or value.startswith(prefix) for prefix in _NETWORK_FS_PREFIXES)
+
+
+def identity_token(identity: dict[str, Any] | None) -> str:
+    """Short fingerprint of a probed identity, echoed back by a confirmation."""
+    if not isinstance(identity, dict):
+        return ""
+    fields = {k: identity.get(k) for k in ("fs_uuid", "dev", "ino", "mount_point", "rel_path", "fs_type", "source")}
+    return hashlib.sha256(json.dumps(fields, sort_keys=True, default=str).encode("utf-8")).hexdigest()[:24]
+
+
+def _drive_description(identity: dict[str, Any]) -> dict[str, str]:
+    return {k: str(identity.get(k) or "") for k in ("fs_uuid", "fs_type", "source", "mount_point")}
 
 
 def compare_drive_identity(stored: Any, current: dict[str, Any] | None) -> str:
@@ -684,19 +735,51 @@ def compare_drive_identity(stored: Any, current: dict[str, Any] | None) -> str:
         return IDENTITY_LEGACY
     stored_uuid = str(stored.get("fs_uuid") or "")
     current_uuid = str(current.get("fs_uuid") or "")
-    same_ino = int(stored.get("ino") or -1) == int(current.get("ino") or -2)
-    same_dev = int(stored.get("dev") or -1) == int(current.get("dev") or -2)
+    same_ino = _int_or(stored.get("ino"), -1) == _int_or(current.get("ino"), -2)
+    same_dev = _int_or(stored.get("dev"), -1) == _int_or(current.get("dev"), -2)
+    same_folder = _same_folder(stored, current, same_ino=same_ino)
     if stored_uuid:
         if not current_uuid:
             return IDENTITY_UNCERTAIN
-        return IDENTITY_VERIFIED if stored_uuid == current_uuid and same_ino else IDENTITY_CHANGED
+        return IDENTITY_VERIFIED if stored_uuid == current_uuid and same_folder else IDENTITY_CHANGED
     if current_uuid:
         # Registered on a filesystem without a UUID; a UUID-bearing volume is there now.
         return IDENTITY_CHANGED
     if same_dev:
-        return IDENTITY_VERIFIED if same_ino else IDENTITY_CHANGED
+        return IDENTITY_VERIFIED if same_folder else IDENTITY_CHANGED
+    if _same_network_source(stored, current) and same_folder:
+        return IDENTITY_VERIFIED
     # Device numbers of UUID-less filesystems may shift between boots.
     return IDENTITY_UNCERTAIN
+
+
+def _int_or(value: Any, default: int) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _same_folder(stored: dict[str, Any], current: dict[str, Any], *, same_ino: bool) -> bool:
+    """Is the registered folder the one probed now, on the same filesystem?"""
+    fs_type = str(current.get("fs_type") or stored.get("fs_type") or "")
+    if not _fs_has_unstable_inodes(fs_type):
+        return same_ino
+    stored_rel = str(stored.get("rel_path") or "")
+    current_rel = str(current.get("rel_path") or "")
+    if stored_rel and current_rel:
+        return stored_rel == current_rel
+    # Identity captured before rel_path existed: the UUID (or device) match
+    # plus the unchanged registered path is the available evidence.
+    return True
+
+
+def _same_network_source(stored: dict[str, Any], current: dict[str, Any]) -> bool:
+    fs_type = str(current.get("fs_type") or "")
+    source = str(current.get("source") or "")
+    if not fs_type or not source or not _is_network_fs(fs_type):
+        return False
+    return fs_type == str(stored.get("fs_type") or "") and source == str(stored.get("source") or "")
 
 
 def _stamp_identity(row: dict[str, Any], identity: dict[str, Any] | None) -> None:
@@ -704,30 +787,238 @@ def _stamp_identity(row: dict[str, Any], identity: dict[str, Any] | None) -> Non
         row["identity"] = dict(identity, captured_at=_utc_now_iso())
 
 
-def confirm_custom_root_identity(root_id: str, *, user_id: str | None = None) -> Result[dict[str, Any]]:
-    """Accept the volume currently mounted at a root's path as its identity."""
+def _directory_is_empty(path: Path) -> bool:
+    try:
+        with os.scandir(path) as entries:
+            return next(entries, None) is None
+    except OSError:
+        return True
+
+
+def confirm_custom_root_identity(
+    root_id: str,
+    *,
+    expected_token: str | None = None,
+    expected_status: str | None = None,
+    user_id: str | None = None,
+) -> Result[dict[str, Any]]:
+    """Accept the drive now mounted at a root's path as its identity (D24).
+
+    The confirmation is bound to what the user was shown: ``expected_token``
+    must match a fresh probe and ``expected_status`` the current state, so a
+    drive swapped between the prompt and the click is refused. A ``changed``
+    drive (positively different from the registered one) is never accepted in
+    place, and an empty folder (typically a bare mount point) is never adopted.
+    The original index rows are kept: after a confirmation the root is put on a
+    prune hold, so no scan deletes rows for files missing from this drive
+    until the registered files are seen again.
+    """
     rid = str(root_id or "").strip()
     if not rid:
         return Result.Err("INVALID_INPUT", "Missing root_id")
+    token = str(expected_token or "").strip()
+    if not token:
+        return Result.Err("INVALID_INPUT", "Confirmation must name the drive that was shown")
     with _LOCK:
         store = _read_store(user_id=user_id)
         roots = store.get("roots") or []
         for row in roots:
             if not isinstance(row, dict) or str(row.get("id") or "") != rid:
                 continue
+            return _confirm_row(store, row, token=token, expected_status=expected_status, user_id=user_id)
+    return Result.Err("NOT_FOUND", f"Custom root not found: {rid}")
+
+
+def _confirm_row(
+    store: dict[str, Any],
+    row: dict[str, Any],
+    *,
+    token: str,
+    expected_status: str | None,
+    user_id: str | None,
+) -> Result[dict[str, Any]]:
+    normalized = _normalize_dir_path(str(row.get("path") or ""))
+    identity = probe_drive_identity(normalized) if normalized else None
+    if identity is None or normalized is None:
+        return Result.Err("OFFLINE", f"Custom root is offline: {row.get('path')}")
+    status = compare_drive_identity(row.get("identity"), identity)
+    if status == IDENTITY_VERIFIED:
+        invalidate_identity_cache()
+        return Result.Ok(_normalize_custom_root_row(row) or {})
+    if status == IDENTITY_CHANGED:
+        return Result.Err(
+            "IDENTITY_CHANGED",
+            (
+                f"A different drive is mounted at {normalized}. The folder's index entries, ratings and tags "
+                "are kept for the original drive. Reconnect the original drive, or remove this folder and add "
+                "it again to index the new drive."
+            ),
+        )
+    if identity_token(identity) != token or (expected_status and expected_status != status):
+        return Result.Err("IDENTITY_MOVED", "The drive at this folder changed after it was shown; check it again")
+    if _directory_is_empty(normalized):
+        return Result.Err(
+            "EMPTY_FOLDER",
+            f"{normalized} is empty; it may be a mount point without its drive. Nothing was confirmed.",
+        )
+    previous = row.get("identity")
+    _stamp_identity(row, identity)
+    row["prune_hold"] = {
+        "since": _utc_now_iso(),
+        "reason": status,
+        "previous_identity": previous if isinstance(previous, dict) else None,
+    }
+    write_result = _write_store(store, user_id=user_id)
+    if not write_result.ok:
+        return write_result  # type: ignore[return-value]
+    invalidate_offline_cache(str(normalized))
+    invalidate_identity_cache()
+    return Result.Ok(_normalize_custom_root_row(row) or {})
+
+
+# ---------------------------------------------------------------------------
+# Legacy adoption and prune policy (D24: keep the original index on mismatch)
+# ---------------------------------------------------------------------------
+
+EVIDENCE_MATCH = "match"
+EVIDENCE_NONE = "none"
+EVIDENCE_MISMATCH = "mismatch"
+_EVIDENCE_SAMPLE = 25
+
+
+def classify_sample_evidence(root: Path, filepaths: list[str]) -> str:
+    """Judge whether indexed files of a root are present under *root* now.
+
+    ``match`` needs at least one sampled file present and at least half of
+    the sample present; an empty folder never matches.
+    """
+    sample = [fp for fp in filepaths if fp][:_EVIDENCE_SAMPLE]
+    if not sample:
+        return EVIDENCE_NONE
+    if _directory_is_empty(root):
+        return EVIDENCE_MISMATCH
+    root_key = _canonical_path_key(str(root)).rstrip(os.sep) + os.sep
+    present = 0
+    for fp in sample:
+        if not _canonical_path_key(fp).startswith(root_key):
+            continue
+        try:
+            os.stat(fp)
+            present += 1
+        except OSError:
+            continue
+    return EVIDENCE_MATCH if present and present * 2 >= len(sample) else EVIDENCE_MISMATCH
+
+
+def adopt_legacy_roots(
+    sample_fn: Any,
+    *,
+    user_id: str | None = None,
+) -> Result[list[str]]:
+    """Adopt pre-identity rows whose indexed files are present on the drive now.
+
+    ``sample_fn(root_id)`` returns indexed file paths for that root (newest
+    first). Rows without evidence stay ``legacy`` and need confirmation.
+    """
+    candidates: list[tuple[str, Path]] = []
+    with _LOCK:
+        for row in _read_store(user_id=user_id).get("roots") or []:
+            if not isinstance(row, dict) or isinstance(row.get("identity"), dict) and row.get("identity"):
+                continue
             normalized = _normalize_dir_path(str(row.get("path") or ""))
-            identity = probe_drive_identity(normalized) if normalized else None
+            if normalized is not None and str(row.get("id") or ""):
+                candidates.append((str(row.get("id")), normalized))
+    evidence: dict[str, Path] = {}
+    for rid, path in candidates:
+        try:
+            paths = [str(p) for p in (sample_fn(rid) or [])]
+        except Exception:
+            logger.debug("adopt_legacy_roots: sample failed for %s", rid, exc_info=True)
+            continue
+        if classify_sample_evidence(path, paths) == EVIDENCE_MATCH:
+            evidence[rid] = path
+    if not evidence:
+        return Result.Ok([])
+    adopted: list[str] = []
+    with _LOCK:
+        store = _read_store(user_id=user_id)
+        for row in store.get("roots") or []:
+            if not isinstance(row, dict):
+                continue
+            rid = str(row.get("id") or "")
+            path = evidence.get(rid)
+            if path is None or (isinstance(row.get("identity"), dict) and row.get("identity")):
+                continue
+            identity = probe_drive_identity(path)
             if identity is None:
-                return Result.Err("OFFLINE", f"Custom root is offline: {row.get('path')}")
+                continue
             _stamp_identity(row, identity)
+            adopted.append(rid)
+        if adopted:
             write_result = _write_store(store, user_id=user_id)
             if not write_result.ok:
                 return write_result  # type: ignore[return-value]
-            invalidate_offline_cache(str(normalized))
-            invalidate_identity_cache()
-            payload = _normalize_custom_root_row(row) or {}
-            return Result.Ok(payload)
-    return Result.Err("NOT_FOUND", f"Custom root not found: {rid}")
+    if adopted:
+        invalidate_identity_cache()
+    return Result.Ok(adopted)
+
+
+PRUNE_ALLOW = "allow"
+PRUNE_HOLD = "hold"
+PRUNE_BLOCK = "block"
+
+
+def _store_paths() -> list[Path]:
+    paths = [_STORE_PATH]
+    try:
+        if _USER_STORES_DIR.is_dir():
+            paths.extend(sorted(_USER_STORES_DIR.glob(f"*/{_STORE_PATH.name}")))
+    except OSError:
+        logger.debug("_store_paths: suppressed exception", exc_info=True)
+    return paths
+
+
+def _find_raw_row(root_id: str) -> tuple[Path, dict[str, Any], dict[str, Any]] | None:
+    for store_path in _store_paths():
+        store = _read_store_at(store_path)
+        for row in store.get("roots") or []:
+            if isinstance(row, dict) and str(row.get("id") or "") == root_id:
+                return store_path, store, row
+    return None
+
+
+def custom_root_prune_policy(root_id: str | None) -> str:
+    """May a scan of this custom root delete index rows for missing files?
+
+    ``block`` unless the registered drive is verified now; ``hold`` after an
+    unverified drive was confirmed, until the registered files are seen again.
+    """
+    rid = str(root_id or "").strip()
+    if not rid:
+        return PRUNE_BLOCK
+    with _LOCK:
+        found = _find_raw_row(rid)
+    if found is None:
+        return PRUNE_BLOCK
+    _store_path, _store, row = found
+    normalized = _normalize_dir_path(str(row.get("path") or ""))
+    current = probe_drive_identity(normalized) if normalized else None
+    if compare_drive_identity(row.get("identity"), current) != IDENTITY_VERIFIED:
+        return PRUNE_BLOCK
+    return PRUNE_HOLD if row.get("prune_hold") else PRUNE_ALLOW
+
+
+def release_prune_hold(root_id: str) -> bool:
+    """Clear a root's prune hold once its registered files were seen again."""
+    rid = str(root_id or "").strip()
+    with _LOCK:
+        found = _find_raw_row(rid) if rid else None
+        if found is None:
+            return False
+        store_path, store, row = found
+        if not row.pop("prune_hold", None):
+            return False
+        return bool(_write_store_at(store_path, store).ok)
 
 
 # ---------------------------------------------------------------------------
@@ -860,6 +1151,8 @@ def add_custom_roots_batch(items: Any, *, user_id: str | None = None) -> Result[
                 return write_result  # type: ignore[return-value]
     for row in added:
         invalidate_offline_cache(row["path"])
+    if added:
+        invalidate_identity_cache()
     return Result.Ok({"results": results, "added": [_public_row(r) for r in added]})
 
 

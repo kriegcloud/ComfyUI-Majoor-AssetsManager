@@ -134,7 +134,9 @@ def _allowed_roots() -> list[Path]:
         custom = list_custom_roots()
         if custom.ok:
             for item in custom.data or []:
-                root_path = item.get("path") if isinstance(item, dict) else None
+                if not isinstance(item, dict) or item.get("needs_confirmation"):
+                    continue
+                root_path = item.get("path")
                 if root_path:
                     try:
                         roots.append(Path(str(root_path)).resolve(strict=False))

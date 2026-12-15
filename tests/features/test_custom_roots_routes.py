@@ -474,6 +474,7 @@ async def test_browse_folder_headless_and_success_and_cancel(monkeypatch, tmp_pa
     monkeypatch.setattr(m, "filedialog", _FD)
     monkeypatch.setattr(m.sys, "platform", "linux")
     monkeypatch.setattr(m.os, "getenv", lambda _k: None)
+    monkeypatch.setattr(m, "get_env", lambda _k, default=None: default)
 
     req1 = make_mocked_request("POST", "/mjr/sys/browse-folder", app=app)
     resp1 = await (await app.router.resolve(req1)).handler(req1)

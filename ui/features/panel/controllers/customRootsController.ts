@@ -5,32 +5,71 @@ import { openIndexedFoldersDialog } from "../indexedFoldersDialog.js";
 /** Display name for an indexed folder, with its drive state when not online. */
 export function customRootDisplayName(root: any): string {
     const base = String(root?.label || root?.name || root?.path || root?.id || "");
+    if (root?.needs_confirmation && (root?.identity_status === "changed" || root?.confirmable === false)) {
+        return `${base} (${t("label.differentDrive", "different drive")})`;
+    }
     if (root?.needs_confirmation) return `${base} (${t("label.confirmDrive", "confirm drive")})`;
     if (root?.offline) return `${base} (${t("label.offline", "offline")})`;
     return base;
 }
 
 /**
- * Ask before using a folder whose drive is unidentified or different (D24).
+ * Ask before using a folder whose drive cannot be verified (D24).
  * Returns true when the folder can be opened.
+ *
+ * - ``changed``: a different drive is mounted. It is never confirmed in place
+ *   (that would hand the folder's index to another volume); the user is told
+ *   the original entries are kept and how to proceed.
+ * - ``uncertain`` / ``legacy``: the prompt names the state and its consequence,
+ *   and the confirmation carries the identity that was shown, so a drive
+ *   swapped before the click is refused by the server.
  */
 export async function ensureCustomRootIdentity(
     root: any,
     { post, ENDPOINTS, comfyConfirm, comfyToast }: Record<string, any>,
 ): Promise<boolean> {
     if (!root?.needs_confirmation) return true;
-    const ok = await comfyConfirm(
-        t(
-            "dialog.confirmDrive",
-            `A different or unidentified drive is mounted at "${root.path}". Index it as "${root.label || root.path}"?`,
-            { path: root.path, name: root.label || root.path },
-        ),
-        t("dialog.customFoldersTitle", "Majoor: Browser Folders"),
+    const path = String(root.path || "");
+    const name = String(root.label || root.name || root.path || "");
+    const status = String(root.identity_status || "");
+    if (status === "changed" || root.confirmable === false) {
+        comfyToast?.(
+            t(
+                "toast.driveChanged",
+                `A different drive is mounted at "${path}". The index entries, ratings and tags of "${name}" are kept for the original drive. Reconnect the original drive, or remove this folder and add it again to index the new drive.`,
+                { path, name },
+            ),
+            "warning",
+        );
+        return false;
+    }
+    const keep = t(
+        "dialog.confirmDriveKeeps",
+        "Existing index entries, ratings and tags are kept: files missing from this drive are not removed from the index until the folder's original files are seen again.",
     );
+    const question = status === "legacy"
+        ? t(
+            "dialog.confirmDriveLegacy",
+            `"${name}" was added before Majoor checked drives, and its indexed files were not found on the drive now mounted at "${path}". Confirm only if this is the original drive.`,
+            { path, name },
+        )
+        : t(
+            "dialog.confirmDriveUncertain",
+            `Majoor cannot verify that the drive mounted at "${path}" is the one "${name}" was added from. Index it as "${name}"?`,
+            { path, name },
+        );
+    const ok = await comfyConfirm(`${question}\n\n${keep}`, t("dialog.customFoldersTitle", "Majoor: Browser Folders"));
     if (!ok) return false;
-    const res = await post(ENDPOINTS.CUSTOM_ROOTS_CONFIRM, { id: root.id });
+    const res = await post(ENDPOINTS.CUSTOM_ROOTS_CONFIRM, {
+        id: root.id,
+        expected_token: String(root.identity_token || ""),
+        expected_status: status,
+    });
     if (!res?.ok) {
-        comfyToast(res?.error || t("toast.confirmDriveFailed", "Could not confirm the drive"), "error");
+        const fallback = res?.code === "IDENTITY_MOVED"
+            ? t("toast.driveMoved", "The drive changed after it was shown. Nothing was confirmed; check it again.")
+            : t("toast.confirmDriveFailed", "Could not confirm the drive");
+        comfyToast?.(res?.code === "IDENTITY_MOVED" ? fallback : res?.error || fallback, "error");
         return false;
     }
     return true;
