@@ -1381,21 +1381,3 @@ onBeforeUnmount(() => {
         </details>
     </div>
 </template>
-
-<style scoped>
-.mjr-workflow-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-.mjr-workflow-actions > button {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 34px;
-    height: auto;
-    padding: 7px 10px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-}
-</style>
