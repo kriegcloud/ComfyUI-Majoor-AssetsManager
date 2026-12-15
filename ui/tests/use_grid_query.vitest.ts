@@ -186,3 +186,22 @@ describe("useGridQuery helpers", () => {
         expect(gridQueryKey(query)).not.toBe(gridListQueryKey(query));
     });
 });
+
+it("separates flat pages from folder pages and keeps the media filter", async () => {
+    const { buildListURL } = await import("../api/endpoints.js");
+    const { buildGridSnapshotKey } = await import("../vue/grid/useGridSnapshotCache.js");
+    const { gridListQueryKey, readGridQueryFromDataset } = await import("../vue/grid/useGridQuery.js");
+    const data = { mjrSubfolder: "ref/test", mjrFilterKind: "video", mjrScope: "custom", mjrCustomRootId: "root" };
+    const normal = readGridQueryFromDataset(data);
+    const flat = readGridQueryFromDataset({ ...data, mjrFlatMode: "1" });
+    expect(flat.flatMode).toBe(true);
+    expect(gridQueryKey(flat)).not.toEqual(gridQueryKey(normal));
+    expect(gridListQueryKey(flat)).not.toEqual(gridListQueryKey(normal));
+    expect(buildGridSnapshotKey(flat)).not.toEqual(buildGridSnapshotKey(normal));
+    const url = buildListURL({ ...flat, offset: 100 });
+    expect(url).toContain("flat=1");
+    expect(url).toContain("subfolder=ref%2Ftest");
+    expect(url).toContain("kind=video");
+    expect(url).toContain("offset=100");
+    expect(buildListURL(normal)).not.toContain("flat=1");
+});

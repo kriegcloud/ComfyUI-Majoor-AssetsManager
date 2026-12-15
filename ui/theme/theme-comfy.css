@@ -8068,9 +8068,11 @@ body.mjr-mfv-popout-body {
     container-name: mjr-summary-bar;
 }
 
-/* Below ~380 px: hide the pills/right section to prevent overflow. */
+/* Keep the shortcut row reachable in ComfyUI’s default docked sidebar. */
 @container mjr-summary-bar (max-width: 380px) {
-    .mjr-assets-manager .mjr-am-summary-right {
+    .mjr-assets-manager .mjr-am-summary-right { flex: 0 0 auto; max-width: 100%; }
+    .mjr-assets-manager .mjr-am-summary-left { min-width: 0; }
+    .mjr-assets-manager .mjr-am-summary-right > :not(.mjr-media-shortcuts) {
         display: none;
     }
     .mjr-assets-manager .mjr-am-summary-text {

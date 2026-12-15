@@ -1,9 +1,9 @@
-import { An as e, Sn as t, Un as n, _n as r, an as i, dn as a, xn as o } from "./client-Bol340Aa.js";
-import { a as s, n as c } from "./graphTraversal-C94Q5bJN.js";
-import { T as l } from "./minimap-B9DpnGsj.js";
-import { _ as u, a as d, c as f, d as p, f as ee, g as te, h as m, i as h, l as g, m as _, n as v, o as y, p as ne, r as re, s as ie, t as ae, u as oe } from "./mjr-primevue-DzKZkDgl.js";
-import { t as se } from "./mjr-vue-vendor-CNnEdoRW.js";
-//#region ui/features/viewer/floatingViewerProgress.ts
+import { An as e, Sn as t, Un as n, _n as r, an as i, dn as a, xn as o } from "./client-Beor1dCt.js";
+import { a as s, n as c } from "./graphTraversal-DTdQWkn5.js";
+import { T as l } from "./minimap-CZQXakAx.js";
+import { _ as u, a as d, c as f, d as p, f as ee, g as te, h as m, i as h, l as g, m as _, n as v, o as y, p as ne, r as re, s as ie, t as ae, u as oe } from "./mjr-primevue-C07IsEdU.js";
+import { t as se } from "./mjr-vue-vendor-CEDOnn2t.js";
+// ui/features/viewer/floatingViewerProgress.ts
 var b = "progress-update", x = "__MJR_MFV_PROGRESS_SERVICE__";
 function ce() {
 	return typeof globalThis < "u" ? globalThis : typeof window < "u" ? window : {};
@@ -287,8 +287,7 @@ function M(e) {
 	}
 	e._progressUpdateHandler = null, e._progressCurrentNodeId = null, e._progressEl = null, e._progressNodesEl = null, e._progressStepsEl = null, e._progressTextEl = null, e._mediaProgressEl = null, e._mediaProgressTextEl = null;
 }
-//#endregion
-//#region ui/utils/dom.ts
+// ui/utils/dom.ts
 function N(e, t) {
 	if (!t) return null;
 	try {
@@ -317,8 +316,7 @@ async function F(e) {
 		return !1;
 	}
 }
-//#endregion
-//#region ui/vue/majoorPrimeVue.ts
+// ui/vue/majoorPrimeVue.ts
 var I = {
 	Button: ee,
 	Checkbox: p,
@@ -343,8 +341,7 @@ function L(e) {
 		e.component(`M${t}`, n);
 	}), e;
 }
-//#endregion
-//#region ui/vue/createVueApp.ts
+// ui/vue/createVueApp.ts
 function R(e, t = void 0) {
 	let n = se(), r = u(e, t);
 	return r.use(n), L(r), {
@@ -397,8 +394,7 @@ function fe(e, t = "_mjrVueApp") {
 		z.delete(t);
 	}
 }
-//#endregion
-//#region ui/features/viewer/workflowSidebar/widgetAdapters.ts
+// ui/features/viewer/workflowSidebar/widgetAdapters.ts
 function pe(e, t, n = null) {
 	switch (String(e?.type || "").toLowerCase()) {
 		case "number":
@@ -494,8 +490,7 @@ function ye(e) {
 	let t = document.createElement("input");
 	return t.type = "text", t.className = "mjr-ws-input mjr-ws-readonly", t.value = e.value == null ? "" : String(e.value), t.readOnly = !0, t.tabIndex = -1, t;
 }
-//#endregion
-//#region ui/app/settings/MajoorSettingsDialog.ts
+// ui/app/settings/MajoorSettingsDialog.ts
 var G = "mjr-settings-dialog", K = "mjr-settings-dialog-style", q = "mjr:settings-dialog-visibility", J = null, be = {
 	Cards: {
 		icon: "pi pi-th-large",
@@ -880,8 +875,7 @@ function ke(e = t()) {
 	}
 	return setTimeout(() => J?.search?.focus?.(), 0), !0;
 }
-//#endregion
-//#region ui/app/openMajoorSettings.ts
+// ui/app/openMajoorSettings.ts
 function Q(e = t()) {
 	return ke(e);
 }
@@ -890,8 +884,7 @@ try {
 } catch (e) {
 	console.debug?.(e);
 }
-//#endregion
-//#region ui/utils/tooltipShortcuts.ts
+// ui/utils/tooltipShortcuts.ts
 function $(e, t) {
 	let n = String(e || "").trim(), r = String(t || "").trim();
 	if (!r) return n;
@@ -911,5 +904,4 @@ function Ae(e, t, n, { setAriaLabel: r = !0, ariaLabel: i = null } = {}) {
 	}
 	return a;
 }
-//#endregion
 export { T as _, pe as a, de as c, F as d, N as f, M as g, A as h, q as i, U as l, j as m, Ae as n, W as o, P as p, Q as r, R as s, $ as t, fe as u, w as v };

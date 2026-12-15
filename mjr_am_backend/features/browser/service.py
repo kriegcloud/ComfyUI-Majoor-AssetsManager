@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import os
 import stat
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,25 @@ def _is_hidden_directory(entry: Path) -> bool:
     except Exception:
         return False
     return False
+
+
+def iter_flat_files(target: Path, exclude: Path | None = None) -> Iterator[Path]:
+    """Walk visible descendants without following links into other trees."""
+    if exclude is not None and (target == exclude or exclude in target.parents):
+        return
+    for directory, children, files in os.walk(target, followlinks=False):
+        parent = Path(directory)
+        children[:] = sorted(
+            name for name in children
+            if parent / name != exclude and not _is_hidden_directory(parent / name)
+            and not (parent / name).is_symlink()
+        )
+        for name in sorted(files):
+            if name.startswith(".") or classify_file(name) == "unknown":
+                continue
+            path = parent / name
+            if not path.is_symlink() and path.is_file():
+                yield path
 
 
 def _folder_sort_key(item: dict) -> tuple[str, str]:
@@ -241,6 +261,7 @@ def _filter_browser_roots(roots: list[dict], *, filter_kind: str, browse_all: bo
 def _collect_browser_folders_and_files(
     target: Path,
     *,
+    flat: bool = False,
     browse_all: bool,
     ql: str,
     filter_kind: str,
@@ -250,11 +271,11 @@ def _collect_browser_folders_and_files(
     folders: list[dict] = []
     files: list[dict] = []
     try:
-        for entry in target.iterdir():
+        for entry in (iter_flat_files(target) if flat else target.iterdir()):
             try:
                 _collect_browser_single_entry(
                     entry=entry,
-                    target=target,
+                    target=entry.parent,
                     folders=folders,
                     files=files,
                     browse_all=browse_all,
@@ -405,6 +426,7 @@ def _list_browser_root_mode_entries(
 def _list_browser_path_mode_entries(
     target: Path,
     *,
+    flat: bool = False,
     q: str,
     ql: str,
     browse_all: bool,
@@ -420,6 +442,7 @@ def _list_browser_path_mode_entries(
 ) -> Result[dict]:
     collect_res = _collect_browser_folders_and_files(
         target,
+        flat=flat,
         browse_all=browse_all,
         ql=ql,
         filter_kind=filter_kind,
@@ -517,6 +540,7 @@ def list_filesystem_browser_entries(
     limit: int,
     offset: int,
     *,
+    flat: bool = False,
     kind_filter: str = "",
     min_size_bytes: int = 0,
     max_size_bytes: int = 0,
@@ -569,6 +593,7 @@ def list_filesystem_browser_entries(
 
     return _list_browser_path_mode_entries(
         target,
+        flat=flat,
         q=q,
         ql=ql,
         browse_all=browse_all,

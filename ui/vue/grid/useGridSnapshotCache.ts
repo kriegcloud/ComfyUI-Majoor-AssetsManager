@@ -99,6 +99,7 @@ export function buildGridSnapshotKey(parts: Record<string, any> = {}): string {
         query: normalizeSnapshotPart(parts.query || parts.q || "*", "*"),
         customRootId: normalizeSnapshotPart(parts.customRootId || ""),
         subfolder: normalizeSnapshotPart(parts.subfolder || ""),
+        ...(parts.flatMode ? { flatMode: true } : {}),
         collectionId: normalizeSnapshotPart(parts.collectionId || ""),
         viewScope: normalizeSnapshotPart(parts.viewScope || ""),
         kind: normalizeSnapshotPart(parts.kind || ""),

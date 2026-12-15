@@ -305,6 +305,14 @@ async def handle_output_scope(
     output_root = await runtime_output_root(svc)
     input_root = str(Path(get_input_directory()).resolve(strict=False))
 
+    if filters.get("flat"):
+        result = await list_filesystem_assets(
+            Path(output_root), subfolder, query, limit, offset,
+            asset_type="output", filters={**filters, "flat_exclude": input_root}, sort=sort_key,
+            index_service=svc.get("index") if svc else None,
+        )
+        return json_response(result)
+
     # ── Browse mode: show current-level folders + files (non-recursive) ────
     # When the folder setting is on and the user is browsing normally (no
     # search query, no meaningful filters), use the filesystem listing so

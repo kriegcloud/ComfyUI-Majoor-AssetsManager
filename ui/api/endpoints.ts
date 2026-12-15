@@ -28,6 +28,7 @@ export interface AssetFilterParams {
 }
 
 export interface ListURLParams extends AssetFilterParams {
+    flatMode?: boolean;
     q?: string;
     limit?: number;
     offset?: number;
@@ -335,6 +336,7 @@ export function buildListURL(params: ListURLParams = {}): string {
     } = params;
 
     let url = `${ENDPOINTS.LIST}?q=${encodeURIComponent(q)}&limit=${limit}&offset=${offset}&scope=${encodeURIComponent(scope)}`;
+    if (params.flatMode) url += "&flat=1";
     if (subfolder) {
         url += `&subfolder=${encodeURIComponent(subfolder)}`;
     }

@@ -93,6 +93,9 @@ async def list_assets(
     subfolder = request.query.get("subfolder", "")
     cursor = (request.query.get("cursor") or "").strip()
 
+    if request.query.get("flat") == "1" and scope in {"input", "output", "outputs", "custom"}:
+        filters = {**filters, "flat": True}
+
     if scope == "input":
         return await _scopes.handle_input_scope(
             query=query,

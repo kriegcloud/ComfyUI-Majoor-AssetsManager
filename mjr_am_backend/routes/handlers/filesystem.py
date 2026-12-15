@@ -528,9 +528,15 @@ def _collect_filesystem_entries(
     base: Path,
     asset_type: str,
     root_id: str | None,
+    *,
+    flat: bool = False,
+    exclude: Path | None = None,
 ) -> list[dict[str, Any]]:
+    from ...features.browser.service import iter_flat_files
+
     entries: list[dict[str, Any]] = []
-    for entry in target_dir_resolved.iterdir():
+    paths = iter_flat_files(target_dir_resolved, exclude) if flat else target_dir_resolved.iterdir()
+    for entry in paths:
         if not entry.is_file():
             continue
         filename = entry.name
@@ -1309,11 +1315,20 @@ async def _list_filesystem_assets_cached_path(
     limit: int,
     offset: int,
     index_service: Any | None,
+    flat: bool = False,
+    exclude: Path | None = None,
 ) -> Result[dict[str, Any]]:
-    cache_result = await _fs_cache_get_or_build(base, target_dir_resolved, asset_type, root_id)
-    if not cache_result.ok:
-        return cache_result
-    all_entries = cache_result.data.get("entries") if isinstance(cache_result.data, dict) else None
+    if flat:
+        # A directory mtime cannot invalidate a snapshot of its descendants.
+        all_entries = await asyncio.to_thread(
+            _collect_filesystem_entries, target_dir_resolved, base, asset_type, root_id,
+            flat=True, exclude=exclude,
+        )
+    else:
+        cache_result = await _fs_cache_get_or_build(base, target_dir_resolved, asset_type, root_id)
+        if not cache_result.ok:
+            return cache_result
+        all_entries = cache_result.data.get("entries") if isinstance(cache_result.data, dict) else None
     if not isinstance(all_entries, list):
         return Result.Err("LIST_FAILED", "Failed to list directory")
 
@@ -1394,6 +1409,14 @@ async def _list_filesystem_assets(
 
     opts = _parse_filesystem_listing_filters(query, filters, sort)
     listing_args = _listing_args_from_opts(opts)
+    if filters and filters.get("flat"):
+        listing_args.pop("opts")
+        excluded = filters.get("flat_exclude")
+        return await _list_filesystem_assets_cached_path(
+            base, target_dir_resolved, asset_type, root_id, **listing_args,
+            limit=limit, offset=offset, index_service=index_service, flat=True,
+            exclude=Path(excluded) if excluded else None,
+        )
     return await _dispatch_filesystem_listing_path(
         base,
         target_dir_resolved,

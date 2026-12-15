@@ -1,4 +1,4 @@
-//#region ui/app/config.ts
+// ui/app/config.ts
 var e = Object.freeze({
 	DEBUG_SAFE_CALL: !1,
 	DEBUG_SAFE_LISTENERS: !1,
@@ -82,5 +82,4 @@ var e = Object.freeze({
 	DEBUG_VERBOSE_ERRORS: !1,
 	SIDEBAR_ASSET_BADGE_ENABLED: !0
 }), t = { ...e };
-//#endregion
 export { e as n, t };

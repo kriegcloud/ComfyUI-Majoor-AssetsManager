@@ -184,6 +184,7 @@ export const usePanelStore = defineStore("mjr-panel", () => {
     const currentFolderRelativePath = ref(saved.currentFolderRelativePath || "");
     const collectionId = ref(saved.collectionId || "");
     const collectionName = ref(saved.collectionName || "");
+    const flatMode = ref(false);
     const kindFilter = ref(saved.kindFilter || "");
     const dateRangeFilter = ref(saved.dateRangeFilter || "");
     const dateExactFilter = ref(saved.dateExactFilter || "");
@@ -412,6 +413,7 @@ export const usePanelStore = defineStore("mjr-panel", () => {
         currentFolderRelativePath,
         collectionId,
         collectionName,
+        flatMode,
         kindFilter,
         dateRangeFilter,
         dateExactFilter,

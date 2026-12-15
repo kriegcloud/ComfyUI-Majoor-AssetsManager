@@ -73,6 +73,7 @@ Use Assets Manager as a fast library for ComfyUI media:
 - virtual grid browsing for large output folders
 - Outputs, Inputs, Custom roots, and Collections scopes
 - folder cards in Input / Output scopes: open subfolders, navigate back with `..`, drag assets onto a folder to move them, and create folders from the right-click menu (opt-in via **Show folders in Input / Output panels** in Settings → Browser, disabled by default)
+- **Flat mode** (layers button beside 3D) shows media from the current folder and all visible subfolders in one gallery. Combine it with the media buttons to narrow the results. Click again to return to the same folder. Available for Input, Output and Custom folders. Hidden paths and symlinks are skipped.
 - full-text search and structured filters
 - ratings, tags, collections, duplicate awareness, and generation stacks
 - bulk curation on multi-card selections: star rating (`0`-`5`), tag editor with per-tag coverage, and delete, each in batched requests

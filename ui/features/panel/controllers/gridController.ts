@@ -19,6 +19,7 @@ export function createGridController({
         "scope",
         "customRootId",
         "currentFolderRelativePath",
+        "flatMode",
         "kindFilter",
         "workflowOnly",
         "minRating",
@@ -325,6 +326,7 @@ export function createGridController({
         gridContainer.dataset.mjrCustomRootId = read("customRootId", "") || "";
         const subfolder = read("currentFolderRelativePath", "") || "";
         gridContainer.dataset.mjrSubfolder = subfolder;
+        gridContainer.dataset.mjrFlatMode = read("flatMode", false) ? "1" : "0";
         gridContainer.dataset.mjrFilterKind = read("kindFilter", "") || "";
         gridContainer.dataset.mjrFilterWorkflowOnly = read("workflowOnly", false) ? "1" : "0";
         gridContainer.dataset.mjrFilterMinRating = String(read("minRating", 0) || 0);
