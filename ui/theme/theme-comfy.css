@@ -8278,6 +8278,21 @@ body.mjr-mfv-popout-body {
     flex-direction: column;
     gap: 14px;
 }
+.mjr-assets-manager .mjr-workflow-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.mjr-assets-manager .mjr-workflow-actions > button {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 34px;
+    height: auto;
+    padding: 7px 10px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
 .mjr-studio__filmstrip {
     display: flex;
     gap: 6px;
