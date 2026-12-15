@@ -36,4 +36,23 @@ describe("MediaBlobCache", () => {
 
         expect(revokeObjectURL).toHaveBeenCalledWith("blob:thumb-1");
     });
+
+    it("deduplicates concurrent in-flight fetches for the same URL", async () => {
+        const blob = new Blob(["image"], { type: "image/png" });
+        const fetchMock = vi.fn(async () => ({ ok: true, blob: async () => blob }));
+        vi.stubGlobal("fetch", fetchMock);
+        vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:dedup-1");
+        vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+
+        const { MediaBlobCache } = await import("../features/grid/MediaBlobCache.js");
+
+        const [a, b] = await Promise.all([
+            MediaBlobCache.acquireUrl("/view?filename=shared.png"),
+            MediaBlobCache.acquireUrl("/view?filename=shared.png"),
+        ]);
+
+        expect(a).toBe("blob:dedup-1");
+        expect(b).toBe("blob:dedup-1");
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
 });

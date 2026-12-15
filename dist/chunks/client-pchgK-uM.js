@@ -200,8 +200,8 @@ function x(e, t = null, n = "output") {
 function ee(e, t = 384) {
 	let n = String(e?.filepath || e?.path || e?.file_path || "").trim();
 	if (!n) return "";
-	let r = Math.max(64, Math.min(1024, Math.floor(Number(t) || 384)));
-	return `${y.THUMBNAIL}?filepath=${encodeURIComponent(n)}&size=${encodeURIComponent(String(r))}`;
+	let r = Math.max(64, Math.min(1024, Math.floor(Number(t) || 384))), i = `${y.THUMBNAIL}?filepath=${encodeURIComponent(n)}&size=${encodeURIComponent(String(r))}`, a = e?.mtime;
+	return a && (i += `&v=${encodeURIComponent(String(a))}`), i;
 }
 function te(e = {}) {
 	let { q: t = "*", limit: n = _, offset: r = v, scope: i = "output", subfolder: a = "", customRootId: o = null, kind: s = null, hasWorkflow: c = null, minRating: l = null, minSizeMB: u = null, maxSizeMB: d = null, resolutionCompare: f = null, minWidth: p = null, minHeight: m = null, maxWidth: h = null, maxHeight: g = null, workflowType: x = null, workflowId: ee = null, workflowModel: te = null, runsOn: ne = null, dateRange: re = null, dateExact: ie = null, sort: ae = null, cursor: oe = null, includeTotal: se = !0, groupStacks: ce = !1, metadataMode: le = null } = e, S = `${y.LIST}?q=${encodeURIComponent(t)}&limit=${n}&offset=${r}&scope=${encodeURIComponent(i)}`;

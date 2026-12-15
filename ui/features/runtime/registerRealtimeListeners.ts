@@ -1,12 +1,15 @@
 import { EVENTS } from "../../app/events.js";
 import { recordToastHistory } from "../../app/toast.js";
+import { loadMajoorSettings } from "../../app/settings/settingsCore.js";
 import { vectorIndexAsset } from "../../api/client.js";
 import { incrementSidebarAssetBadge } from "./sidebarAssetBadge.js";
 import { removeGeneratedAssets } from "../bottomPanel/feed/feedHost.js";
 import { markPendingGeneratedAsset } from "./pendingGeneratedAssets.js";
 
 const AUTO_VECTOR_INDEX_DEDUPE_MS = 30_000;
+const AUTO_VECTOR_UNAVAILABLE_BACKOFF_MS = 300_000;
 const _autoVectorIndexSeenAt = new Map();
+let _autoVectorUnavailableUntil = 0;
 const LIVE_PLACEHOLDER_PREFIX = "live";
 
 function toNullableBool(value: any) {
@@ -47,14 +50,39 @@ function shouldSkipAutoVectorIndex(assetId: any) {
     return false;
 }
 
+function isAutoVectorIndexEnabled(): boolean {
+    try {
+        const settings = loadMajoorSettings();
+        if (settings?.ai && settings.ai.vectorSearchEnabled === false) {
+            return false;
+        }
+    } catch {
+        // Default to enabled when settings storage is unavailable (e.g. unit tests).
+    }
+    return true;
+}
+
 function maybeAutoVectorIndexAsset(detail: any) {
+    if (!isAutoVectorIndexEnabled()) return;
+    if (Date.now() < _autoVectorUnavailableUntil) return;
     const assetId = String(detail?.id || "").trim();
     if (!assetId) return;
     if (hasVectorEmbedding(detail)) return;
     if (shouldSkipAutoVectorIndex(assetId)) return;
-    void vectorIndexAsset(assetId).catch((e: any) =>
-        console.debug?.("[Majoor] auto vector index failed", e),
-    );
+    void Promise.resolve(vectorIndexAsset(assetId))
+        .then((res: any) => {
+            if (
+                res &&
+                res.ok === false &&
+                (res.code === "SERVICE_UNAVAILABLE" ||
+                    res.code === "DISABLED" ||
+                    res.status === 501 ||
+                    res.status === 503)
+            ) {
+                _autoVectorUnavailableUntil = Date.now() + AUTO_VECTOR_UNAVAILABLE_BACKOFF_MS;
+            }
+        })
+        .catch((e: any) => console.debug?.("[Majoor] auto vector index failed", e));
 }
 
 function inferLiveAssetKind(detail: any) {

@@ -635,6 +635,10 @@ class IndexService:
         # Async path: return the DB row; deep "self-heal" is handled by scan/enrich flows.
         return await self.searcher.get_asset(asset_id)
 
+    async def get_asset_filepath(self, asset_id: int) -> Result[str | None]:
+        """Fast primary-key lookup returning only an asset's filepath."""
+        return await self.searcher.get_asset_filepath(asset_id)
+
     async def get_assets_batch(self, asset_ids: list[int]) -> Result[list[dict[str, Any]]]:
         """
         Batch fetch assets by ID (single query).

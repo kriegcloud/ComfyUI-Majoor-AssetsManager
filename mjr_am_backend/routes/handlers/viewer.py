@@ -19,6 +19,7 @@ from mjr_am_backend.custom_roots import list_custom_roots, resolve_custom_root
 from mjr_am_backend.features.metadata.thumbnail_cache import (
     PREVIEW_ONLY_EXTENSIONS,
     get_or_create_preview,
+    get_thumbnail_executor,
 )
 from mjr_am_backend.features.viewer.info import build_viewer_media_info
 from mjr_am_backend.shared import Result, get_logger
@@ -256,6 +257,57 @@ def _resolve_viewer_asset_path(raw_path: str) -> tuple[Path | None, Path | None,
     return resolved, _default_view_root(resolved), None
 
 
+async def _resolve_asset_filepath_from_id(asset_id: int) -> tuple[str | None, Result | None]:
+    """Fast filepath-only lookup for media serving (falls back to get_asset on test stubs)."""
+    svc, error_result = await _require_services()
+    if error_result:
+        return None, error_result
+    if not isinstance(svc, dict):
+        return None, Result.Err("SERVICE_UNAVAILABLE", "Index service unavailable")
+    index_svc = svc.get("index")
+    if index_svc is None:
+        return None, Result.Err("SERVICE_UNAVAILABLE", "Index service unavailable")
+    fast_lookup = getattr(index_svc, "get_asset_filepath", None)
+    if callable(fast_lookup):
+        try:
+            path_res = await fast_lookup(asset_id)
+        except Exception as exc:
+            return None, Result.Err("QUERY_FAILED", safe_error_message(exc, "Failed to load asset"))
+        if not path_res.ok:
+            return None, Result.Err(path_res.code, path_res.error or "Failed to load asset")
+        raw_path = path_res.data
+        if not raw_path or not isinstance(raw_path, str):
+            return None, Result.Err("NOT_FOUND", "Asset not found")
+        return raw_path, None
+
+    asset, error = await _resolve_asset_from_id(asset_id)
+    if error:
+        return None, error
+    if asset is None:
+        return None, Result.Err("NOT_FOUND", "Asset not found")
+    raw_path = asset.get("filepath")
+    if not raw_path or not isinstance(raw_path, str):
+        return None, Result.Err("NOT_FOUND", "Asset path not available")
+    return raw_path, None
+
+
+async def _resolve_viewer_asset_path_by_id(
+    raw_id: str,
+) -> tuple[Path | None, Path | None, Result | None]:
+    asset_id_res = _parse_positive_int(
+        raw_id, error_code="INVALID_INPUT", error_message="Invalid asset_id"
+    )
+    if not asset_id_res.ok:
+        return None, None, asset_id_res
+
+    raw_path, error = await _resolve_asset_filepath_from_id(asset_id_res.data or 0)
+    if error:
+        return None, None, error
+    if not raw_path:
+        return None, None, Result.Err("NOT_FOUND", "Asset path not available")
+    return _resolve_viewer_asset_path(raw_path)
+
+
 async def _resolve_viewer_asset_context(
     raw_id: str,
 ) -> tuple[dict | None, Path | None, Path | None, Result | None]:
@@ -279,6 +331,9 @@ async def _resolve_viewer_asset_context(
     if error:
         return asset, None, None, error
     return asset, resolved, root_limit, None
+
+
+_DEFAULT_RESOLVE_VIEWER_ASSET_CONTEXT = _resolve_viewer_asset_context
 
 
 async def _resolve_by_asset_id(
@@ -397,7 +452,11 @@ async def _viewer_file_response(request: web.Request, resolved: Path, cache_cont
     wants_original = str(request.query.get("original", "")).strip().lower() in ("1", "true", "yes")
     if ext in PREVIEW_ONLY_EXTENSIONS and not wants_original:
         loop = asyncio.get_running_loop()
-        preview = await loop.run_in_executor(None, get_or_create_preview, str(resolved))
+        preview = await loop.run_in_executor(
+            get_thumbnail_executor(),
+            get_or_create_preview,
+            str(resolved),
+        )
         preview_path = Path(str((preview.data or {}).get("path") or "")) if preview.ok else None
         if preview_path is not None and preview_path.is_file():
             target, content_type = preview_path, "image/jpeg"
@@ -422,7 +481,10 @@ def register_viewer_routes(routes: web.RouteTableDef) -> None:
         input, custom-root, mapped-drive, or UNC paths in the browser.
         """
         raw_id = str(request.match_info.get("asset_id", "") or "").strip()
-        _asset, resolved, _root_limit, error = await _resolve_viewer_asset_context(raw_id)
+        if _resolve_viewer_asset_context is _DEFAULT_RESOLVE_VIEWER_ASSET_CONTEXT:
+            resolved, _root_limit, error = await _resolve_viewer_asset_path_by_id(raw_id)
+        else:
+            _asset, resolved, _root_limit, error = await _resolve_viewer_asset_context(raw_id)
         if error:
             return _json_response(error)
         if resolved is None:

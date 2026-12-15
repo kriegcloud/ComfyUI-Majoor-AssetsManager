@@ -244,6 +244,7 @@ export function rebuildAssetRendererState(
     state.seenKeys = new Set();
     state.assetIdSet = new Set();
     state.filenameCounts = new Map();
+    state._filenameCountsSynced = true;
     state.nonImageSiblingKeys = new Set();
     state.stemMap = new Map();
     state.renderedFilenameMap = new Map();
@@ -325,8 +326,16 @@ function removeExistingHiddenSiblings(state: any, matchKey: any, siblingMaps: an
     return removed;
 }
 
-export function shouldHideSiblingAsset(asset: any, state: any, loadMajoorSettings: () => Record<string, any>): { hidden: boolean; hideEnabled: boolean; removed: unknown[] } {
-    const hidePngSiblings = isHidePngSiblingsEnabled(loadMajoorSettings);
+export function shouldHideSiblingAsset(
+    asset: any,
+    state: any,
+    loadMajoorSettings: () => Record<string, any>,
+    hidePngSiblingsOverride?: boolean,
+): { hidden: boolean; hideEnabled: boolean; removed: unknown[] } {
+    const hidePngSiblings =
+        typeof hidePngSiblingsOverride === "boolean"
+            ? hidePngSiblingsOverride
+            : isHidePngSiblingsEnabled(loadMajoorSettings);
     if (!hidePngSiblings) return { hidden: false, hideEnabled: false, removed: [] };
     const siblingMaps = ensureSiblingState(state);
     const filename = String(asset?.filename || "");
@@ -369,44 +378,27 @@ export function appendAssets(gridContainer: any, assets: any[], state: any, deps
     if (!hidePngSiblings) state.hiddenPngSiblings = 0;
     state.assetKeyFn = deps.assetKey;
     const siblingMaps = ensureSiblingState(state);
-    const filenameToAssets = new Map();
-    for (const existing of state.assets || []) {
-        const key = getFilenameCollisionKey(existing);
-        if (!key) continue;
-        let list = filenameToAssets.get(key);
-        if (!list) {
-            list = [];
-            filenameToAssets.set(key, list);
+
+    // Lazily seed filenameCounts once if existing assets predate incremental tracking.
+    // Subsequent page appends update filenameCounts in O(pageSize) instead of O(totalAssets).
+    if (!state._filenameCountsSynced) {
+        if ((state.assets?.length || 0) > 0 && filenameCounts.size === 0) {
+            for (const existing of state.assets || []) {
+                const id = String(existing?.id || "");
+                if (!id) continue;
+                const key = getFilenameCollisionKey(existing);
+                if (!key) continue;
+                filenameCounts.set(key, (Number(filenameCounts.get(key) || 0) || 0) + 1);
+            }
         }
-        list.push(existing);
+        state._filenameCountsSynced = true;
     }
+
     let addedCount = 0;
     let needsUpdate = false;
-    const validNewAssets = [];
+    const validNewAssets: any[] = [];
     const assetsToRemoveFromState = new Set();
-    // Only maintain per-key counts here. Collapsing duplicates into one card
-    // is a display concern owned by `buildDisplayAssets` (Vue grid). Removing
-    // the copies from `state.assets` and tagging a primary here fought with
-    // that pass (each reset the other's markers on reactive objects) and made
-    // the stack membership depend on paging order.
-    const applyFilenameCollisions = () => {
-        try {
-            const visibleIds = new Set(
-                (Array.isArray(state.assets) ? state.assets : [])
-                    .map((a: any) => String(a?.id || ""))
-                    .filter(Boolean),
-            );
-            for (const [key, bucket] of filenameToAssets.entries()) {
-                const count = (Array.isArray(bucket) ? bucket : []).filter((asset: any) => {
-                    const id = String(asset?.id || "");
-                    return id ? visibleIds.has(id) : false;
-                }).length;
-                filenameCounts.set(key, count);
-            }
-        } catch (e: any) {
-            console.debug?.(e);
-        }
-    };
+
     for (const asset of assets || []) {
         try {
             if (asset?.id == null || String(asset.id).trim() === "") {
@@ -425,20 +417,11 @@ export function appendAssets(gridContainer: any, assets: any[], state: any, deps
         }
         const filename = String(asset?.filename || "");
         const extUpper = getExtUpper(filename);
-        const match = shouldHideSiblingAsset(asset, state, deps.loadMajoorSettings);
+        const match = shouldHideSiblingAsset(asset, state, deps.loadMajoorSettings, hidePngSiblings);
         for (const removed of match.removed || []) assetsToRemoveFromState.add(removed);
         if (match.hidden) {
             state.hiddenPngSiblings += 1;
             continue;
-        }
-        const fnKey = getFilenameCollisionKey(asset);
-        if (fnKey) {
-            let bucket = filenameToAssets.get(fnKey);
-            if (!bucket) {
-                bucket = [];
-                filenameToAssets.set(fnKey, bucket);
-            }
-            bucket.push(asset);
         }
         const key = deps.assetKey(asset);
         if (!key) continue;
@@ -460,36 +443,47 @@ export function appendAssets(gridContainer: any, assets: any[], state: any, deps
     }
     if (assetsToRemoveFromState.size > 0) {
         state.hiddenPngSiblings += assetsToRemoveFromState.size;
-        state.assets = state.assets.filter((a: any) => !assetsToRemoveFromState.has(a));
+        const removedFromNew = new Set();
         for (let i = validNewAssets.length - 1; i >= 0; i--) {
             if (!assetsToRemoveFromState.has(validNewAssets[i])) continue;
+            removedFromNew.add(validNewAssets[i]);
             validNewAssets.splice(i, 1);
             addedCount = Math.max(0, addedCount - 1);
         }
+        state.assets = state.assets.filter((a: any) => !assetsToRemoveFromState.has(a));
         for (const removed of assetsToRemoveFromState) {
             unregisterHiddenSibling(state, removed, siblingMaps);
-        }
-        try {
-            for (const removed of assetsToRemoveFromState) {
-                const key = getFilenameCollisionKey(removed);
-                if (!key) continue;
-                const bucket = filenameToAssets.get(key);
-                if (!bucket) continue;
-                const idx = bucket.indexOf(removed);
-                if (idx > -1) bucket.splice(idx, 1);
-                if (!bucket.length) filenameToAssets.delete(key);
+            if (!removedFromNew.has(removed)) {
+                try {
+                    const id = String((removed as any)?.id || "");
+                    const fnKey = id ? getFilenameCollisionKey(removed) : "";
+                    if (fnKey) {
+                        const prev = Number(filenameCounts.get(fnKey) || 0) || 0;
+                        filenameCounts.set(fnKey, Math.max(0, prev - 1));
+                    }
+                } catch (e: any) {
+                    console.debug?.(e);
+                }
             }
-        } catch (e: any) {
-            console.debug?.(e);
         }
         needsUpdate = true;
     }
     if (validNewAssets.length > 0) {
         state.assets.push(...validNewAssets);
+        for (const asset of validNewAssets) {
+            try {
+                const id = String(asset?.id || "");
+                const fnKey = id ? getFilenameCollisionKey(asset) : "";
+                if (fnKey) {
+                    filenameCounts.set(fnKey, (Number(filenameCounts.get(fnKey) || 0) || 0) + 1);
+                }
+            } catch (e: any) {
+                console.debug?.(e);
+            }
+        }
         needsUpdate = true;
     }
     if (needsUpdate) {
-        applyFilenameCollisions();
         vg.setItems(state.assets);
         if (state.sentinel) {
             gridContainer.appendChild(state.sentinel);

@@ -141,6 +141,7 @@ async def _try_indexed_input_response(
     include_total: bool,
     subfolder: str,
     show_folders: bool,
+    cursor: str = "",
     dedupe_result_assets_payload: Callable[[dict[str, Any]], dict[str, Any]],
     list_filesystem_folders: Callable[..., Any],
     json_response: Callable[[Any], web.Response],
@@ -159,6 +160,7 @@ async def _try_indexed_input_response(
         filters=scoped_filters,
         include_total=include_total,
         sort=sort_key,
+        cursor=cursor or None,
     )
 
     if not db_result.ok:
@@ -173,7 +175,7 @@ async def _try_indexed_input_response(
         subfolder=subfolder,
         offset=offset,
         list_filesystem_folders=list_filesystem_folders,
-        show_folders=show_folders,
+        show_folders=show_folders and not cursor,
     )
     return json_response(db_result)
 
@@ -187,6 +189,7 @@ async def handle_input_scope(
     filters: dict[str, Any],
     include_total: bool,
     subfolder: str,
+    cursor: str = "",
     require_services: Callable[[], Any],
     touch_enrichment_pause: Callable[..., Any],
     get_input_directory: Callable[[], str],
@@ -249,6 +252,7 @@ async def handle_input_scope(
             include_total=include_total,
             subfolder=subfolder,
             show_folders=_show_folders,
+            cursor=cursor,
             dedupe_result_assets_payload=dedupe_result_assets_payload,
             list_filesystem_folders=list_filesystem_folders,
             json_response=json_response,
