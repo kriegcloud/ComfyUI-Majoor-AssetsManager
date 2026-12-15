@@ -1414,3 +1414,30 @@ describe("generation prompt sanitization", () => {
         );
     });
 });
+
+it("shows applied stack and loader weights alongside all output models", () => {
+    const state = buildGenerationSectionState({
+        kind: "image", source_node_id: "9",
+        geninfo: { models: { unet: { name: "base" } } },
+        prompt: {
+            1: { class_type: "UNETLoader", inputs: { unet_name: "base.safetensors" } },
+            2: { class_type: "DualCLIPLoader", inputs: { clip_name1: "a", clip_name2: "b" } },
+            3: { class_type: "VAELoader", inputs: { vae_name: "decoder" } },
+            4: { class_type: "CR LoRA Stack", inputs: {
+                switch_1: "On", lora_name_1: "style", model_weight_1: 0.8, clip_weight_1: 0,
+                switch_2: "Off", lora_name_2: "disabled",
+            } },
+            5: { class_type: "LoraLoader", inputs: {
+                model: ["1", 0], clip: ["2", 0], lora_name: "detail", strength_model: 1, strength_clip: -0.2,
+            } },
+            6: { class_type: "UpscaleModelLoader", inputs: { model_name: "sharp" } },
+            7: { class_type: "LoraLoader", inputs: { lora_name: "unrelated" } },
+            9: { class_type: "Output", inputs: {
+                model: ["5", 0], stack: ["4", 0], vae: ["3", 0], upscaler: ["6", 0],
+            } },
+        },
+    });
+    const base = state.branchCards.find(card => card.key === "base")!;
+    expect(base.modelFields.map(field => field.value)).toEqual(expect.arrayContaining(["base", "a + b", "decoder", "sharp"]));
+    expect(base.loras.sort()).toEqual(["detail (m=1, c=-0.2)", "style (m=0.8, c=0)"]);
+});

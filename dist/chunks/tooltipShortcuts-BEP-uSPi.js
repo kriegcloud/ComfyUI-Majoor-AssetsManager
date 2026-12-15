@@ -1,6 +1,6 @@
 import { An as e, Sn as t, Un as n, _n as r, an as i, dn as a, xn as o } from "./client-1ewKyKiZ.js";
 import { a as s, n as c } from "./graphTraversal-C94Q5bJN.js";
-import { T as l } from "./minimap-Ceu0C0sf.js";
+import { T as l } from "./minimap-DGL9-bHg.js";
 import { _ as u, a as d, c as f, d as p, f as ee, g as te, h as m, i as h, l as g, m as _, n as v, o as y, p as ne, r as re, s as ie, t as ae, u as oe } from "./mjr-primevue-DzKZkDgl.js";
 import { t as se } from "./mjr-vue-vendor-CNnEdoRW.js";
 //#region ui/features/viewer/floatingViewerProgress.ts

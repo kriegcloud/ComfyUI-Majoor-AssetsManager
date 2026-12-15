@@ -431,6 +431,32 @@ describe("grid delete wiring", () => {
         document.body.innerHTML = "";
     });
 
+    it("owns Delete only inside the gallery and refreshes filepath-only cards", async () => {
+        const { installGridKeyboard } = await import("../features/grid/GridKeyboard.js");
+        const grid = createKeyboardGrid([]);
+        grid._mjrRefreshGrid = vi.fn();
+        const asset = { filepath: "/output/test.png" };
+        const keyboard = installGridKeyboard({ gridContainer: grid, getActiveAsset: () => asset });
+        keyboard.bind();
+        const press = (repeat = false) => document.dispatchEvent(
+            new KeyboardEvent("keydown", { key: "Delete", bubbles: true, repeat, cancelable: true }),
+        );
+        try {
+            grid.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+            press(true);
+            expect(apiMocks.deleteAsset).not.toHaveBeenCalled();
+            expect(press()).toBe(false);
+            await flushAsync();
+            expect(apiMocks.deleteAsset).toHaveBeenCalledWith(asset);
+            expect(grid._mjrRefreshGrid).toHaveBeenCalledOnce();
+            document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+            press();
+            expect(apiMocks.deleteAsset).toHaveBeenCalledOnce();
+        } finally {
+            keyboard.dispose();
+        }
+    });
+
     it("deletes a keyboard selection with one bulk request and no single deletes", async () => {
         const { installGridKeyboard } = await import("../features/grid/GridKeyboard.js");
 

@@ -1,3 +1,4 @@
+import { applyPromptModels } from "../../../../components/sidebar/parsers/appliedModels.js";
 import { buildViewURL } from "../../../../api/endpoints.js";
 import { loadMajoorSettings } from "../../../../app/settings.js";
 import {
@@ -254,6 +255,7 @@ function normalizeAssetGenerationMetadata(asset: LooseRecord | null | undefined)
         if (!normalized || typeof normalized !== "object") continue;
         mergeMissingGenerationMetadata(merged, normalized);
     }
+    if (asset) applyPromptModels(merged, asset);
     return Object.keys(merged).length ? merged : null;
 }
 
@@ -540,8 +542,10 @@ function buildBranchCards(metadata: LooseRecord, modelGroups: any[], samplingFie
         const baseModel = pickModelName(models.checkpoint || (!unetRole ? models.unet : null) || metadata.model || metadata.checkpoint);
         const highModel = pickModelName(models.unet_high_noise) || (unetRole === "high" ? unetModel : "");
         const lowModel = pickModelName(models.unet_low_noise) || (unetRole === "low" ? unetModel : "");
-        const sharedClip = pickModelName(models.clip);
-        const sharedVae = pickModelName(models.vae);
+        const sharedClip = pickModelName(models.clip || metadata.clip);
+        const sharedVae = pickModelName(models.vae || metadata.vae);
+        const upscaler = pickModelName(models.upscaler || metadata.upscaler);
+        const diffusion = pickModelName(models.diffusion || metadata.diffusion);
         const ungroupedLoras = Array.isArray(metadata.loras)
             ? metadata.loras.map((item) => formatLoRAItem(item)).filter(Boolean)
             : [];
@@ -549,7 +553,7 @@ function buildBranchCards(metadata: LooseRecord, modelGroups: any[], samplingFie
         const base = !hasRoleBranches && (baseModel || sharedClip || sharedVae || ungroupedLoras.length)
             ? ensureCard("base", "Base")
             : null;
-        const shared = hasRoleBranches && (sharedClip || sharedVae)
+        const shared = hasRoleBranches && (sharedClip || sharedVae || upscaler || diffusion || ungroupedLoras.length)
             ? ensureCard("shared", "Shared")
             : null;
         const high = highModel ? ensureCard("high", "High") : null;
@@ -563,6 +567,14 @@ function buildBranchCards(metadata: LooseRecord, modelGroups: any[], samplingFie
         if (shared) {
             if (sharedClip) pushModelField(shared, "CLIP", sharedClip);
             if (sharedVae) pushModelField(shared, "VAE", sharedVae);
+        }
+        const common = shared || base || ((upscaler || diffusion) ? ensureCard("base", "Base") : null);
+        if (common && upscaler) pushModelField(common, t("sidebar.generation.upscaler", "Upscaler"), upscaler);
+        if (common && diffusion && diffusion !== baseModel) pushModelField(common, "Diffusion", diffusion);
+        if (shared) {
+            for (const lora of ungroupedLoras) {
+                if (!modelGroups.some(group => group.loras.includes(lora))) pushLora(shared, lora);
+            }
         }
         if (high) pushModelField(high, "UNet", highModel);
         if (low) pushModelField(low, "UNet", lowModel);
@@ -972,6 +984,9 @@ export function buildGenerationSectionState(asset: LooseRecord | null | undefine
             if (checkpoint && !branchNames.has(checkpoint)) {
                 pushUniqueModelField(modelFields, seenModelPairs, t("sidebar.generation.checkpoint", "Checkpoint"), checkpoint);
             }
+        }
+        if (!models.checkpoint && !models.unet && metadata.model) {
+            pushUniqueModelField(modelFields, seenModelPairs, t("sidebar.generation.model", "Model"), pickModelName(metadata.model));
         }
         const fields = [
             ["UNet", pickModelName(models.unet)],
