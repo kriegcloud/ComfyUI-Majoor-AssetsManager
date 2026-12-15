@@ -74,7 +74,87 @@ const imageStage = ref<InstanceType<typeof StudioImageStage> | null>(null);
 const player = ref<InstanceType<typeof StudioPlayer> | null>(null);
 const toolRail = ref<InstanceType<typeof StudioToolRail> | null>(null);
 const inspectorOpen = ref(true);
-const inspectorExpanded = ref(false);
+const widthKey = "mjr.studio.inspectorWidth";
+const minWidth = 380;
+function readInspectorWidth() {
+    try {
+        const width = Number(localStorage.getItem(widthKey));
+        return Number.isFinite(width) && width > minWidth ? width : null;
+    } catch {
+        return null;
+    }
+}
+
+const inspectorWidth = ref(readInspectorWidth());
+const inspectorExpanded = ref(inspectorWidth.value !== null && window.innerWidth > 900);
+const inspectorDivider = ref<HTMLElement | null>(null);
+let drag: { id: number; x: number; width: number } | null = null;
+
+watch(inspectorDivider, (handle, _, onCleanup) => {
+    const panel = handle?.parentElement;
+    if (!handle || !panel || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+        handle.setAttribute("aria-valuenow", String(panel.offsetWidth));
+        handle.setAttribute("aria-valuemax", String(Math.floor(window.innerWidth * 0.7)));
+    });
+    observer.observe(panel);
+    if (panel.parentElement) observer.observe(panel.parentElement);
+    onCleanup(() => {
+        observer.disconnect();
+        drag = null;
+    });
+});
+
+function saveInspectorWidth() {
+    try {
+        if (inspectorWidth.value === null) localStorage.removeItem(widthKey);
+        else localStorage.setItem(widthKey, String(inspectorWidth.value));
+    } catch {
+        // Private browsing may disable storage. Keep resizing available in memory.
+    }
+}
+
+function resizeInspector(width: number) {
+    const limit = Math.floor(window.innerWidth * 0.7);
+    const next = Math.max(minWidth, Math.min(Math.round(width), limit));
+    inspectorExpanded.value = next > minWidth;
+    inspectorWidth.value = inspectorExpanded.value ? next : null;
+}
+
+function startResize(event: PointerEvent) {
+    const handle = inspectorDivider.value;
+    if (!handle?.parentElement || event.button !== 0 || !event.isPrimary) return;
+    handle.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX, width: handle.parentElement.offsetWidth };
+}
+
+function moveResize(event: PointerEvent) {
+    if (drag && drag.id === event.pointerId) resizeInspector(drag.width + drag.x - event.clientX);
+}
+
+function endResize(event: PointerEvent) {
+    if (!drag || drag.id !== event.pointerId) return;
+    drag = null;
+    saveInspectorWidth();
+}
+
+function resetInspector() {
+    resizeInspector(minWidth);
+    saveInspectorWidth();
+}
+
+function resizeByKey(event: KeyboardEvent) {
+    const panel = inspectorDivider.value?.parentElement;
+    if (!panel) return;
+    if (event.key === "Home") resetInspector();
+    else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        resizeInspector(panel.offsetWidth + (event.key === "ArrowLeft" ? 32 : -32));
+        saveInspectorWidth();
+    } else return;
+    event.preventDefault();
+    event.stopPropagation();
+}
+
 const inspectorSizeLabel = computed(() =>
     inspectorExpanded.value
         ? t("viewer.studio.restoreInspector", "Restore Generation info (Shift+Tab)")
@@ -403,6 +483,10 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 function onKeydown(event: KeyboardEvent) {
     if (!studioViewerState.open) return;
+    if (event.target === inspectorDivider.value && event.target) {
+        resizeByKey(event);
+        if (event.defaultPrevented) return;
+    }
     if (isTypingTarget(event.target)) {
         if (event.key === "Escape") (event.target as HTMLElement)?.blur?.();
         return;
@@ -616,7 +700,10 @@ function thumbUrl(a: any): string {
                 </div>
             </header>
 
-            <main class="mjr-studio__body">
+            <main
+                class="mjr-studio__body"
+                :style="inspectorWidth ? { '--mjr-inspector-width': inspectorWidth + 'px' } : {}"
+            >
                 <section class="mjr-studio__stage" :class="{ 'has-rail': canAnalyse }">
                     <StudioFxDefs
                         v-if="mediaFilter"
@@ -736,6 +823,20 @@ function thumbUrl(a: any): string {
                 </section>
 
                 <aside v-if="inspectorOpen && shown" class="mjr-studio__inspector" @keydown.stop>
+                    <div
+                        ref="inspectorDivider"
+                        class="mjr-studio__divider"
+                        role="separator"
+                        aria-orientation="vertical"
+                        :aria-valuemin="minWidth"
+                        :aria-label="t('viewer.studio.resizeInfo', 'Resize Generation info')"
+                        :title="t('viewer.studio.dragInfo', 'Drag to resize · Double-click to reset')"
+                        tabindex="0"
+                        @pointerdown="startResize"
+                        @pointermove="moveResize"
+                        @lostpointercapture="endResize"
+                        @dblclick="resetInspector"
+                    />
                     <div class="mjr-studio__review">
                         <div class="mjr-studio__review-row">
                             <span class="mjr-studio__label">{{
