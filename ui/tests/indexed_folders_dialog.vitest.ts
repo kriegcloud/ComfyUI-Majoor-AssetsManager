@@ -352,7 +352,7 @@ describe("drive confirmation", () => {
 
 describe("folder browser ordering", () => {
     it("ignores a slower earlier listing", async () => {
-        const resolvers: Array<(v: any) => void> = [];
+        const resolvers: Array<() => void> = [];
         const post = vi.fn((url: string, body: any) => {
             if (url === "/list-dirs") {
                 return new Promise((resolve) => resolvers.push(() => resolve({
