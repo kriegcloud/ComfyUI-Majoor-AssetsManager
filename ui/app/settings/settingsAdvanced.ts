@@ -53,6 +53,13 @@ const SETTINGS_CATEGORY = "Majoor Assets Manager";
 export function registerAdvancedSettings(safeAddSetting: (def: any) => void, settings: Record<string, any>, notifyApplied: (..._args: any[]) => void, app?: any | null): void {
     const cat = (section: any, label: any) => [SETTINGS_CATEGORY, section, label];
 
+    // ComfyUI runs each setting's onChange once when the setting is registered
+    // (or its deferred callbacks are activated) and passes `undefined` as the old
+    // value. That call reports the stored value; it is not an edit. Posting it lets
+    // an empty or stale browser value clear a backend path override, which deleted
+    // the relocated index override on a page load.
+    const isRegistrationCall = (oldValue: unknown) => oldValue === undefined;
+
     // -- OutputDirectory ---------------------------------------------------
 
     let _outputDirCommittedValue = String(settings.paths?.outputDirectory || "");
@@ -71,7 +78,8 @@ export function registerAdvancedSettings(safeAddSetting: (def: any) => void, set
         attrs: {
             placeholder: "D:\\\\____COMFY_OUTPUTS",
         },
-        onChange: async (value: any) => {
+        onChange: async (value: any, oldValue?: any) => {
+            if (isRegistrationCall(oldValue)) return;
             const next = String(value || "").trim();
             settings.paths = settings.paths || {};
             settings.paths.outputDirectory = next;
@@ -177,7 +185,8 @@ export function registerAdvancedSettings(safeAddSetting: (def: any) => void, set
         type: "text",
         defaultValue: String(settings.paths?.inputDirectory || ""),
         attrs: { placeholder: "D:\\ComfyUI\\input" },
-        onChange: (value: any) => {
+        onChange: (value: any, oldValue?: any) => {
+            if (isRegistrationCall(oldValue)) return;
             const next = String(value || "").trim();
             if (next === String(settings.paths?.inputDirectory || "")) return;
             settings.paths = settings.paths || {};
@@ -243,7 +252,8 @@ export function registerAdvancedSettings(safeAddSetting: (def: any) => void, set
         attrs: {
             placeholder: "D:\\MajoorIndex",
         },
-        onChange: async (value: any) => {
+        onChange: async (value: any, oldValue?: any) => {
+            if (isRegistrationCall(oldValue)) return;
             const next = String(value || "").trim();
             settings.paths = settings.paths || {};
             settings.paths.indexDirectory = next;
@@ -356,7 +366,8 @@ export function registerAdvancedSettings(safeAddSetting: (def: any) => void, set
         attrs: {
             placeholder: "D:\\\\ComfyUI\\\\user\\\\default\\\\workflows",
         },
-        onChange: async (value: any) => {
+        onChange: async (value: any, oldValue?: any) => {
+            if (isRegistrationCall(oldValue)) return;
             const next = String(value || "").trim();
             settings.paths = settings.paths || {};
             settings.paths.workflowRoots = next;

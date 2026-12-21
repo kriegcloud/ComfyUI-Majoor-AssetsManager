@@ -41,7 +41,8 @@ function register() {
     const definitions: any[] = [];
     const notify = vi.fn();
     let input: any;
-    const setSettingValue = vi.fn((_id, value) => input?.onChange(value));
+    // ComfyUI passes the previous value when a stored setting changes.
+    const setSettingValue = vi.fn((_id, value) => input?.onChange(value, ""));
     registerAdvancedSettings(
         (definition) => definitions.push(definition), settings, notify,
         { ui: { settings: { setSettingValue } } },
@@ -78,8 +79,8 @@ describe("Input Directory setting", () => {
     it("debounces edits, trims paths, and supports clearing the override", async () => {
         const { settings, input } = register();
         await vi.advanceTimersByTimeAsync(0);
-        input.onChange("/first");
-        input.onChange(" /second ");
+        input.onChange("/first", "/custom/inputs");
+        input.onChange(" /second ", "/first");
         await vi.advanceTimersByTimeAsync(699);
         expect(setInputDirectorySetting).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(1);
@@ -87,7 +88,7 @@ describe("Input Directory setting", () => {
             "/second", expect.objectContaining({ signal: expect.any(AbortSignal) }),
         );
         expect(settings.paths.inputDirectory).toBe("/second");
-        input.onChange("");
+        input.onChange("", "/second");
         await vi.advanceTimersByTimeAsync(700);
         expect(settings.paths.inputDirectory).toBe("");
         expect(saveMajoorSettings).toHaveBeenCalledWith(settings);
@@ -99,7 +100,7 @@ describe("Input Directory setting", () => {
         vi.mocked(setInputDirectorySetting).mockResolvedValue({
             ok: false, data: null, error: "Directory does not exist",
         });
-        input.onChange("/missing");
+        input.onChange("/missing", "/custom/inputs");
         await vi.advanceTimersByTimeAsync(700);
         expect(settings.paths.inputDirectory).toBe("/custom/inputs");
         expect(setSettingValue).toHaveBeenLastCalledWith("Majoor.Paths.InputDirectory", "/custom/inputs");
@@ -108,7 +109,7 @@ describe("Input Directory setting", () => {
 
     it("does not let initial backend loading overwrite a new edit", async () => {
         const { settings, input } = register();
-        input.onChange("/new");
+        input.onChange("/new", "");
         await vi.advanceTimersByTimeAsync(0);
         expect(settings.paths.inputDirectory).toBe("/new");
         await vi.advanceTimersByTimeAsync(700);
@@ -122,10 +123,10 @@ describe("Input Directory setting", () => {
         vi.mocked(setInputDirectorySetting).mockImplementationOnce(
             () => new Promise((resolve) => { finishFirst = resolve; }),
         );
-        input.onChange("/first");
+        input.onChange("/first", "/custom/inputs");
         await vi.advanceTimersByTimeAsync(700);
         const options = vi.mocked(setInputDirectorySetting).mock.calls[0][1];
-        input.onChange("/second");
+        input.onChange("/second", "/first");
         expect(options?.signal.aborted).toBe(true);
         finishFirst({ ok: true, data: { input_directory: "/first" } });
         await vi.advanceTimersByTimeAsync(0);

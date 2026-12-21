@@ -1,12 +1,11 @@
-import { Gt as e, P as t, Zn as n, an as r, d as i, fr as a, l as o, o as s, or as c, w as l } from "./client-_g2eCB_-.js";
-import { a as u, i as d, m as f, r as p, s as ee } from "./floatingViewerManager-D0DyVla9.js";
-import { w as m } from "./minimap-B6Y__TQD.js";
-import { i as h, r as g, t as te } from "./events-CKNQKBLk.js";
-import { G as _, H as v, U as ne, V as re, W as y, a as ie, i as b, n as ae, r as oe, t as se } from "./TagsEditor-Cmhpny6-.js";
-import { $ as x, A as ce, B as le, C as S, D as C, E as w, H as T, J as ue, K as E, M as D, O, P as k, Q as A, S as j, T as M, U as N, V as de, W as P, X as F, Y as I, b as fe, gt as L, ht as R, j as z, k as B, lt as pe, mt as V, ot as me, pt as H, q as he, rt as ge, st as U, w as _e, z as ve } from "./mjr-primevue-DzKZkDgl.js";
-import { C as ye, _ as be, a as xe, b as Se, c as Ce, d as we, f as Te, g as Ee, h as W, i as De, l as Oe, m as ke, n as Ae, o as je, p as Me, r as Ne, s as Pe, t as Fe, u as Ie, v as Le, x as G, y as Re } from "./genInfo-DTm2Ay1R.js";
-//#endregion
-//#region ui/vue/components/viewer/FloatingViewerHost.vue
+import { Gt as e, P as t, Zn as n, an as r, d as i, fr as a, l as o, o as s, or as c, w as l } from "./client-CiXHSgkr.js";
+import { a as u, i as d, m as f, r as p, s as ee } from "./floatingViewerManager-D3HN8N78.js";
+import { w as m } from "./minimap-D-KLruoT.js";
+import { i as h, r as g, t as te } from "./events-1iwo5blr.js";
+import { G as _, H as v, U as ne, V as re, W as y, a as ie, i as b, n as ae, r as oe, t as se } from "./TagsEditor-CyVy_jNq.js";
+import { $ as x, A as ce, B as le, C as S, D as C, E as w, H as T, J as ue, K as E, M as D, O, P as k, Q as A, S as j, T as M, U as N, V as de, W as P, X as F, Y as I, b as fe, gt as L, ht as R, j as z, k as B, lt as pe, mt as V, ot as me, pt as H, q as he, rt as ge, st as U, w as _e, z as ve } from "./mjr-primevue-C07IsEdU.js";
+import { C as ye, _ as be, a as xe, b as Se, c as Ce, d as we, f as Te, g as Ee, h as W, i as De, l as Oe, m as ke, n as Ae, o as je, p as Me, r as Ne, s as Pe, t as Fe, u as Ie, v as Le, x as G, y as Re } from "./genInfo-Dxcq8jG3.js";
+// ui/vue/components/viewer/FloatingViewerHost.vue
 var K = /* @__PURE__ */ k({
 	__name: "FloatingViewerHost",
 	setup(e) {
@@ -108,8 +107,7 @@ async function We(e) {
 		return null;
 	}
 }
-//#endregion
-//#region ui/vue/components/viewer/studio/StudioFxDefs.vue?vue&type=script&setup=true&lang.ts
+// ui/vue/components/viewer/studio/StudioFxDefs.vue?vue&type=script&setup=true&lang.ts
 var Ge = {
 	class: "mjr-studio-fx-defs",
 	width: "0",
@@ -1465,11 +1463,8 @@ var Ge = {
 		}
 		async function mt() {
 			let t = await We(at()), n = window.ClipboardItem;
-			if (!t || !n || !navigator.clipboard?.write) {
-				e(r("viewer.studio.copyFailed", "Could not copy this image"), "error");
-				return;
-			}
-			try {
+			if (!t || !n || !navigator.clipboard?.write) e(r("viewer.studio.copyFailed", "Could not copy this image"), "error");
+			else try {
 				await navigator.clipboard.write([new n({ "image/png": t })]), e(r("viewer.studio.copied", "Copied to clipboard"), "success");
 			} catch (t) {
 				console.debug?.(t), e(r("viewer.studio.copyFailed", "Could not copy this image"), "error");
@@ -1551,17 +1546,13 @@ var Ge = {
 			let n = G.value;
 			if (!n) return;
 			let i = Math.max(0, Math.min(5, t)), a = await l(n, i);
-			if (!a?.ok) {
-				e(a?.error || r("toast.ratingUpdateFailed", "Rating update failed"), "error");
-				return;
-			}
-			n.rating = i, Pe.value = Pe.value ? {
+			a?.ok ? (n.rating = i, Pe.value = Pe.value ? {
 				...Pe.value,
 				rating: i
 			} : n, window.dispatchEvent(new CustomEvent(te, { detail: {
 				assetId: n.id == null ? "" : String(n.id),
 				rating: i
-			} }));
+			} }))) : e(a?.error || r("toast.ratingUpdateFailed", "Rating update failed"), "error");
 		}
 		let kt = !1;
 		async function At() {
@@ -1597,7 +1588,7 @@ var Ge = {
 				return;
 			}
 			let t = q.value === "video" || q.value === "audio", n = e.key, r = n.length === 1 ? n.toLowerCase() : n, i = !e.ctrlKey && !e.metaKey && !e.altKey, a = Q.value && i, o = !0;
-			n === "Delete" ? i && !e.shiftKey && !e.repeat && !e.isComposing && !e.defaultPrevented && !ee() && At() : n === "Escape" && ne.value?.closePanel?.() || (n === "Escape" ? xt() : r === "c" && (e.ctrlKey || e.metaKey) && Q.value ? mt() : n === "ArrowLeft" && !e.shiftKey ? y(-1) : n === "ArrowRight" && !e.shiftKey ? y(1) : n === "ArrowLeft" && e.shiftKey && t ? g.value?.seekBy?.(-5) : n === "ArrowRight" && e.shiftKey && t ? g.value?.seekBy?.(5) : n === "Home" ? v(0) : n === "End" ? v(Y.value - 1) : n === " " && t ? g.value?.togglePlay?.() : n === "," && t ? g.value?.stepFrame?.(-1) : n === "." && t ? g.value?.stepFrame?.(1) : (n === "i" || n === "I") && t ? g.value?.setLoopA?.() : (n === "o" || n === "O") && t ? g.value?.setLoopB?.() : (n === "u" || n === "U") && t ? g.value?.clearLoop?.() : (n === "m" || n === "M") && t ? g.value?.toggleMute?.() : n === "]" && t ? g.value?.cycleRate?.(1) : n === "[" && t ? g.value?.cycleRate?.(-1) : n === "Tab" && e.shiftKey ? Ee() : n === "Tab" ? x.value = !x.value : n === "f" || n === "F" ? Ct() : (n === "+" || n === "=") && q.value === "image" ? p.value?.zoomBy?.(1.25) : n === "-" && q.value === "image" ? p.value?.zoomBy?.(.8) : n === "0" && q.value === "image" && e.altKey ? p.value?.fit?.() : /^[0-5]$/.test(n) && !e.ctrlKey && !e.metaKey && !e.altKey ? Dt(Number(n)) : r === "c" && i && Ze.value ? pt() : r === "b" && i && Ze.value ? dt() : r === "x" && i && $e.value ? ft() : r === "z" && a ? X.zebra = !X.zebra : r === "s" && a ? X.scopes = yt(ht, X.scopes) : r === "g" && i && Q.value ? X.grid = yt(vt, X.grid) : r === "p" && a ? X.probe = !X.probe : r === "l" && a ? X.loupe = !X.loupe : r === "r" && a ? Object.assign(X, ke(), {
+			n === "Delete" ? !i || e.shiftKey || e.repeat || e.isComposing || e.defaultPrevented || ee() || At() : n === "Escape" && ne.value?.closePanel?.() || (n === "Escape" ? xt() : r === "c" && (e.ctrlKey || e.metaKey) && Q.value ? mt() : n === "ArrowLeft" && !e.shiftKey ? y(-1) : n === "ArrowRight" && !e.shiftKey ? y(1) : n === "ArrowLeft" && e.shiftKey && t ? g.value?.seekBy?.(-5) : n === "ArrowRight" && e.shiftKey && t ? g.value?.seekBy?.(5) : n === "Home" ? v(0) : n === "End" ? v(Y.value - 1) : n === " " && t ? g.value?.togglePlay?.() : n === "," && t ? g.value?.stepFrame?.(-1) : n === "." && t ? g.value?.stepFrame?.(1) : (n === "i" || n === "I") && t ? g.value?.setLoopA?.() : (n === "o" || n === "O") && t ? g.value?.setLoopB?.() : (n === "u" || n === "U") && t ? g.value?.clearLoop?.() : (n === "m" || n === "M") && t ? g.value?.toggleMute?.() : n === "]" && t ? g.value?.cycleRate?.(1) : n === "[" && t ? g.value?.cycleRate?.(-1) : n === "Tab" && e.shiftKey ? Ee() : n === "Tab" ? x.value = !x.value : n === "f" || n === "F" ? Ct() : (n === "+" || n === "=") && q.value === "image" ? p.value?.zoomBy?.(1.25) : n === "-" && q.value === "image" ? p.value?.zoomBy?.(.8) : n === "0" && q.value === "image" && e.altKey ? p.value?.fit?.() : /^[0-5]$/.test(n) && !e.ctrlKey && !e.metaKey && !e.altKey ? Dt(Number(n)) : r === "c" && i && Ze.value ? pt() : r === "b" && i && Ze.value ? dt() : r === "x" && i && $e.value ? ft() : r === "z" && a ? X.zebra = !X.zebra : r === "s" && a ? X.scopes = yt(ht, X.scopes) : r === "g" && i && Q.value ? X.grid = yt(vt, X.grid) : r === "p" && a ? X.probe = !X.probe : r === "l" && a ? X.loupe = !X.loupe : r === "r" && a ? Object.assign(X, ke(), {
 				loupeSize: X.loupeSize,
 				loupeZoom: X.loupeZoom
 			}) : o = !1), o && (e.preventDefault(), e.stopPropagation(), e.stopImmediatePropagation?.());
@@ -2090,5 +2081,4 @@ var Ge = {
 		}), (e, t) => (P(), B(S, null, [D(Cn), D(K)], 64));
 	}
 });
-//#endregion
 export { wn as default };
