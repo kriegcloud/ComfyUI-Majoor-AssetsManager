@@ -847,6 +847,11 @@ const estimateRowHeight = computed(() => {
     return thumbHeight + metaHeight + gapPx.value;
 });
 
+const showGridDetails = computed(() => {
+    settingsVersion.value;
+    return !!APP_CONFIG.GRID_SHOW_DETAILS;
+});
+
 watch(
     () => `${itemWidth.value}|${gapPx.value}|${showGridDetails.value}|${workflowGroupingMode.value}`,
     () => {
@@ -913,11 +918,6 @@ const virtualRowByIndex = computed(() => {
         map.set(row.index, row.virtual || row);
     }
     return map;
-});
-
-const showGridDetails = computed(() => {
-    settingsVersion.value;
-    return !!APP_CONFIG.GRID_SHOW_DETAILS;
 });
 
 const skeletonCardCount = computed(() => {

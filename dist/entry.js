@@ -8656,7 +8656,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 						e = t;
 					}
 					try {
-						Ze.value.scrollToIndex(e, { align: t });
+						z.value.scrollToIndex(e, { align: t });
 					} catch (e) {
 						console.debug?.(e);
 					}
@@ -9007,11 +9007,11 @@ var Jd = ["data-mjr-layout"], Yd = {
 			a.value;
 			let e = !!B.GRID_SHOW_DETAILS, t = Ve.value, n = e ? 82 : 0;
 			return !We.value && o.value && o.value > 0 ? o.value : Te.value === "none" ? t + n + Be.value : Math.max(48, t + n + Be.value);
-		});
-		ar(() => `${Ve.value}|${Be.value}|${tt.value}|${Te.value}`, () => {
+		}), Je = q(() => (a.value, !!B.GRID_SHOW_DETAILS));
+		ar(() => `${Ve.value}|${Be.value}|${Je.value}|${Te.value}`, () => {
 			o.value = null, Ut();
 		});
-		let Je = q(() => n.virtualize ? [] : Array.isArray(Ae.value) ? Ae.value : []), Ye = Ad({
+		let Ye = q(() => n.virtualize ? [] : Array.isArray(Ae.value) ? Ae.value : []), Xe = Ad({
 			scrollRef: j,
 			items: xe,
 			rows: Ae,
@@ -9026,19 +9026,19 @@ var Jd = ["data-mjr-layout"], Yd = {
 			}),
 			enabled: q(() => n.virtualize),
 			measure: q(() => We.value)
-		}), Xe = Ye.rowCount;
+		}), Ze = Xe.rowCount;
 		ar(() => Ue.value ? `${He.value}|${Le()}|${(Ae.value || []).map((e) => Number(e?.thumbHeight || 0)).join(",")}` : "grid", () => {
 			try {
-				Ze.value.measure();
+				z.value.measure();
 			} catch (e) {
 				console.debug?.(e);
 			}
 		}, { flush: "post" });
-		let Ze = Ye.virtualizer, z = Ye.virtualRows, Qe = Ye.totalSize, $e = q(() => {
+		let z = Xe.virtualizer, Qe = Xe.virtualRows, $e = Xe.totalSize, tt = q(() => {
 			let e = /* @__PURE__ */ new Map();
-			for (let t of z.value) e.set(t.index, t.virtual || t);
+			for (let t of Qe.value) e.set(t.index, t.virtual || t);
 			return e;
-		}), tt = q(() => (a.value, !!B.GRID_SHOW_DETAILS)), nt = q(() => {
+		}), nt = q(() => {
 			let e = Math.max(1, Number(Re.value || 1));
 			return Math.max(12, Math.min(36, e * 4));
 		}), rt = q(() => Array.from({ length: Number(nt.value || 12) }, (e, t) => t)), it = q(() => {
@@ -9083,7 +9083,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 			backgroundSize: "220% 100%",
 			animation: "mjr-skeleton-shimmer 2.2s ease-in-out infinite"
 		})), dt = q(() => ({
-			display: tt.value ? "block" : "none",
+			display: Je.value ? "block" : "none",
 			minHeight: `${Math.max(0, Number(it.value || 0))}px`
 		}));
 		function ft() {
@@ -9148,7 +9148,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 					console.debug?.(e), pt = null;
 				}
 			}
-		}, { immediate: !0 }), ar(() => Xe.value, async () => {
+		}, { immediate: !0 }), ar(() => Ze.value, async () => {
 			ze.value && (await Kn(), St(), Ut());
 		}), ar(() => v.assets, async (e) => {
 			if (!Array.isArray(e) || e.length === 0) {
@@ -9410,7 +9410,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 		function Ht() {
 			ft();
 			try {
-				Ze.value?.measure?.();
+				z.value?.measure?.();
 			} catch (e) {
 				console.debug?.(e);
 			}
@@ -9420,7 +9420,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 				c = requestAnimationFrame(() => {
 					c = 0;
 					try {
-						Ze.value?.measure?.();
+						z.value?.measure?.();
 					} catch (e) {
 						console.debug?.(e);
 					}
@@ -9428,7 +9428,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 			} catch (e) {
 				console.debug?.(e), c = 0;
 				try {
-					Ze.value?.measure?.();
+					z.value?.measure?.();
 				} catch (e) {
 					console.debug?.(e);
 				}
@@ -9499,7 +9499,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 		function Jt(e) {
 			if (e && n.virtualize) {
 				if (We.value) try {
-					Ze.value.measureElement(e);
+					z.value.measureElement(e);
 				} catch (e) {
 					console.debug?.(e);
 				}
@@ -9530,7 +9530,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 			return r > 0 && (a["--mjr-thumb-h"] = `${r}px`), a;
 		}
 		function Zt(e) {
-			return $e.value.get(e) || null;
+			return tt.value.get(e) || null;
 		}
 		function Qt(e) {
 			let t = Zt(e);
@@ -9723,12 +9723,12 @@ var Jd = ["data-mjr-layout"], Yd = {
 			e.virtualize ? (J(), X("div", {
 				key: 2,
 				style: dr({
-					height: `${Q(Qe)}px`,
+					height: `${Q($e)}px`,
 					position: "relative",
 					width: "100%",
 					gridColumn: "1 / -1"
 				})
-			}, [(J(!0), X(H, null, Qn(Q(z), (e) => (J(), X("div", {
+			}, [(J(!0), X(H, null, Qn(Q(Qe), (e) => (J(), X("div", {
 				key: e.key,
 				ref_for: !0,
 				ref: Jt,
@@ -9789,7 +9789,7 @@ var Jd = ["data-mjr-layout"], Yd = {
 			}, [W(Gc, {
 				asset: t,
 				onWorkflowAction: (e) => Pt(e, t)
-			}, null, 8, ["asset", "onWorkflowAction"])], 46, nf))], 64))), 128)) : G("", !0)], 12, Qd))), 128))], 4)) : (J(), X("div", rf, [(J(!0), X(H, null, Qn(Je.value, (e) => (J(), X("div", {
+			}, null, 8, ["asset", "onWorkflowAction"])], 46, nf))], 64))), 128)) : G("", !0)], 12, Qd))), 128))], 4)) : (J(), X("div", rf, [(J(!0), X(H, null, Qn(Ye.value, (e) => (J(), X("div", {
 				key: `${e.kind || "assets"}-${e.groupKey || ""}-${e.index ?? ""}`,
 				style: dr($t.value)
 			}, [e.kind === "header" ? (J(), X("button", {
