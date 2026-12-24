@@ -1,8 +1,8 @@
 import { an as e, cr as t } from "./client-CiXHSgkr.js";
 import { t as n } from "./config-BFcjiyrf.js";
-import { S as r, _ as i, v as a } from "./minimap-D-KLruoT.js";
+import { S as r, _ as i, v as a } from "./minimap-FaDm8nUj.js";
 import { r as o } from "./events-1iwo5blr.js";
-import { $ as s, B as c, C as l, D as u, E as d, H as ee, J as te, M as f, O as p, P as m, Q as h, S as g, T as _, V as v, W as y, X as ne, b, gt as x, ht as S, j as C, k as w, mt as T, pt as E, q as re, st as D } from "./mjr-primevue-C07IsEdU.js";
+import { $ as s, B as c, C as l, D as u, E as d, H as ee, J as te, M as f, O as p, P as m, Q as h, S as g, T as _, V as v, W as y, X as ne, b, gt as x, ht as S, j as C, k as w, mt as T, pt as E, q as re, st as D } from "./mjr-primevue-CUzPNqJq.js";
 // ui/features/viewer/model3dCore.ts
 function ie(e, t) {
 	if (e && typeof t == "function") try {

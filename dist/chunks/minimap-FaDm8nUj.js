@@ -3038,7 +3038,7 @@ function Kn(e, t, n) {
 		app: e,
 		definitions: t,
 		defaultValues: new Map(n.filter((e) => e?.id && e.id !== wn).map((e) => [e.id, e.defaultValue]))
-	}, Gn(), !En && (En = new MutationObserver(() => Gn()), En.observe(document.body, {
+	}, Gn(), En || (En = new MutationObserver(() => Gn()), En.observe(document.body, {
 		childList: !0,
 		subtree: !0
 	})));

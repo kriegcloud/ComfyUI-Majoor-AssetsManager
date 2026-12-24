@@ -1,20 +1,20 @@
-import { An as e, Cn as t, Dn as n, Gt as r, Nn as i, Pn as a, Sn as o, Tn as s, Zn as c, an as l, fn as u, hn as d, l as f, ln as p, mn as m, o as h, pn as g, yn as _ } from "./client-CiXHSgkr.js";
-import { a as v, i as y, o as b, s as x } from "./graphTraversal-DTdQWkn5.js";
-import { t as S } from "./config-BFcjiyrf.js";
-import { C as ee, a as C, f as w, h as T, i as E, m as te, n as D, o as O, p as k, r as A, t as j, v as ne, y as re } from "./minimap-D-KLruoT.js";
-import { r as M } from "./events-1iwo5blr.js";
-import { _ as N, a as P, d as F, g as ie, h as I, m as ae, n as L, o as oe, r as se, s as ce, t as R, v as z } from "./tooltipShortcuts-D2Zmq2FQ.js";
-import { I as le } from "./mjr-primevue-C07IsEdU.js";
-import { C as ue, S as de, n as fe, t as pe, w as me } from "./genInfo-Dxcq8jG3.js";
+import { t as e } from "./config-BFcjiyrf.js";
+import { C as t, S as n, n as r, t as i, w as a } from "./genInfo-B872N_Je.js";
+import { An as o, Cn as s, Dn as c, Gt as l, Nn as u, Pn as d, Sn as f, Tn as p, Zn as m, an as h, fn as g, hn as _, l as v, ln as y, mn as b, o as x, pn as S, yn as C } from "./client-CiXHSgkr.js";
+import { C as ee, a as w, f as T, h as E, i as te, m as D, n as O, o as k, p as A, r as j, t as M, v as ne, y as N } from "./minimap-FaDm8nUj.js";
+import { I as P } from "./mjr-primevue-CUzPNqJq.js";
+import { _ as F, a as re, d as I, g as L, h as ie, m as ae, n as oe, o as se, r as ce, s as le, t as R, v as z } from "./tooltipShortcuts-BHJNyYm6.js";
+import { r as B } from "./events-1iwo5blr.js";
+import { a as ue, i as de, o as fe, s as pe } from "./graphTraversal-DTdQWkn5.js";
 // ui/features/viewer/videoSync.ts
-var he = () => {
+var me = () => {
 	try {
-		return !!S?.DEBUG_VIEWER;
+		return !!e?.DEBUG_VIEWER;
 	} catch {
 		return !1;
 	}
 };
-function ge(e, t, { threshold: n = .15, correctionCooldownMs: r = 250 } = {}) {
+function he(e, t, { threshold: n = .15, correctionCooldownMs: r = 250 } = {}) {
 	let i = new AbortController();
 	try {
 		if (!e) return i;
@@ -88,7 +88,7 @@ function ge(e, t, { threshold: n = .15, correctionCooldownMs: r = 250 } = {}) {
 				}
 			}
 		}, g = (t = e) => {
-			d(), l.source = t || e, !(!l.source || l.source.paused || i.signal.aborted) && h();
+			d(), l.source = t || e, !l.source || l.source.paused || i.signal.aborted || h();
 		};
 		try {
 			i.signal.addEventListener("abort", d, { once: !0 });
@@ -244,7 +244,7 @@ function ge(e, t, { threshold: n = .15, correctionCooldownMs: r = 250 } = {}) {
 			console.debug?.(e);
 		}
 	} catch (e) {
-		if (he()) try {
+		if (me()) try {
 			console.warn("[Viewer] follower video sync setup failed", e);
 		} catch (e) {
 			console.debug?.(e);
@@ -253,20 +253,20 @@ function ge(e, t, { threshold: n = .15, correctionCooldownMs: r = 250 } = {}) {
 	return i;
 }
 // ui/features/viewer/floatingViewerConstants.ts
-var B = Object.freeze({
+var V = Object.freeze({
 	SIMPLE: "simple",
 	AB: "ab",
 	SIDE: "side",
 	GRID: "grid",
 	GRAPH: "graph"
-}), _e = .25, ve = 8e-4, ye = 30;
-function be(e) {
+}), ge = .25, _e = 8e-4, ve = 30;
+function ye(e) {
 	let t = Number(e);
 	if (!Number.isFinite(t) || t < 0) return "0:00";
 	let n = Math.floor(t), r = Math.floor(n / 3600), i = Math.floor(n % 3600 / 60), a = n % 60;
 	return r > 0 ? `${r}:${String(i).padStart(2, "0")}:${String(a).padStart(2, "0")}` : `${i}:${String(a).padStart(2, "0")}`;
 }
-function xe(e) {
+function be(e) {
 	try {
 		let t = e?.play?.();
 		t && typeof t.catch == "function" && t.catch(() => {});
@@ -274,40 +274,40 @@ function xe(e) {
 		console.debug?.(e);
 	}
 }
-function Se(e, t) {
+function xe(e, t) {
 	let n = Math.floor(Number(e) || 0), r = Math.max(0, Math.floor(Number(t) || 0));
 	return n < 0 ? 0 : r > 0 && n > r ? r : n;
 }
-function Ce(e, t) {
-	let n = Number(e?.currentTime || 0), r = Number(t) > 0 ? Number(t) : ye;
+function Se(e, t) {
+	let n = Number(e?.currentTime || 0), r = Number(t) > 0 ? Number(t) : ve;
 	return Math.max(0, Math.floor(n * r));
 }
-function we(e, t) {
-	let n = Number(e?.duration || 0), r = Number(t) > 0 ? Number(t) : ye;
+function Ce(e, t) {
+	let n = Number(e?.duration || 0), r = Number(t) > 0 ? Number(t) : ve;
 	return !Number.isFinite(n) || n <= 0 ? 0 : Math.max(0, Math.floor(n * r));
 }
-function Te(e, t, n) {
-	let r = Number(n) > 0 ? Number(n) : ye, i = Se(t, we(e, r)) / r;
+function we(e, t, n) {
+	let r = Number(n) > 0 ? Number(n) : ve, i = xe(t, Ce(e, r)) / r;
 	try {
 		e.currentTime = Math.max(0, i);
 	} catch (e) {
 		console.debug?.(e);
 	}
 }
-function Ee(e) {
+function Te(e) {
 	return e instanceof HTMLMediaElement;
 }
-function De(e, t) {
+function Ee(e, t) {
 	return String(e || "").toLowerCase() === "video" || t instanceof HTMLVideoElement;
 }
-function Oe(e, t) {
+function De(e, t) {
 	return String(e || "").toLowerCase() === "audio" || t instanceof HTMLAudioElement;
 }
-function ke(e) {
+function Oe(e) {
 	let t = String(e || "").toLowerCase();
 	return t === "gif" || t === "animated-image";
 }
-function Ae(e) {
+function ke(e) {
 	try {
 		let t = Number(e?.naturalWidth || e?.width || 0), n = Number(e?.naturalHeight || e?.height || 0);
 		if (!(t > 0 && n > 0)) return "";
@@ -319,10 +319,10 @@ function Ae(e) {
 		return console.debug?.(e), "";
 	}
 }
-function je(e, t = null, { kind: n = "" } = {}) {
+function Ae(e, t = null, { kind: n = "" } = {}) {
 	if (!e || e._mjrSimplePlayerMounted) return e?.parentElement || null;
 	e._mjrSimplePlayerMounted = !0;
-	let r = ne(t) || ye, i = Ee(e), a = De(n, e), o = Oe(n, e), s = ke(n), c = document.createElement("div");
+	let r = ne(t) || ve, i = Te(e), a = Ee(n, e), o = De(n, e), s = Oe(n), c = document.createElement("div");
 	c.className = "mjr-mfv-simple-player", c.tabIndex = 0, c.setAttribute("role", "group"), c.setAttribute("aria-label", "Media player"), o && c.classList.add("is-audio"), s && c.classList.add("is-animated-image");
 	let l = document.createElement("div");
 	l.className = "mjr-mfv-simple-player-controls";
@@ -359,13 +359,13 @@ function je(e, t = null, { kind: n = "" } = {}) {
 	} catch (e) {
 		console.debug?.(e);
 	}
-	let S = s ? String(e?.src || "") : "", ee = !1, C = "", w = null, T = null, E = () => {
-		i ? p.className = e.paused ? "pi pi-play" : "pi pi-pause" : s ? p.className = ee ? "pi pi-play" : "pi pi-pause" : p.className = "pi pi-play";
+	let S = s ? String(e?.src || "") : "", C = !1, ee = "", w = null, T = null, E = () => {
+		i ? p.className = e.paused ? "pi pi-play" : "pi pi-pause" : s ? p.className = C ? "pi pi-play" : "pi pi-pause" : p.className = "pi pi-play";
 	}, te = () => {
 		e instanceof HTMLMediaElement ? x.className = e.muted ? "pi pi-volume-off" : "pi pi-volume-up" : (x.className = "pi pi-volume-off", b.disabled = !0, b.classList.add("is-disabled"));
 	}, D = () => {
 		if (!a || !(e instanceof HTMLVideoElement)) return;
-		let t = Ce(e, r), n = we(e, r);
+		let t = Se(e, r), n = Ce(e, r);
 		y.textContent = n > 0 ? `F: ${t}/${n}` : `F: ${t}`;
 	}, O = () => {
 		let e = Math.max(0, Math.min(100, Number(u.value) / 1e3 * 100));
@@ -378,8 +378,8 @@ function je(e, t = null, { kind: n = "" } = {}) {
 		let t = Number(e.currentTime || 0), n = Number(e.duration || 0);
 		if (Number.isFinite(n) && n > 0) {
 			let e = Math.max(0, Math.min(1, t / n));
-			u.value = String(Math.round(e * 1e3)), v.textContent = `${be(t)} / ${be(n)}`;
-		} else u.value = "0", v.textContent = `${be(t)} / 0:00`;
+			u.value = String(Math.round(e * 1e3)), v.textContent = `${ye(t)} / ${ye(n)}`;
+		} else u.value = "0", v.textContent = `${ye(t)} / 0:00`;
 		O();
 	}, A = () => {
 		try {
@@ -418,31 +418,31 @@ function je(e, t = null, { kind: n = "" } = {}) {
 				console.debug?.(e);
 			}
 		}
-	}, re = () => {
+	}, M = () => {
 		A(), i && !e?.paused && j();
-	}, M = (e) => {
+	}, N = (e) => {
 		try {
 			e?.stopPropagation?.();
 		} catch {}
-	}, N = (t) => {
-		M(t);
+	}, P = (t) => {
+		N(t);
 		try {
-			i ? e.paused ? xe(e) : e.pause?.() : s && (ee ? (e.src = S ? `${S}${S.includes("?") ? "&" : "?"}mjr_anim=${Date.now()}` : e.src, ee = !1) : (C ||= Ae(e), C && (e.src = C), ee = !0));
+			i ? e.paused ? be(e) : e.pause?.() : s && (C ? (e.src = S ? `${S}${S.includes("?") ? "&" : "?"}mjr_anim=${Date.now()}` : e.src, C = !1) : (ee ||= ke(e), ee && (e.src = ee), C = !0));
 		} catch (e) {
 			console.debug?.(e);
 		}
 		E();
-	}, P = (t, n) => {
-		if (M(n), a && e instanceof HTMLVideoElement) {
+	}, F = (t, n) => {
+		if (N(n), a && e instanceof HTMLVideoElement) {
 			try {
 				e.pause?.();
 			} catch (e) {
 				console.debug?.(e);
 			}
-			Te(e, Ce(e, r) + t, r), E(), D(), k();
+			we(e, Se(e, r) + t, r), E(), D(), k();
 		}
-	}, F = (t) => {
-		if (M(t), e instanceof HTMLMediaElement) {
+	}, re = (t) => {
+		if (N(t), e instanceof HTMLMediaElement) {
 			try {
 				e.muted = !e.muted;
 			} catch (e) {
@@ -450,8 +450,8 @@ function je(e, t = null, { kind: n = "" } = {}) {
 			}
 			te();
 		}
-	}, ie = (t) => {
-		if (M(t), !i) return;
+	}, I = (t) => {
+		if (N(t), !i) return;
 		O();
 		let n = Number(e.duration || 0);
 		if (!Number.isFinite(n) || n <= 0) return;
@@ -462,33 +462,33 @@ function je(e, t = null, { kind: n = "" } = {}) {
 			console.debug?.(e);
 		}
 		D(), k();
-	}, I = (e) => M(e), ae = (e) => {
+	}, L = (e) => N(e), ie = (e) => {
 		try {
 			if (e?.target?.closest?.("button, input, textarea, select")) return;
 			c.focus?.({ preventScroll: !0 });
 		} catch (e) {
 			console.debug?.(e);
 		}
-	}, L = (e) => {
+	}, ae = (e) => {
 		let t = String(e?.key || "");
 		if (!(!t || e?.altKey || e?.ctrlKey || e?.metaKey)) {
-			if (t === " " || t === "Spacebar") e.preventDefault?.(), N(e);
+			if (t === " " || t === "Spacebar") e.preventDefault?.(), P(e);
 			else if (t === "ArrowLeft") {
 				if (!a) return;
-				e.preventDefault?.(), P(-1, e);
+				e.preventDefault?.(), F(-1, e);
 			} else if (t === "ArrowRight") {
 				if (!a) return;
-				e.preventDefault?.(), P(1, e);
+				e.preventDefault?.(), F(1, e);
 			}
 		}
 	};
 	try {
-		c._mjrSimplePlayerHandleKeydown = L;
+		c._mjrSimplePlayerHandleKeydown = ae;
 	} catch (e) {
 		console.debug?.(e);
 	}
-	f.addEventListener("click", N), m.addEventListener("click", (e) => P(-1, e)), g.addEventListener("click", (e) => P(1, e)), b.addEventListener("click", F), u.addEventListener("input", ie), l.addEventListener("pointerdown", I), l.addEventListener("click", I), l.addEventListener("dblclick", I), c.addEventListener("pointerdown", ae), c.addEventListener("keydown", L), e instanceof HTMLMediaElement && (e.addEventListener("play", () => {
-		E(), re();
+	f.addEventListener("click", P), m.addEventListener("click", (e) => F(-1, e)), g.addEventListener("click", (e) => F(1, e)), b.addEventListener("click", re), u.addEventListener("input", I), l.addEventListener("pointerdown", L), l.addEventListener("click", L), l.addEventListener("dblclick", L), c.addEventListener("pointerdown", ie), c.addEventListener("keydown", ae), e instanceof HTMLMediaElement && (e.addEventListener("play", () => {
+		E(), M();
 	}, { passive: !0 }), e.addEventListener("pause", () => {
 		A(), E(), D(), k();
 	}, { passive: !0 }), e.addEventListener("ended", () => {
@@ -499,7 +499,7 @@ function je(e, t = null, { kind: n = "" } = {}) {
 		D(), k();
 	}, { passive: !0 }), e.addEventListener("loadedmetadata", () => {
 		D(), k();
-	}, { passive: !0 })), xe(e), E(), te(), D(), k(), re();
+	}, { passive: !0 })), be(e), E(), te(), D(), k(), M();
 	try {
 		c._mjrSimplePlayerDestroy = A, c._mjrMediaControlsHandle = { destroy: A };
 	} catch (e) {
@@ -508,13 +508,13 @@ function je(e, t = null, { kind: n = "" } = {}) {
 	return c;
 }
 // ui/features/viewer/studio/mountStudioPlayer.ts
-function Me(e) {
+function je(e) {
 	if (!e?.src || e.kind !== "video" && e.kind !== "audio") return null;
 	let t = document.createElement("div");
 	t.className = `mjr-mfv-player-host mjr-mfv-player-host--studio${e.fill ? " mjr-mfv-player-host--fill" : ""}`, t.tabIndex = -1, t.addEventListener("pointerdown", (e) => {
 		e.target?.closest?.("button, input, textarea, select, a, [contenteditable='true']") || t.focus?.({ preventScroll: !0 });
 	});
-	let n = null, { app: r } = ce({ render: () => le(fe, {
+	let n = null, { app: i } = le({ render: () => P(r, {
 		ref: (e) => {
 			n = e;
 		},
@@ -528,21 +528,21 @@ function Me(e) {
 		compact: e.compact !== !1,
 		mediaClass: e.mediaClass
 	}) });
-	r.mount(t);
-	let i = !1;
+	i.mount(t);
+	let a = !1;
 	return t._mjrMediaControlsHandle = {
 		togglePlay: () => n?.togglePlay?.(),
 		stepFrames: (e) => n?.stepFrame?.(e),
 		destroy: () => {
-			if (!i) {
-				i = !0;
+			if (!a) {
+				a = !0;
 				try {
 					n?.release?.();
 				} catch (e) {
 					console.debug?.(e);
 				}
 				try {
-					r.unmount();
+					i.unmount();
 				} catch (e) {
 					console.debug?.(e);
 				}
@@ -551,14 +551,14 @@ function Me(e) {
 	}, t;
 }
 // ui/features/viewer/floatingViewerMedia.ts
-var Ne = /* @__PURE__ */ new Set([
+var Me = /* @__PURE__ */ new Set([
 	".mp4",
 	".webm",
 	".mov",
 	".avi",
 	".mkv",
 	".m4v"
-]), Pe = /* @__PURE__ */ new Set([
+]), Ne = /* @__PURE__ */ new Set([
 	".mp3",
 	".wav",
 	".flac",
@@ -568,7 +568,7 @@ var Ne = /* @__PURE__ */ new Set([
 	".opus",
 	".wma"
 ]);
-function Fe(e) {
+function Pe(e) {
 	try {
 		let t = String(e || "").trim(), n = t.lastIndexOf(".");
 		return n >= 0 ? t.slice(n).toLowerCase() : "";
@@ -576,34 +576,34 @@ function Fe(e) {
 		return "";
 	}
 }
-function V(e) {
+function H(e) {
 	let t = String(e?.kind || "").toLowerCase();
 	if (t === "video") return "video";
 	if (t === "audio") return "audio";
 	if (t === "model3d") return "model3d";
-	let n = String(e?.type || "").toLowerCase(), r = String(e?.asset_type || e?.media_type || n).toLowerCase();
-	if (r === "video") return "video";
-	if (r === "audio") return "audio";
-	if (r === "model3d") return "model3d";
-	let i = String(e?.mime || e?.mimetype || e?.content_type || "").trim().toLowerCase();
-	if (i.startsWith("video/")) return "video";
-	if (i.startsWith("audio/")) return "audio";
-	if (i.startsWith("image/gif")) return "gif";
-	let a = Fe(e?.filename || "");
-	return a === ".gif" ? "gif" : Ne.has(a) ? "video" : Pe.has(a) ? "audio" : de.has(a) ? "model3d" : "image";
+	let r = String(e?.type || "").toLowerCase(), i = String(e?.asset_type || e?.media_type || r).toLowerCase();
+	if (i === "video") return "video";
+	if (i === "audio") return "audio";
+	if (i === "model3d") return "model3d";
+	let a = String(e?.mime || e?.mimetype || e?.content_type || "").trim().toLowerCase();
+	if (a.startsWith("video/")) return "video";
+	if (a.startsWith("audio/")) return "audio";
+	if (a.startsWith("image/gif")) return "gif";
+	let o = Pe(e?.filename || "");
+	return o === ".gif" ? "gif" : Me.has(o) ? "video" : Ne.has(o) ? "audio" : n.has(o) ? "model3d" : "image";
 }
-function Ie(e) {
-	return e ? e.url ? String(e.url) : e.filename && c(e) || "" : "";
+function Fe(e) {
+	return e ? e.url ? String(e.url) : e.filename && m(e) || "" : "";
 }
-function H(e = "No media  -  select assets in the grid") {
+function U(e = "No media  -  select assets in the grid") {
 	let t = document.createElement("div");
 	return t.className = "mjr-mfv-empty", t.textContent = e, t;
 }
-function U(e, t) {
+function W(e, t) {
 	let n = document.createElement("div");
 	return n.className = `mjr-mfv-label label-${t}`, n.textContent = e, n;
 }
-function Le(e) {
+function Ie(e) {
 	if (e && typeof e.play == "function") try {
 		let t = e.play();
 		t && typeof t.catch == "function" && t.catch(() => {});
@@ -611,12 +611,12 @@ function Le(e) {
 		console.debug?.(e);
 	}
 }
-function Re(e) {
+function Le(e) {
 	if (e && typeof e.play == "function") try {
 		let t = e.play();
 		t && typeof t.catch == "function" && t.catch(() => {
 			try {
-				e.muted = !0, Le(e);
+				e.muted = !0, Ie(e);
 			} catch (e) {
 				console.debug?.(e);
 			}
@@ -625,7 +625,7 @@ function Re(e) {
 		console.debug?.(e);
 	}
 }
-function ze(e, t) {
+function Re(e, t) {
 	let n = e && e.nodeType === 1 ? e : e?.parentElement || null;
 	for (; n && n !== t;) {
 		try {
@@ -638,7 +638,7 @@ function ze(e, t) {
 	}
 	return null;
 }
-function Be(e, t, n) {
+function ze(e, t, n) {
 	if (!e) return !1;
 	if (Math.abs(Number(n) || 0) >= Math.abs(Number(t) || 0)) {
 		let t = Number(e.scrollTop || 0), r = Math.max(0, Number(e.scrollHeight || 0) - Number(e.clientHeight || 0));
@@ -647,7 +647,7 @@ function Be(e, t, n) {
 	let r = Number(e.scrollLeft || 0), i = Math.max(0, Number(e.scrollWidth || 0) - Number(e.clientWidth || 0));
 	return t < 0 && r > 0 || t > 0 && r < i;
 }
-function Ve(e) {
+function Be(e) {
 	if (e) try {
 		let t = e.querySelectorAll?.("video, audio");
 		if (!t || !t.length) return;
@@ -660,7 +660,7 @@ function Ve(e) {
 		console.debug?.(e);
 	}
 }
-function He(e) {
+function Ve(e) {
 	if (e) try {
 		let t = e.querySelectorAll?.("video, audio");
 		if (!t || !t.length) return;
@@ -682,19 +682,19 @@ function He(e) {
 		console.debug?.(e);
 	}
 }
-function Ue(e, { initialMuted: t = !1, initialPlaybackRate: n = 1, fill: r = !1 } = {}) {
-	let i = V(e);
+function He(e, { initialMuted: t = !1, initialPlaybackRate: n = 1, fill: r = !1 } = {}) {
+	let i = H(e);
 	if (i !== "video" && i !== "audio") return null;
-	let a = Ie(e);
+	let a = Fe(e);
 	if (!a) return null;
 	try {
 		let o = ne(e);
-		return Me({
+		return je({
 			src: a,
 			kind: i,
 			filename: String(e?.filename || ""),
 			fps: o,
-			frameCount: re(e, o) || null,
+			frameCount: N(e, o) || null,
 			initialMuted: e?._isPreview ? !0 : t,
 			initialRate: n,
 			compact: !0,
@@ -705,22 +705,22 @@ function Ue(e, { initialMuted: t = !1, initialPlaybackRate: n = 1, fill: r = !1 
 		return console.debug?.(e), null;
 	}
 }
-function W(e, { fill: t = !1, controls: n = !0, initialMuted: r = !1, initialPlaybackRate: i = 1 } = {}) {
-	let a = Ie(e);
-	if (!a) return null;
-	let o = V(e), s = `mjr-mfv-media mjr-mfv-media--fit-height${t ? " mjr-mfv-media--fill" : ""}`, c = Fe(e?.filename || "") === ".webp" && Number(e?.duration ?? e?.metadata_raw?.duration ?? 0) > 0;
-	if (n && (o === "audio" || o === "video")) {
-		let n = Ue(e, {
-			initialMuted: r,
-			initialPlaybackRate: i,
-			fill: t
+function G(n, { fill: r = !1, controls: i = !0, initialMuted: a = !1, initialPlaybackRate: o = 1 } = {}) {
+	let s = Fe(n);
+	if (!s) return null;
+	let c = H(n), l = `mjr-mfv-media mjr-mfv-media--fit-height${r ? " mjr-mfv-media--fill" : ""}`, u = Pe(n?.filename || "") === ".webp" && Number(n?.duration ?? n?.metadata_raw?.duration ?? 0) > 0;
+	if (i && (c === "audio" || c === "video")) {
+		let e = He(n, {
+			initialMuted: a,
+			initialPlaybackRate: o,
+			fill: r
 		});
-		if (n) return n;
+		if (e) return e;
 	}
-	if (o === "audio") {
+	if (c === "audio") {
 		let e = document.createElement("audio");
-		e.className = s, e.src = a, e.controls = !1, e.autoplay = !0, e.preload = "metadata", e.loop = !0, e.muted = r, e.playbackRate = i;
-		let t = r ? () => Le(e) : () => Re(e);
+		e.className = l, e.src = s, e.controls = !1, e.autoplay = !0, e.preload = "metadata", e.loop = !0, e.muted = a, e.playbackRate = o;
+		let t = a ? () => Ie(e) : () => Le(e);
 		try {
 			e.addEventListener("loadedmetadata", t, { once: !0 });
 		} catch (e) {
@@ -728,45 +728,45 @@ function W(e, { fill: t = !1, controls: n = !0, initialMuted: r = !1, initialPla
 		}
 		return t(), e;
 	}
-	if (o === "video") {
-		let t = document.createElement("video");
-		t.className = s, t.src = a, t.controls = !1, t.loop = !0, t.preload = "metadata", t.muted = e?._isPreview ? !0 : r, t.playbackRate = i, t.autoplay = !0, t.playsInline = !0;
-		let n = t.muted ? () => Le(t) : () => Re(t);
+	if (c === "video") {
+		let e = document.createElement("video");
+		e.className = l, e.src = s, e.controls = !1, e.loop = !0, e.preload = "metadata", e.muted = n?._isPreview ? !0 : a, e.playbackRate = o, e.autoplay = !0, e.playsInline = !0;
+		let t = e.muted ? () => Ie(e) : () => Le(e);
 		try {
-			t.addEventListener("loadedmetadata", n, { once: !0 });
+			e.addEventListener("loadedmetadata", t, { once: !0 });
 		} catch (e) {
 			console.debug?.(e);
 		}
-		return n(), t;
+		return t(), e;
 	}
-	if (o === "model3d") return ue(e, a, {
-		hostClassName: `mjr-model3d-host mjr-mfv-model3d-host${t ? " mjr-mfv-model3d-host--fill" : ""}`,
-		canvasClassName: `mjr-mfv-media mjr-model3d-render-canvas${t ? " mjr-mfv-media--fill" : ""}`,
+	if (c === "model3d") return t(n, s, {
+		hostClassName: `mjr-model3d-host mjr-mfv-model3d-host${r ? " mjr-mfv-model3d-host--fill" : ""}`,
+		canvasClassName: `mjr-mfv-media mjr-model3d-render-canvas${r ? " mjr-mfv-media--fill" : ""}`,
 		hintText: "Rotate: left drag  Pan: right drag  Zoom: wheel or middle drag",
 		disableViewerTransform: !0,
-		pauseDuringExecution: !!S.FLOATING_VIEWER_PAUSE_DURING_EXECUTION
+		pauseDuringExecution: !!e.FLOATING_VIEWER_PAUSE_DURING_EXECUTION
 	});
-	let l = document.createElement("img");
-	return l.className = s, l.src = a, l.alt = String(e?.filename || ""), l.draggable = !1, (o === "gif" || c) && je(l, e, { kind: o === "gif" ? "gif" : "animated-image" }) || l;
+	let d = document.createElement("img");
+	return d.className = l, d.src = s, d.alt = String(n?.filename || ""), d.draggable = !1, (c === "gif" || u) && Ae(d, n, { kind: c === "gif" ? "gif" : "animated-image" }) || d;
 }
-function We(e, t, n, r, i, a) {
+function Ue(e, t, n, r, i, a) {
 	e.beginPath(), typeof e.roundRect == "function" ? e.roundRect(t, n, r, i, a) : (e.moveTo(t + a, n), e.lineTo(t + r - a, n), e.quadraticCurveTo(t + r, n, t + r, n + a), e.lineTo(t + r, n + i - a), e.quadraticCurveTo(t + r, n + i, t + r - a, n + i), e.lineTo(t + a, n + i), e.quadraticCurveTo(t, n + i, t, n + i - a), e.lineTo(t, n + a), e.quadraticCurveTo(t, n, t + a, n), e.closePath());
 }
-function Ge(e, t, n, r) {
+function We(e, t, n, r) {
 	e.save(), e.font = "bold 10px system-ui, sans-serif";
 	let i = e.measureText(t).width;
-	e.fillStyle = "rgba(0,0,0,0.58)", We(e, n, r, i + 10, 18, 4), e.fill(), e.fillStyle = "#fff", e.fillText(t, n + 5, r + 13), e.restore();
+	e.fillStyle = "rgba(0,0,0,0.58)", Ue(e, n, r, i + 10, 18, 4), e.fill(), e.fillStyle = "#fff", e.fillText(t, n + 5, r + 13), e.restore();
 }
 // ui/features/viewer/workflowSidebar/NodeWidgetRenderer.ts
-var Ke = /* @__PURE__ */ new Set([
+var Ge = /* @__PURE__ */ new Set([
 	"imageupload",
 	"button",
 	"hidden"
-]), qe = /\bnote\b|markdown/i;
-function Je(e) {
-	return qe.test(String(e?.type || ""));
+]), Ke = /\bnote\b|markdown/i;
+function qe(e) {
+	return Ke.test(String(e?.type || ""));
 }
-function Ye(e) {
+function Je(e) {
 	let t = e?.properties ?? {};
 	if (typeof t.text == "string") return t.text;
 	if (typeof t.value == "string") return t.value;
@@ -774,35 +774,35 @@ function Ye(e) {
 	let n = e?.widgets?.[0];
 	return n != null && n.value != null ? String(n.value) : "";
 }
-function Xe(e, t) {
+function Ye(e, t) {
 	let n = e?.properties;
 	n && ("text" in n ? n.text = t : "value" in n ? n.value = t : "markdown" in n ? n.markdown = t : n.text = t);
 	let r = e?.widgets?.[0];
 	r && (r.value = t);
 }
-var Ze = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, Qe = /^[0-9a-f]{20,}$/i;
-function $e(...e) {
+var Xe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, Ze = /^[0-9a-f]{20,}$/i;
+function Qe(...e) {
 	for (let t of e) {
 		let e = String(t || "").trim();
 		if (e) return e;
 	}
 	return "";
 }
+function $e(e) {
+	return Xe.test(e) || Ze.test(e);
+}
 function et(e) {
-	return Ze.test(e) || Qe.test(e);
+	return Qe(e?.title, e?.properties?.title, e?.properties?.name, e?.properties?.label, e?.name);
 }
-function tt(e) {
-	return $e(e?.title, e?.properties?.title, e?.properties?.name, e?.properties?.label, e?.name);
+function tt(e, { isSubgraph: t = !1 } = {}) {
+	let n = String(e?.type || "").trim(), r = et(e);
+	return (t || $e(n)) && r ? r : $e(n) ? "Subgraph" : n || r || `Node #${e?.id}`;
 }
-function nt(e, { isSubgraph: t = !1 } = {}) {
-	let n = String(e?.type || "").trim(), r = tt(e);
-	return (t || et(n)) && r ? r : et(n) ? "Subgraph" : n || r || `Node #${e?.id}`;
+function nt(e, t, { isSubgraph: n = !1 } = {}) {
+	let r = String(e?.type || "").trim(), i = et(e);
+	return n && r && !$e(r) && r !== t ? r : i && i !== r && i !== t ? i : "";
 }
-function rt(e, t, { isSubgraph: n = !1 } = {}) {
-	let r = String(e?.type || "").trim(), i = tt(e);
-	return n && r && !et(r) && r !== t ? r : i && i !== r && i !== t ? i : "";
-}
-var it = class {
+var rt = class {
 	_node;
 	_onLocate;
 	_onToggle;
@@ -829,7 +829,7 @@ var it = class {
 	syncFromGraph() {
 		if (this._noteTextarea) {
 			if ((this._el?.ownerDocument || document)?.activeElement !== this._noteTextarea) {
-				let e = Ye(this._node);
+				let e = Je(this._node);
 				this._noteTextarea.value !== e && (this._noteTextarea.value = e, this._noteTextarea._mjrAutoFit?.());
 			}
 			return;
@@ -837,7 +837,7 @@ var it = class {
 		if (!this._node?.widgets) return;
 		let e = (this._el?.ownerDocument || document)?.activeElement || null;
 		for (let t of this._node.widgets) {
-			let n = this._inputMap.get(t.name), r = at(n);
+			let n = this._inputMap.get(t.name), r = it(n);
 			if (!r) continue;
 			if (r.type === "checkbox") {
 				let e = !!t.value;
@@ -857,72 +857,72 @@ var it = class {
 		}), this._onToggle?.(this._expanded);
 	}
 	_render() {
-		let t = this._node, n = document.createElement("section");
-		n.className = "mjr-ws-node", n.dataset.nodeId = String(t.id ?? ""), this._isSubgraph && (n.classList.add("mjr-ws-node--subgraph"), n.dataset.subgraph = "true", n.dataset.childCount = String(this._childCount)), this._depth > 0 && (n.dataset.depth = String(this._depth), n.classList.add("mjr-ws-node--nested"));
-		let r = document.createElement("div");
-		if (r.className = "mjr-ws-node-header", this._collapsible) {
-			this._header = r;
+		let e = this._node, t = document.createElement("section");
+		t.className = "mjr-ws-node", t.dataset.nodeId = String(e.id ?? ""), this._isSubgraph && (t.classList.add("mjr-ws-node--subgraph"), t.dataset.subgraph = "true", t.dataset.childCount = String(this._childCount)), this._depth > 0 && (t.dataset.depth = String(this._depth), t.classList.add("mjr-ws-node--nested"));
+		let n = document.createElement("div");
+		if (n.className = "mjr-ws-node-header", this._collapsible) {
+			this._header = n;
 			let e = document.createElement("button");
 			e.type = "button", e.className = "mjr-icon-btn mjr-ws-node-toggle", e.title = this._expanded ? "Collapse node" : "Expand node", e.addEventListener("click", (e) => {
 				e.stopPropagation(), this.setExpanded(!this._expanded);
-			}), r.appendChild(e), this._toggleBtn = e, r.addEventListener("click", (e) => {
+			}), n.appendChild(e), this._toggleBtn = e, n.addEventListener("click", (e) => {
 				e.target?.closest?.("button") || this.setExpanded(!this._expanded);
-			}), r.title = this._expanded ? "Collapse node" : "Expand node";
+			}), n.title = this._expanded ? "Collapse node" : "Expand node";
 		}
-		let i = document.createElement("div");
-		i.className = "mjr-ws-node-title-wrap";
-		let a = document.createElement("span");
-		a.className = "mjr-ws-node-type";
-		let o = nt(t, { isSubgraph: this._isSubgraph });
-		a.textContent = o, i.appendChild(a);
-		let s = rt(t, o, { isSubgraph: this._isSubgraph });
+		let r = document.createElement("div");
+		r.className = "mjr-ws-node-title-wrap";
+		let i = document.createElement("span");
+		i.className = "mjr-ws-node-type";
+		let a = tt(e, { isSubgraph: this._isSubgraph });
+		i.textContent = a, r.appendChild(i);
+		let s = nt(e, a, { isSubgraph: this._isSubgraph });
 		if (s) {
 			let e = document.createElement("span");
-			e.className = "mjr-ws-node-title", e.textContent = s, i.appendChild(e);
+			e.className = "mjr-ws-node-title", e.textContent = s, r.appendChild(e);
 		}
-		if (r.appendChild(i), this._isSubgraph) {
+		if (n.appendChild(r), this._isSubgraph) {
 			let e = document.createElement("span");
 			e.className = "mjr-ws-node-kind", e.title = `${this._childCount} inner node${this._childCount === 1 ? "" : "s"}`;
 			let t = document.createElement("i");
 			t.className = "pi pi-sitemap", t.setAttribute("aria-hidden", "true"), e.appendChild(t);
-			let n = document.createElement("span");
-			n.textContent = "Subgraph", e.appendChild(n);
+			let r = document.createElement("span");
+			r.textContent = "Subgraph", e.appendChild(r);
 			let i = document.createElement("span");
-			i.className = "mjr-ws-node-kind-count", i.textContent = String(this._childCount), e.appendChild(i), r.appendChild(e), this._subgraphHeaderTitle = `${o} | Subgraph | ${this._childCount} inner node${this._childCount === 1 ? "" : "s"}`, r.title = this._subgraphHeaderTitle;
+			i.className = "mjr-ws-node-kind-count", i.textContent = String(this._childCount), e.appendChild(i), n.appendChild(e), this._subgraphHeaderTitle = `${a} | Subgraph | ${this._childCount} inner node${this._childCount === 1 ? "" : "s"}`, n.title = this._subgraphHeaderTitle;
 		}
 		let c = document.createElement("button");
 		c.type = "button", c.className = "mjr-icon-btn mjr-ws-locate", c.title = "Locate on canvas", c.innerHTML = "<i class=\"pi pi-map-marker\" aria-hidden=\"true\"></i>", c.addEventListener("click", (e) => {
 			e.stopPropagation(), this._locateNode();
-		}), r.appendChild(c), n.appendChild(r);
+		}), n.appendChild(c), t.appendChild(n);
 		let l = document.createElement("div");
-		if (l.className = "mjr-ws-node-body", Je(t)) {
-			let r = document.createElement("textarea");
-			r.className = "mjr-ws-input mjr-ws-textarea mjr-ws-note-textarea", r.value = Ye(t), r.rows = 4;
-			let i = () => {
-				r.style.height = "auto", r.style.height = r.scrollHeight + "px";
+		if (l.className = "mjr-ws-node-body", qe(e)) {
+			let n = document.createElement("textarea");
+			n.className = "mjr-ws-input mjr-ws-textarea mjr-ws-note-textarea", n.value = Je(e), n.rows = 4;
+			let r = () => {
+				n.style.height = "auto", n.style.height = n.scrollHeight + "px";
 			};
-			return r.addEventListener("input", () => {
-				Xe(t, r.value);
-				let n = t?.widgets?.[0], a = n?.inputEl ?? n?.element ?? n?.el ?? null;
-				a != null && "value" in a && a.value !== r.value && (a.value = r.value), i();
+			return n.addEventListener("input", () => {
+				Ye(e, n.value);
+				let t = e?.widgets?.[0], i = t?.inputEl ?? t?.element ?? t?.el ?? null;
+				i != null && "value" in i && i.value !== n.value && (i.value = n.value), r();
 				try {
-					e(t);
+					o(e);
 				} catch {}
-			}), r._mjrAutoFit = i, this._noteTextarea = r, this._autoFits.push(i), l.appendChild(r), this._body = l, n.appendChild(l), this._el = n, this._applyExpandedState(), requestAnimationFrame(i), n;
+			}), n._mjrAutoFit = r, this._noteTextarea = n, this._autoFits.push(r), l.appendChild(n), this._body = l, t.appendChild(l), this._el = t, this._applyExpandedState(), requestAnimationFrame(r), t;
 		}
-		let u = t.widgets ?? [], d = !1;
-		for (let e of u) {
-			let n = String(e.type || "").toLowerCase();
-			if (Ke.has(n) || e.hidden || e.options?.hidden) continue;
+		let u = e.widgets ?? [], d = !1;
+		for (let t of u) {
+			let n = String(t.type || "").toLowerCase();
+			if (Ge.has(n) || t.hidden || t.options?.hidden) continue;
 			d = !0;
 			let r = n === "text" || n === "string" || n === "customtext", i = document.createElement("div");
 			i.className = r ? "mjr-ws-widget-row mjr-ws-widget-row--block" : "mjr-ws-widget-row";
 			let a = document.createElement("label");
-			a.className = "mjr-ws-widget-label", a.textContent = e.name || "";
+			a.className = "mjr-ws-widget-label", a.textContent = t.name || "";
 			let o = document.createElement("div");
 			o.className = "mjr-ws-widget-input";
-			let s = P(e, () => {}, t);
-			o.appendChild(s), this._inputMap.set(e.name, s);
+			let s = re(t, () => {}, e);
+			o.appendChild(s), this._inputMap.set(t.name, s);
 			let c = s._mjrAutoFit ?? s.querySelector?.("textarea")?._mjrAutoFit;
 			c && this._autoFits.push(c), i.appendChild(a), i.appendChild(o), l.appendChild(i);
 		}
@@ -930,7 +930,7 @@ var it = class {
 			let e = document.createElement("div");
 			e.className = "mjr-ws-node-empty", e.textContent = "No editable parameters", l.appendChild(e);
 		}
-		return this._body = l, n.appendChild(l), this._el = n, this._applyExpandedState(), n;
+		return this._body = l, t.appendChild(l), this._el = t, this._applyExpandedState(), t;
 	}
 	_applyExpandedState() {
 		if (this._el && this._body) {
@@ -953,7 +953,7 @@ var it = class {
 		}
 		let e = this._node;
 		if (e) try {
-			m(e, {
+			b(e, {
 				select: !1,
 				focusCanvas: !1
 			});
@@ -962,11 +962,11 @@ var it = class {
 		}
 	}
 };
-function at(e) {
+function it(e) {
 	return e ? e.classList?.contains?.("mjr-ws-text-wrapper") ? e.querySelector?.("textarea") ?? e : e : null;
 }
 // ui/features/viewer/workflowSidebar/WorkflowNodesTab.ts
-var ot = class {
+var at = class {
 	_searchQuery;
 	_expandedNodeIds;
 	_expandedChildrenIds;
@@ -1008,7 +1008,7 @@ var ot = class {
 		}), t.appendChild(r), e.appendChild(t), this._list = document.createElement("div"), this._list.className = "mjr-ws-nodes-list", e.appendChild(this._list), e;
 	}
 	_syncCanvasSelection() {
-		let e = mt()[0] || "", t = null;
+		let e = pt()[0] || "", t = null;
 		for (let n of this._renderers) {
 			let r = String(n._node?.id ?? "") === e;
 			n.el?.classList?.toggle("is-selected-from-graph", r), r && (t = n);
@@ -1030,7 +1030,7 @@ var ot = class {
 		}
 	}
 	_maybeRebuildList() {
-		let e = lt(st()), t = (this._searchQuery || "").toLowerCase().trim(), n = t ? ut(e, t) : e, r = dt(n);
+		let e = ct(ot()), t = (this._searchQuery || "").toLowerCase().trim(), n = t ? lt(e, t) : e, r = ut(n);
 		if (r === this._lastNodeSig) this._syncCanvasSelection();
 		else {
 			this._lastNodeSig = r;
@@ -1045,13 +1045,13 @@ var ot = class {
 		for (let { node: i, children: a } of e) {
 			let e = String(i?.id ?? ""), o = a.length, s = document.createElement("div");
 			s.className = "mjr-ws-tree-item", s.dataset.nodeId = e, s._mjrNodeId = e, s._mjrParentTreeItem = r || null, o > 0 && s.classList.add("mjr-ws-tree-item--subgraph"), n > 0 && s.classList.add("mjr-ws-tree-item--nested");
-			let c = new it(i, {
+			let c = new rt(i, {
 				collapsible: !0,
 				expanded: this._expandedNodeIds.has(e),
 				depth: n,
 				isSubgraph: o > 0,
 				childCount: o,
-				onLocate: () => pt(i),
+				onLocate: () => ft(i),
 				onToggle: (t) => {
 					if (t) {
 						this._expandedNodeIds = /* @__PURE__ */ new Set([e]);
@@ -1061,7 +1061,7 @@ var ot = class {
 			});
 			if (c._mjrTreeItemEl = s, this._renderers.push(c), s.appendChild(c.el), o > 0) {
 				let t = this._expandedChildrenIds.has(e), r = document.createElement("button");
-				r.type = "button", r.className = "mjr-ws-children-toggle", n > 0 && r.classList.add("mjr-ws-children-toggle--nested"), ft(r, o, t);
+				r.type = "button", r.className = "mjr-ws-children-toggle", n > 0 && r.classList.add("mjr-ws-children-toggle--nested"), dt(r, o, t);
 				let i = document.createElement("div");
 				i.className = "mjr-ws-children", i.hidden = !t, s._mjrChildrenToggle = r, s._mjrChildrenEl = i, s._mjrChildCount = o, this._renderItems(a, i, n + 1, s), r.addEventListener("click", () => {
 					this._setTreeItemChildrenOpen(s, i.hidden);
@@ -1073,7 +1073,7 @@ var ot = class {
 	_setTreeItemChildrenOpen(e, t) {
 		if (!e?._mjrChildrenEl || !e?._mjrChildrenToggle) return;
 		let n = String(e._mjrNodeId || "");
-		e._mjrChildrenEl.hidden = !t, n && (t ? this._expandedChildrenIds.add(n) : this._expandedChildrenIds.delete(n)), ft(e._mjrChildrenToggle, Number(e._mjrChildCount) || 0, t);
+		e._mjrChildrenEl.hidden = !t, n && (t ? this._expandedChildrenIds.add(n) : this._expandedChildrenIds.delete(n)), dt(e._mjrChildrenToggle, Number(e._mjrChildCount) || 0, t);
 	}
 	_openTreeBranch(e) {
 		let t = e || null;
@@ -1084,23 +1084,23 @@ var ot = class {
 		this._setTreeItemChildrenOpen(e, !0);
 	}
 };
-function st() {
+function ot() {
 	try {
-		return _();
+		return C();
 	} catch {
 		return null;
 	}
 }
-function ct(e) {
-	return b(e);
+function st(e) {
+	return fe(e);
 }
-function lt(e, t = /* @__PURE__ */ new Set()) {
+function ct(e, t = /* @__PURE__ */ new Set()) {
 	if (!e || t.has(e)) return [];
 	t.add(e);
-	let n = y(e), r = [];
+	let n = de(e), r = [];
 	for (let e of n) {
 		if (!e) continue;
-		let n = ct(e).flatMap((e) => lt(e, t));
+		let n = st(e).flatMap((e) => ct(e, t));
 		r.push({
 			node: e,
 			children: n
@@ -1108,10 +1108,10 @@ function lt(e, t = /* @__PURE__ */ new Set()) {
 	}
 	return r;
 }
-function ut(e, t) {
+function lt(e, t) {
 	let n = [];
 	for (let { node: r, children: i } of e) {
-		let e = (r.type || "").toLowerCase().includes(t) || (r.title || "").toLowerCase().includes(t), a = ut(i, t);
+		let e = (r.type || "").toLowerCase().includes(t) || (r.title || "").toLowerCase().includes(t), a = lt(i, t);
 		(e || a.length > 0) && n.push({
 			node: r,
 			children: a
@@ -1119,14 +1119,14 @@ function ut(e, t) {
 	}
 	return n;
 }
-function dt(e) {
+function ut(e) {
 	let t = [];
 	function n(e) {
 		for (let { node: r, children: i } of e) t.push(r.id), t.push("["), n(i), t.push("]");
 	}
 	return n(e), t.join(",");
 }
-function ft(e, t, n) {
+function dt(e, t, n) {
 	let r = n ? "pi-chevron-down" : "pi-chevron-right";
 	e.textContent = "";
 	let i = document.createElement("i");
@@ -1134,98 +1134,98 @@ function ft(e, t, n) {
 	let a = document.createElement("span");
 	a.textContent = `${t} inner node${t === 1 ? "" : "s"}`, e.appendChild(a), e.setAttribute("aria-expanded", String(n));
 }
-function pt(e) {
+function ft(e) {
 	try {
-		m(e);
+		b(e);
 	} catch (e) {
 		console.debug?.("[MFV] _focusNode", e);
 	}
 }
-function mt() {
+function pt() {
 	try {
-		return t();
+		return s();
 	} catch (e) {
 		console.debug?.("[MFV] _getSelectedNodeIds", e);
 	}
 	return [];
 }
 // ui/features/viewer/workflowGraphMap/workflowGraphMapData.ts
-var ht = /* @__PURE__ */ new Map(), gt = null;
-async function _t(e) {
-	let t = Array.from(new Set(yt(e).map((e) => G(e)).filter(Boolean)));
-	if (t.length && t.filter((e) => !ht.has(e)).length) try {
-		gt ||= g("/object_info").then((e) => e?.ok ? e.json() : null).then((e) => {
-			if (e && typeof e == "object") for (let [t, n] of Object.entries(e)) ht.set(String(t), n);
+var mt = /* @__PURE__ */ new Map(), ht = null;
+async function gt(e) {
+	let t = Array.from(new Set(vt(e).map((e) => K(e)).filter(Boolean)));
+	if (t.length && t.filter((e) => !mt.has(e)).length) try {
+		ht ||= S("/object_info").then((e) => e?.ok ? e.json() : null).then((e) => {
+			if (e && typeof e == "object") for (let [t, n] of Object.entries(e)) mt.set(String(t), n);
 			return e;
-		}).catch(() => null), await gt;
+		}).catch(() => null), await ht;
 	} catch {}
 }
-function vt(e) {
-	let t = zt(e), n = Bt(e);
+function _t(e) {
+	let t = Rt(e), n = zt(e);
 	for (let e of t) {
-		let t = Vt(K(e));
-		if (t) return Wt(t, n), Ut(t), t;
+		let t = Bt(q(e));
+		if (t) return Ut(t, n), Ht(t), t;
 	}
 	return null;
 }
-function yt(e, t = null) {
+function vt(e, t = null) {
 	let n = t?.includeSubgraphs !== !1, r = Array.isArray(e?.nodes) ? e.nodes.filter(Boolean) : [];
 	if (!n) return r;
-	let i = [...r], a = J(e);
+	let i = [...r], a = Y(e);
 	for (let n of r) {
-		let r = rn(e, n, a);
-		r && i.push(...yt(r, t));
+		let r = nn(e, n, a);
+		r && i.push(...vt(r, t));
 	}
 	return i;
 }
-function bt(e, t, n = null) {
+function yt(e, t, n = null) {
 	let r = n?.includeSubgraphs !== !1, i = String(t ?? "");
 	if (!i) return null;
 	if (!r) return (Array.isArray(e?.nodes) ? e.nodes : []).find((e) => String(e?.id ?? e?.ID ?? "") === i) || null;
-	if (i.includes("::")) return an(e, i.split("::").filter(Boolean));
+	if (i.includes("::")) return rn(e, i.split("::").filter(Boolean));
 	let a = (Array.isArray(e?.nodes) ? e.nodes : []).find((e) => String(e?.id ?? e?.ID ?? "") === i) || null;
 	if (a) return a;
 	for (let t of Array.isArray(e?.nodes) ? e.nodes : []) {
-		let n = rn(e, t, J(e)), r = n ? bt(n, i) : null;
+		let n = nn(e, t, Y(e)), r = n ? yt(n, i) : null;
 		if (r) return r;
 	}
 	return null;
 }
-function xt(e) {
-	return A(e);
+function bt(e) {
+	return j(e);
 }
-function G(e) {
-	return E(e);
+function K(e) {
+	return te(e);
+}
+function xt(e) {
+	return w(e);
 }
 function St(e) {
-	return C(e);
-}
-function Ct(e) {
-	let t = wt(e), n = e?.properties && typeof e.properties == "object" ? e.properties : null;
+	let t = Ct(e), n = e?.properties && typeof e.properties == "object" ? e.properties : null;
 	if (Array.isArray(e?._mjrSubgraphProxyParams)) for (let n of e._mjrSubgraphProxyParams) {
 		let e = String(n?.label || n?.key || "").trim();
 		e && !t.some(([t]) => String(t) === e) && t.push([e, n?.value]);
 	}
-	if (n) for (let [e, r] of Object.entries(n)) jt(e) || r != null && typeof r != "object" && t.push([e, r]);
+	if (n) for (let [e, r] of Object.entries(n)) At(e) || r != null && typeof r != "object" && t.push([e, r]);
 	return t.slice(0, 160);
 }
-function wt(e) {
+function Ct(e) {
 	let t = [], n = e?._mjrPromptInputs && typeof e._mjrPromptInputs == "object" ? e._mjrPromptInputs : null, r = e?.inputs && typeof e.inputs == "object" ? e.inputs : null;
-	if (n && !Array.isArray(n)) for (let [e, r] of Object.entries(n)) At(r) || t.push([e, r]);
-	if (r && !Array.isArray(r)) for (let [e, n] of Object.entries(r)) At(n) || t.some(([t]) => String(t) === String(e)) || t.push([e, n]);
-	for (let { label: n, value: r } of Tt(e)) t.some(([e]) => String(e) === String(n)) || t.push([n, r]);
+	if (n && !Array.isArray(n)) for (let [e, r] of Object.entries(n)) kt(r) || t.push([e, r]);
+	if (r && !Array.isArray(r)) for (let [e, n] of Object.entries(r)) kt(n) || t.some(([t]) => String(t) === String(e)) || t.push([e, n]);
+	for (let { label: n, value: r } of wt(e)) t.some(([e]) => String(e) === String(n)) || t.push([n, r]);
 	return t;
 }
-function Tt(e) {
+function wt(e) {
 	let t = e?.widgets_values;
-	if (Et(t)) return Object.entries(t).map(([e, t], n) => ({
+	if (Tt(t)) return Object.entries(t).map(([e, t], n) => ({
 		label: e,
 		value: t,
 		index: n
 	}));
-	let n = Dt(t), r = Array.isArray(e?.widgets) ? e.widgets : [], i = Pt(Mt(e)), a = kt(e);
+	let n = Et(t), r = Array.isArray(e?.widgets) ? e.widgets : [], i = Nt(jt(e)), a = Ot(e);
 	return n.map((t, n) => {
-		let o = Rt(e, n, t);
+		let o = Lt(e, n, t);
 		return {
 			label: a[n] || r[n]?.name || r[n]?.label || i[n] || o || `param ${n + 1}`,
 			value: t,
@@ -1233,70 +1233,70 @@ function Tt(e) {
 		};
 	});
 }
-function Et(e) {
-	return !(!e || typeof e != "object" || Array.isArray(e) || Ot(e));
+function Tt(e) {
+	return !(!e || typeof e != "object" || Array.isArray(e) || Dt(e));
 }
-function Dt(e) {
+function Et(e) {
 	if (Array.isArray(e)) return e;
-	if (!Ot(e)) return [];
+	if (!Dt(e)) return [];
 	let t = Math.max(0, Math.floor(Number(e.length) || 0)), n = [];
 	for (let r = 0; r < t; r += 1) n.push(e[r]);
 	return n;
 }
-function Ot(e) {
+function Dt(e) {
 	if (!e || typeof e != "object" || Array.isArray(e)) return !1;
 	let t = Number(e.length);
 	return !(!Number.isFinite(t) || t < 0);
 }
-function kt(e) {
-	let t = (Array.isArray(e?.inputs) ? e.inputs : []).filter(Ft), n = [], r = /* @__PURE__ */ new Set(), i = (e) => {
+function Ot(e) {
+	let t = (Array.isArray(e?.inputs) ? e.inputs : []).filter(Pt), n = [], r = /* @__PURE__ */ new Set(), i = (e) => {
 		let t = `${String(e?.name || "")}\u0000${String(e?.label || "")}\u0000${String(e?.link ?? "")}`;
 		r.has(t) || (r.add(t), n.push(e));
 	};
 	for (let e of t) i(e);
 	return n.map((e) => String(e?.label || e?.localized_name || e?.name || e?.widget?.name || e?.widget?.label || "").trim());
 }
-function At(e) {
+function kt(e) {
 	return Array.isArray(e) && e.length === 2 && String(e[0] ?? "").trim() !== "" && Number.isFinite(Number(e[1]));
 }
-function jt(e) {
-	let t = q(String(e ?? "").trim());
+function At(e) {
+	let t = J(String(e ?? "").trim());
 	return !t || t === "cnr_id" || t === "ver" || t === "node_name_for_s&r" || t === "subgraph_name" || t === "subgraph_id" || t === "enabletabs" || t === "tabwidth" || t === "tabxoffset" || t === "hassecondtab" || t === "secondtabtext" || t === "secondtaboffset" || t === "secondtabwidth" || t.startsWith("ue_");
 }
-function Mt(e) {
-	let t = G(e);
-	return t && ht.get(t) || null;
+function jt(e) {
+	let t = K(e);
+	return t && mt.get(t) || null;
 }
-function Nt(e) {
+function Mt(e) {
 	let t = e?.input_order;
 	if (t && typeof t == "object") return [...Array.isArray(t.required) ? t.required : [], ...Array.isArray(t.optional) ? t.optional : []].filter(Boolean);
 	let n = e?.input;
 	return n && typeof n == "object" ? ["required", "optional"].flatMap((e) => n[e] && typeof n[e] == "object" ? Object.keys(n[e]) : []).filter(Boolean) : [];
 }
-function Pt(e) {
+function Nt(e) {
 	let t = e?.input;
-	if (!t || typeof t != "object") return Nt(e);
+	if (!t || typeof t != "object") return Mt(e);
 	let n = [];
 	for (let e of ["required", "optional"]) {
 		let r = t[e];
-		if (r && typeof r == "object") for (let [e, t] of Object.entries(r)) It(t) && n.push(e);
+		if (r && typeof r == "object") for (let [e, t] of Object.entries(r)) Ft(t) && n.push(e);
 	}
-	return n.length ? n : Nt(e);
+	return n.length ? n : Mt(e);
 }
-function Ft(e) {
+function Pt(e) {
 	return !e || typeof e != "object" ? !1 : !!(e.widget === !0 || e.widget && typeof e.widget == "object" || typeof e.widget == "string" && e.widget.trim() || e.widget_index != null || e.widgetIndex != null);
 }
-function It(e) {
+function Ft(e) {
 	let t = Array.isArray(e) ? e : [], n = t[0], r = t[1] && typeof t[1] == "object" && !Array.isArray(t[1]) ? t[1] : null;
-	return r?.forceInput === !0 || r?.rawLink === !0 ? !1 : r?.widgetType && String(r.widgetType).trim() ? !0 : Lt(n);
+	return r?.forceInput === !0 || r?.rawLink === !0 ? !1 : r?.widgetType && String(r.widgetType).trim() ? !0 : It(n);
 }
-function Lt(e) {
+function It(e) {
 	if (Array.isArray(e)) return !0;
 	let t = String(e || "").trim().toUpperCase();
 	return t ? t === "INT" || t === "FLOAT" || t === "STRING" || t === "BOOLEAN" || t === "BOOL" || t === "COMBO" || t === "ENUM" : !1;
 }
-function Rt(e, t, n) {
-	let r = G(e), i = xt(e), a = `${r} ${i}`.toLowerCase(), o = String(n ?? "").toLowerCase();
+function Lt(e, t, n) {
+	let r = K(e), i = bt(e), a = `${r} ${i}`.toLowerCase(), o = String(n ?? "").toLowerCase();
 	if (a.includes("ksamplerselect")) return "sampler_name";
 	if (a.includes("ksampler")) return [
 		"seed",
@@ -1324,8 +1324,8 @@ function Rt(e, t, n) {
 		if (t === 2) return "device";
 	}
 	if (/primitive(?:int|float|string|boolean)|constant/.test(a) && t === 0) {
-		let e = q(i);
-		return e && e !== q(r) ? e : "value";
+		let e = J(i);
+		return e && e !== J(r) ? e : "value";
 	}
 	if (a.includes("cliptext") || a.includes("prompt")) return t === 0 ? "text" : null;
 	if (o.includes(".safetensors") || o.includes(".ckpt")) return "model";
@@ -1337,8 +1337,8 @@ function Rt(e, t, n) {
 	}
 	return null;
 }
-function zt(e) {
-	let t = K(e?.metadata_raw), n = K(e?.metadata);
+function Rt(e) {
+	let t = q(e?.metadata_raw), n = q(e?.metadata);
 	return [
 		e?.workflow,
 		e?.Workflow,
@@ -1379,8 +1379,8 @@ function zt(e) {
 		n?.Prompt
 	].filter((e) => e != null);
 }
-function Bt(e) {
-	let t = K(e?.metadata_raw), n = K(e?.metadata), r = [
+function zt(e) {
+	let t = q(e?.metadata_raw), n = q(e?.metadata), r = [
 		e?.prompt,
 		e?.Prompt,
 		t?.prompt,
@@ -1389,12 +1389,12 @@ function Bt(e) {
 		n?.Prompt
 	];
 	for (let e of r) {
-		let t = K(e);
+		let t = q(e);
 		if (t && typeof t == "object" && !Array.isArray(t)) return t;
 	}
 	return null;
 }
-function K(e) {
+function q(e) {
 	if (!e) return null;
 	if (typeof e == "object") return e;
 	if (typeof e != "string") return null;
@@ -1406,16 +1406,16 @@ function K(e) {
 		return null;
 	}
 }
-function Vt(e) {
+function Bt(e) {
 	if (!e || typeof e != "object") return null;
 	if (Array.isArray(e.nodes)) return e;
-	let t = Ht(e);
+	let t = Vt(e);
 	if (t) return t;
-	if (e.prompt && typeof e.prompt == "object") return D(e.prompt);
-	let n = D(e);
+	if (e.prompt && typeof e.prompt == "object") return O(e.prompt);
+	let n = O(e);
 	return n && Array.isArray(n.nodes) ? n : null;
 }
-function Ht(e) {
+function Vt(e) {
 	for (let t of [
 		"workflow",
 		"Workflow",
@@ -1431,33 +1431,33 @@ function Ht(e) {
 	}
 	return null;
 }
-function Ut(e, t = /* @__PURE__ */ new WeakSet()) {
+function Ht(e, t = /* @__PURE__ */ new WeakSet()) {
 	if (!e || typeof e != "object" || t.has(e)) return;
 	t.add(e);
-	let n = J(e);
+	let n = Y(e);
 	for (let r of Array.isArray(e?.nodes) ? e.nodes : []) {
-		Yt(r, n);
-		let i = rn(e, r, n);
-		i && (Xt(r, i), Ut(i, t));
+		Jt(r, n);
+		let i = nn(e, r, n);
+		i && (Yt(r, i), Ht(i, t));
 	}
 }
-function Wt(e, t) {
+function Ut(e, t) {
 	if (!e || typeof e != "object" || !t || typeof t != "object") return;
-	let n = Kt(t);
-	n.length && Gt(e, n, /* @__PURE__ */ new WeakSet());
+	let n = Gt(t);
+	n.length && Wt(e, n, /* @__PURE__ */ new WeakSet());
 }
-function Gt(e, t, n) {
+function Wt(e, t, n) {
 	if (!e || typeof e != "object" || n.has(e)) return;
 	n.add(e);
-	let r = J(e);
+	let r = Y(e);
 	for (let i of Array.isArray(e?.nodes) ? e.nodes : []) {
-		let a = qt(i, t);
+		let a = Kt(i, t);
 		a?.inputs && typeof a.inputs == "object" && !Array.isArray(a.inputs) && (i._mjrPromptInputs = a.inputs);
-		let o = rn(e, i, r);
-		o && Gt(o, t, n);
+		let o = nn(e, i, r);
+		o && Wt(o, t, n);
 	}
 }
-function Kt(e) {
+function Gt(e) {
 	if (!e || typeof e != "object" || Array.isArray(e)) return [];
 	let t = [];
 	for (let [n, r] of Object.entries(e)) {
@@ -1474,39 +1474,39 @@ function Kt(e) {
 	}
 	return t;
 }
-function qt(e, t) {
-	let n = String(e?.id ?? e?.ID ?? "").trim(), r = Jt(G(e));
+function Kt(e, t) {
+	let n = String(e?.id ?? e?.ID ?? "").trim(), r = qt(K(e));
 	if (!n || !r) return null;
-	let i = t.find((e) => e.id === n && Jt(e.classType) === r);
+	let i = t.find((e) => e.id === n && qt(e.classType) === r);
 	if (i) return i;
-	let a = t.filter((e) => e.leafId === n && Jt(e.classType) === r);
+	let a = t.filter((e) => e.leafId === n && qt(e.classType) === r);
 	return a.length === 1 ? a[0] : null;
 }
-function Jt(e) {
+function qt(e) {
 	return String(e || "").trim().toLowerCase();
 }
-function Yt(e, t) {
+function Jt(e, t) {
 	if (!e || typeof e != "object") return;
-	let n = nn(e).find((e) => t.has(String(e)));
+	let n = tn(e).find((e) => t.has(String(e)));
 	if (!n) return;
 	let r = t.get(String(n)), i = String(r?.name || r?.title || e?.subgraph?.name || e?.subgraph_instance?.name || "").trim();
 	if (!i) return;
 	let a = e?.properties && typeof e.properties == "object" ? e.properties : e.properties = {};
 	String(a.subgraph_name || "").trim() || (a.subgraph_name = i), String(a.subgraph_id || "").trim() || (a.subgraph_id = n);
 }
-function Xt(e, t) {
+function Yt(e, t) {
 	let n = Array.isArray(e?.properties?.proxyWidgets) ? e.properties.proxyWidgets : [];
 	if (!n.length || !Array.isArray(t?.nodes)) return;
-	let r = new Map(t.nodes.filter(Boolean).map((e) => [String(e?.id ?? e?.ID ?? ""), e])), i = Zt(e), a = Qt(t), o = [];
+	let r = new Map(t.nodes.filter(Boolean).map((e) => [String(e?.id ?? e?.ID ?? ""), e])), i = Xt(e), a = Zt(t), o = [];
 	for (let e = 0; e < n.length; e += 1) {
 		let t = n[e], s = Array.isArray(t) ? t[0] : t?.nodeId ?? t?.node_id ?? t?.id, c = Array.isArray(t) ? t[1] : t?.widget ?? t?.name ?? t?.widgetName, l = r.get(String(s ?? ""));
 		if (!l) continue;
-		let u = Ct(l);
+		let u = St(l);
 		if (!u.length) continue;
-		let d = u.find(([e]) => q(e) === q(c)) || u.find(([e]) => q(e) === "value") || (u.length === 1 ? u[0] : null);
+		let d = u.find(([e]) => J(e) === J(c)) || u.find(([e]) => J(e) === "value") || (u.length === 1 ? u[0] : null);
 		if (!d) continue;
-		let f = `${String(s)}:${$t(t, c, d[0])}`, p = a.get(f) || a.get(String(s)) || en(l, d[0], c);
-		(!i.size || i.has(q(p))) && o.push({
+		let f = `${String(s)}:${Qt(t, c, d[0])}`, p = a.get(f) || a.get(String(s)) || $t(l, d[0], c);
+		(!i.size || i.has(J(p))) && o.push({
 			label: p,
 			value: d[1],
 			innerNodeId: s,
@@ -1515,49 +1515,49 @@ function Xt(e, t) {
 	}
 	o.length && (e._mjrSubgraphProxyParams = o);
 }
-function Zt(e) {
+function Xt(e) {
 	let t = Array.isArray(e?.inputs) ? e.inputs : [], n = /* @__PURE__ */ new Set();
 	for (let e of t) {
-		if (!Ft(e)) continue;
+		if (!Pt(e)) continue;
 		let t = String(e?.label || e?.localized_name || e?.name || "").trim();
-		t && n.add(q(t));
+		t && n.add(J(t));
 	}
 	return n;
 }
-function Qt(e) {
+function Zt(e) {
 	let t = Array.isArray(e?.inputs) ? e.inputs : [], n = Array.isArray(e?.links) ? e.links : [], r = /* @__PURE__ */ new Map();
 	for (let e of n) {
 		let n = Array.isArray(e) ? e[1] : e?.origin_id ?? e?.originId ?? e?.from;
 		if (String(n) !== "-10") continue;
 		let i = Number(Array.isArray(e) ? e[2] : e?.origin_slot ?? e?.originSlot ?? e?.fromSlot), a = Array.isArray(e) ? e[3] : e?.target_id ?? e?.targetId ?? e?.to, o = Number(Array.isArray(e) ? e[4] : e?.target_slot ?? e?.targetSlot ?? e?.toSlot), s = Number.isFinite(i) ? t[i] : null, c = String(s?.label || s?.localized_name || s?.name || "").trim();
-		c && a != null && q(c) !== "value" && (r.set(String(a), c), Number.isFinite(o) && r.set(`${String(a)}:${o}`, c));
+		c && a != null && J(c) !== "value" && (r.set(String(a), c), Number.isFinite(o) && r.set(`${String(a)}:${o}`, c));
 	}
 	return r;
 }
-function $t(e, t, n) {
+function Qt(e, t, n) {
 	if (e && typeof e == "object" && !Array.isArray(e)) {
 		let t = e.target_slot ?? e.targetSlot ?? e.slot;
 		if (Number.isFinite(Number(t))) return Number(t);
 	}
 	return 0;
 }
-function en(e, t, n) {
-	let r = String(xt(e) || "").trim(), i = String(t || n || "").trim();
-	return r && i && q(i) !== "value" ? `${r} ${i}` : r || i || "param";
-}
-function q(e) {
-	return String(e ?? "").trim().toLowerCase().replace(/\s+/g, "_");
+function $t(e, t, n) {
+	let r = String(bt(e) || "").trim(), i = String(t || n || "").trim();
+	return r && i && J(i) !== "value" ? `${r} ${i}` : r || i || "param";
 }
 function J(e) {
+	return String(e ?? "").trim().toLowerCase().replace(/\s+/g, "_");
+}
+function Y(e) {
 	let t = [
 		...Array.isArray(e?.definitions?.subgraphs) ? e.definitions.subgraphs : [],
 		...Array.isArray(e?.subgraphs) ? e.subgraphs : [],
 		...Array.isArray(e?.rootGraph?.subgraphs) ? e.rootGraph.subgraphs : []
 	], n = /* @__PURE__ */ new Map();
-	for (let e of t) for (let t of tn(e)) t != null && n.set(String(t), e);
+	for (let e of t) for (let t of en(e)) t != null && n.set(String(t), e);
 	return n;
 }
-function tn(e) {
+function en(e) {
 	let t = e?.properties && typeof e.properties == "object" ? e.properties : {};
 	return [
 		e?.id,
@@ -1571,7 +1571,7 @@ function tn(e) {
 		t.subgraphId
 	].filter((e) => e != null && String(e).trim());
 }
-function nn(e) {
+function tn(e) {
 	let t = e?.properties && typeof e.properties == "object" ? e.properties : {};
 	return [
 		e?.type,
@@ -1583,7 +1583,7 @@ function nn(e) {
 		t.subgraph_name
 	].filter((e) => e != null && String(e).trim());
 }
-function rn(e, t, n = J(e)) {
+function nn(e, t, n = Y(e)) {
 	let r = [
 		t?.subgraph,
 		t?._subgraph,
@@ -1594,33 +1594,33 @@ function rn(e, t, n = J(e)) {
 		t?.subgraph_instance?.graph,
 		t?.inner_graph,
 		t?.subgraph_graph,
-		...nn(t).map((e) => n.get(String(e)))
+		...tn(t).map((e) => n.get(String(e)))
 	];
 	for (let e of r) if (e && typeof e == "object" && Array.isArray(e.nodes)) return e;
 	return Array.isArray(t?.nodes) ? { nodes: t.nodes } : null;
 }
-function an(e, t) {
+function rn(e, t) {
 	let n = e, r = null;
 	for (let e = 0; e < t.length; e += 1) {
 		let i = String(t[e] ?? "").trim();
 		if (!i || (r = (Array.isArray(n?.nodes) ? n.nodes : []).find((e) => String(e?.id ?? e?.ID ?? "") === i) || null, !r)) return null;
 		if (e >= t.length - 1) break;
-		let a = rn(n, r, J(n));
+		let a = nn(n, r, Y(n));
 		if (!a) return null;
 		n = a;
 	}
 	return r;
 }
 // ui/features/viewer/workflowGraphMap/workflowGraphMapActions.ts
-async function on(e) {
+async function an(e) {
 	if (!e) return !1;
-	let t = JSON.stringify(mn(e), null, 2);
-	return F(t);
+	let t = JSON.stringify(pn(e), null, 2);
+	return I(t);
 }
-async function sn(e) {
-	return F(cn(e));
+async function on(e) {
+	return I(sn(e));
 }
-function cn(e) {
+function sn(e) {
 	if (e == null) return "";
 	if (typeof e == "string") return e;
 	if (typeof e == "number" || typeof e == "boolean") return String(e);
@@ -1630,34 +1630,34 @@ function cn(e) {
 		return String(e);
 	}
 }
-function ln(e) {
-	return s(e);
+function cn(e) {
+	return p(e);
 }
-function un(e) {
-	let t = _();
+function ln(e) {
+	let t = C();
 	if (!e || !t || typeof t.add != "function") return !1;
 	let n = String(e?.type || e?.class_type || e?.comfyClass || "").trim(), r = null;
 	try {
-		r = u(n);
+		r = g(n);
 	} catch (e) {
 		console.debug?.("[MFV Graph Map] createNode failed", e);
 	}
 	if (!r) return !1;
 	try {
 		let t = typeof structuredClone == "function" ? structuredClone(e) : JSON.parse(JSON.stringify(e));
-		return hn(t, e), delete t.id, Array.isArray(t.pos) && (t.pos = [Number(t.pos[0] || 0) + 32, Number(t.pos[1] || 0) + 32]), typeof r.configure == "function" ? r.configure(t) : Object.assign(r, t), p(r);
+		return mn(t, e), delete t.id, Array.isArray(t.pos) && (t.pos = [Number(t.pos[0] || 0) + 32, Number(t.pos[1] || 0) + 32]), typeof r.configure == "function" ? r.configure(t) : Object.assign(r, t), y(r);
 	} catch (e) {
 		return console.debug?.("[MFV Graph Map] import node failed", e), !1;
 	}
 }
-function dn(e) {
-	let t = fn();
+function un(e) {
+	let t = dn();
 	if (!e || !t) return {
 		ok: !1,
 		count: 0,
 		reason: "no-target"
 	};
-	let n = pn(e), r = Array.isArray(t.widgets) ? t.widgets : [];
+	let n = fn(e), r = Array.isArray(t.widgets) ? t.widgets : [];
 	if (!n.length || !r.length) return {
 		ok: !1,
 		count: 0,
@@ -1665,84 +1665,84 @@ function dn(e) {
 	};
 	let i = /* @__PURE__ */ new Map();
 	r.forEach((e, t) => {
-		for (let n of _n(e)) i.has(n) || i.set(n, {
+		for (let n of gn(e)) i.has(n) || i.set(n, {
 			widget: e,
 			index: t
 		});
 	});
-	let o = yn(G(e)), s = yn(t?.type || t?.comfyClass || t?.class_type), c = !!(o && s && o === s), l = /* @__PURE__ */ new Set(), u = 0;
+	let a = vn(K(e)), o = vn(t?.type || t?.comfyClass || t?.class_type), s = !!(a && o && a === o), c = /* @__PURE__ */ new Set(), l = 0;
 	for (let e of n) {
-		let n = vn(e.label), a = n ? i.get(n) : null, o = e.index;
-		if ((!a || l.has(a.index)) && c && typeof o == "number" && Number.isInteger(o)) {
+		let n = _n(e.label), a = n ? i.get(n) : null, o = e.index;
+		if ((!a || c.has(a.index)) && s && typeof o == "number" && Number.isInteger(o)) {
 			let e = r[o];
 			e && (a = {
 				widget: e,
 				index: o
 			});
 		}
-		a && !l.has(a.index) && oe(a.widget, Y(e.value), t) && (l.add(a.index), u += 1);
+		a && !c.has(a.index) && se(a.widget, X(e.value), t) && (c.add(a.index), l += 1);
 	}
-	return a(), {
-		ok: u > 0,
-		count: u,
-		reason: u > 0 ? "ok" : "no-match",
+	return d(), {
+		ok: l > 0,
+		count: l,
+		reason: l > 0 ? "ok" : "no-match",
 		targetNode: t
 	};
 }
-function fn() {
-	return d() || null;
+function dn() {
+	return _() || null;
 }
-function pn(e) {
-	let t = Ct(e);
+function fn(e) {
+	let t = St(e);
 	return Array.isArray(t) && t.length ? t.map(([e, t]) => ({
 		label: e,
 		value: t
-	})) : Tt(e);
+	})) : wt(e);
 }
-function mn(e) {
+function pn(e) {
 	let t = typeof structuredClone == "function" ? structuredClone(e) : JSON.parse(JSON.stringify(e));
-	return hn(t, e), t;
+	return mn(t, e), t;
 }
-function hn(e, t) {
+function mn(e, t) {
 	let n = t?._mjrPromptInputs && typeof t._mjrPromptInputs == "object" ? t._mjrPromptInputs : null;
 	if (n) {
-		let r = gn(t, n);
+		let r = hn(t, n);
 		r && (e.widgets_values = r);
 	}
 	delete e._mjrPromptInputs, delete e._mjrSubgraphProxyParams;
 }
-function gn(e, t) {
-	let n = yn(G(e)), r = Tt(e), i = new Map(r.map((e) => [vn(e.label), e.value]));
-	if (n.includes("ksamplerselect")) return t.sampler_name == null ? null : [Y(t.sampler_name)];
+function hn(e, t) {
+	let n = vn(K(e)), r = wt(e), i = new Map(r.map((e) => [_n(e.label), e.value]));
+	if (n.includes("ksamplerselect")) return t.sampler_name == null ? null : [X(t.sampler_name)];
 	if (n.includes("ksampler")) {
 		let e = t.control_after_generate ?? i.get("control_after_generate") ?? r[1]?.value;
 		return [
-			Y(t.seed),
-			Y(e),
-			Y(t.steps),
-			Y(t.cfg),
-			Y(t.sampler_name),
-			Y(t.scheduler),
-			Y(t.denoise)
+			X(t.seed),
+			X(e),
+			X(t.steps),
+			X(t.cfg),
+			X(t.sampler_name),
+			X(t.scheduler),
+			X(t.denoise)
 		];
 	}
 	return null;
 }
-function _n(e) {
+function gn(e) {
 	return [
 		e?.name,
 		e?.label,
 		e?.options?.name,
 		e?.options?.label
-	].map(vn).filter(Boolean);
+	].map(_n).filter(Boolean);
 }
-function vn(e) {
+function _n(e) {
 	return String(e ?? "").trim().toLowerCase().replace(/\s+/g, "_");
 }
-function yn(e) {
+function vn(e) {
 	return String(e ?? "").trim().toLowerCase();
 }
-function Y(e) {
+function X(e) {
 	if (typeof e != "object" || !e) return e;
 	try {
 		return typeof structuredClone == "function" ? structuredClone(e) : JSON.parse(JSON.stringify(e));
@@ -1751,7 +1751,7 @@ function Y(e) {
 	}
 }
 // ui/features/viewer/workflowGraphMap/WorkflowGraphMapPanel.ts
-var bn = 64, xn = class {
+var yn = 64, bn = class {
 	constructor({ large: e = !1 } = {}) {
 		this._asset = null, this._workflow = null, this._selectedNodeId = "", this._renderInfo = null, this._resizeObserver = null, this._resizeObservedTarget = null, this._resizeObserverWindow = null, this._large = !!e, this._view = {
 			zoom: 1,
@@ -1763,11 +1763,11 @@ var bn = 64, xn = class {
 		return this._el;
 	}
 	setAsset(e) {
-		this._asset !== e && (this._asset = e || null, this._workflow = vt(this._asset), this._selectedNodeId = "", this._view = {
+		this._asset !== e && (this._asset = e || null, this._workflow = _t(this._asset), this._selectedNodeId = "", this._view = {
 			zoom: 1,
 			centerX: null,
 			centerY: null
-		}, this.refresh(), _t(this._workflow).then(() => this.refresh()).catch(() => {}));
+		}, this.refresh(), gt(this._workflow).then(() => this.refresh()).catch(() => {}));
 	}
 	refresh() {
 		this._ensureResizeObserver(), this._el?.isConnected && (this._renderCanvas(), this._renderDetails());
@@ -1784,7 +1784,7 @@ var bn = 64, xn = class {
 	_ensureResizeObserver() {
 		let e = this._mapWrap;
 		if (!e) return;
-		let t = X(e), n = t?.ResizeObserver || globalThis.ResizeObserver;
+		let t = Z(e), n = t?.ResizeObserver || globalThis.ResizeObserver;
 		if (typeof n == "function" && !(this._resizeObserver && this._resizeObservedTarget === e && this._resizeObserverWindow === t)) {
 			try {
 				this._resizeObserver?.disconnect?.();
@@ -1805,10 +1805,10 @@ var bn = 64, xn = class {
 		}
 		let e = this._canvas;
 		if (!e) return;
-		let t = e.getBoundingClientRect(), n = Math.max(1, Math.floor(t.width || e.clientWidth || 1)), r = Math.max(1, Math.floor(t.height || e.clientHeight || 1)), i = X(e), a = Math.max(1, Math.min(2, Number(i?.devicePixelRatio) || 1)), o = Math.floor(n * a), s = Math.floor(r * a);
+		let t = e.getBoundingClientRect(), n = Math.max(1, Math.floor(t.width || e.clientWidth || 1)), r = Math.max(1, Math.floor(t.height || e.clientHeight || 1)), i = Z(e), a = Math.max(1, Math.min(2, Number(i?.devicePixelRatio) || 1)), o = Math.floor(n * a), s = Math.floor(r * a);
 		(e.width !== o || e.height !== s) && (e.width = o, e.height = s);
 		let c = e.getContext?.("2d");
-		c && c.setTransform(a, 0, 0, a, 0, 0), this._workflow ? (this._renderInfo = j(e, this._workflow, {
+		c && c.setTransform(a, 0, 0, a, 0, 0), this._workflow ? (this._renderInfo = M(e, this._workflow, {
 			showNodeLabels: !0,
 			showViewport: !1,
 			expandSubgraphs: this._subgraphDisplayMode !== "host",
@@ -1821,26 +1821,26 @@ var bn = 64, xn = class {
 		}), this._renderInfo?.resolvedView && (this._view.centerX = this._renderInfo.resolvedView.centerX, this._view.centerY = this._renderInfo.resolvedView.centerY, this._view.zoom = this._renderInfo.resolvedView.zoom)) : (c?.clearRect?.(0, 0, n, r), this._renderInfo = null);
 	}
 	_renderDetails() {
-		let e = this._subgraphDisplayMode !== "host", t = yt(this._workflow, { includeSubgraphs: e }).length;
+		let e = this._subgraphDisplayMode !== "host", t = vt(this._workflow, { includeSubgraphs: e }).length;
 		if (!this._workflow) {
-			this._status.textContent = this._large ? "No workflow graph in selected image" : "Selected asset - no workflow graph", Z(this._details);
+			this._status.textContent = this._large ? "No workflow graph in selected image" : "Selected asset - no workflow graph", xn(this._details);
 			return;
 		}
 		this._status.textContent = this._large ? this._selectedNodeId ? `${t} nodes (${this._subgraphDisplayMode}) - selected #${this._selectedNodeId}` : `${t} nodes (${this._subgraphDisplayMode}) - select a node` : `${t} nodes - graph opened in viewer`;
-		let n = bt(this._workflow, this._selectedNodeId, { includeSubgraphs: e });
+		let n = yt(this._workflow, this._selectedNodeId, { includeSubgraphs: e });
 		if (!n) {
 			let e = document.createElement("div");
-			e.className = "mjr-ws-sidebar-empty", e.textContent = this._large ? "Click a node in the graph map" : "Use the large Graph Map in the viewer to select nodes", Z(this._details, e);
+			e.className = "mjr-ws-sidebar-empty", e.textContent = this._large ? "Click a node in the graph map" : "Use the large Graph Map in the viewer to select nodes", xn(this._details, e);
 			return;
 		}
 		let r = document.createElement("div");
-		r.className = "mjr-wgm-node-title", r.textContent = xt(n);
+		r.className = "mjr-wgm-node-title", r.textContent = bt(n);
 		let i = document.createElement("div");
-		i.className = "mjr-wgm-node-meta", i.textContent = `#${this._selectedNodeId} ${St(n) || G(n) || "Node"}`;
+		i.className = "mjr-wgm-node-meta", i.textContent = `#${this._selectedNodeId} ${xt(n) || K(n) || "Node"}`;
 		let a = this._buildBreadcrumb(n), o = document.createElement("div");
-		o.className = "mjr-wgm-actions", o.appendChild(this._makeAction("Copy node", "pi pi-copy", () => on(n))), o.appendChild(this._makeAction("Import node", "pi pi-plus-circle", () => un(n))), o.appendChild(this._makeAction("Import workflow", "pi pi-download", () => ln(this._workflow))), o.appendChild(this._makeAction("Transfer params to selected canvas node", "pi pi-arrow-right-arrow-left", () => dn(n)?.ok));
+		o.className = "mjr-wgm-actions", o.appendChild(this._makeAction("Copy node", "pi pi-copy", () => an(n))), o.appendChild(this._makeAction("Import node", "pi pi-plus-circle", () => ln(n))), o.appendChild(this._makeAction("Import workflow", "pi pi-download", () => cn(this._workflow))), o.appendChild(this._makeAction("Transfer params to selected canvas node", "pi pi-arrow-right-arrow-left", () => un(n)?.ok));
 		let s = this._buildNodeVisual(n);
-		Z(this._details, r, i, a, s, o);
+		xn(this._details, r, i, a, s, o);
 	}
 	_makeModeButton(e, t) {
 		let n = document.createElement("button");
@@ -1850,7 +1850,7 @@ var bn = 64, xn = class {
 		let t = document.createElement("div");
 		t.className = "mjr-wgm-breadcrumb";
 		let n = ["Workflow"], r = String(e?._mjrSubgraphName || "").trim(), i = String(this._selectedNodeId || "");
-		(r || i.includes("::")) && n.push(r || String(i.split("::")[0] || "Subgraph")), n.push(xt(e));
+		(r || i.includes("::")) && n.push(r || String(i.split("::")[0] || "Subgraph")), n.push(bt(e));
 		for (let e = 0; e < n.length; e += 1) {
 			if (e > 0) {
 				let e = document.createElement("span");
@@ -1873,7 +1873,7 @@ var bn = 64, xn = class {
 		let n = document.createElement("div");
 		n.className = "mjr-wgm-node-visual-header";
 		let r = document.createElement("span");
-		r.className = "mjr-wgm-node-visual-type", r.textContent = St(e) || G(e) || "Node";
+		r.className = "mjr-wgm-node-visual-type", r.textContent = xt(e) || K(e) || "Node";
 		let i = document.createElement("span");
 		i.className = "mjr-wgm-node-visual-id", i.textContent = `#${String(e?.id ?? this._selectedNodeId ?? "")}`, n.append(r, i);
 		let a = document.createElement("div");
@@ -1943,7 +1943,7 @@ var bn = 64, xn = class {
 		return r.type = "button", r.className = "mjr-wgm-action", r.title = e, r.innerHTML = `<i class="${t}" aria-hidden="true"></i><span>${e}</span>`, r.addEventListener("click", async () => {
 			try {
 				let e = await n();
-				r.classList.toggle("is-ok", !!e), X(r).setTimeout(() => r.classList.remove("is-ok"), 700);
+				r.classList.toggle("is-ok", !!e), Z(r).setTimeout(() => r.classList.remove("is-ok"), 700);
 			} catch (e) {
 				console.debug?.("[MFV Graph Map] action failed", e);
 			}
@@ -1951,29 +1951,29 @@ var bn = 64, xn = class {
 	}
 	async _copyParam(e, t) {
 		try {
-			let n = await sn(t);
-			e.classList.toggle("is-ok", !!n), e.classList.toggle("is-error", !n), X(e).setTimeout(() => {
+			let n = await on(t);
+			e.classList.toggle("is-ok", !!n), e.classList.toggle("is-error", !n), Z(e).setTimeout(() => {
 				e.classList.remove("is-ok"), e.classList.remove("is-error");
 			}, 750);
 		} catch (t) {
-			e.classList.add("is-error"), X(e).setTimeout(() => e.classList.remove("is-error"), 750), console.debug?.("[MFV Graph Map] param copy failed", t);
+			e.classList.add("is-error"), Z(e).setTimeout(() => e.classList.remove("is-error"), 750), console.debug?.("[MFV Graph Map] param copy failed", t);
 		}
 	}
 	_renderPreview() {
 		if (!this._preview) return;
 		let e = Mn(this._asset), t = Nn(e);
 		if (this._previewMedia && t && t === this._previewKey) {
-			(this._preview.firstChild !== this._previewMedia || this._preview.childNodes.length !== 1) && Z(this._preview, this._previewMedia);
+			(this._preview.firstChild !== this._previewMedia || this._preview.childNodes.length !== 1) && xn(this._preview, this._previewMedia);
 			return;
 		}
 		this._disposePreviewMedia();
-		let n = W(e, { fill: !0 });
+		let n = G(e, { fill: !0 });
 		if (n) {
 			n.classList?.add?.("mjr-wgm-preview-media"), this._previewMedia = n, this._previewKey = t, this._preview.appendChild(n);
 			return;
 		}
 		let r = document.createElement("div");
-		r.className = "mjr-wgm-preview-empty", r.textContent = "No preview", Z(this._preview, r);
+		r.className = "mjr-wgm-preview-empty", r.textContent = "No preview", xn(this._preview, r);
 	}
 	_disposePreviewMedia() {
 		let e = this._previewMedia;
@@ -2000,7 +2000,7 @@ var bn = 64, xn = class {
 	_handleWheel(e) {
 		if (!this._workflow) return;
 		e.preventDefault?.();
-		let t = (Number(e.deltaY) > 0 ? -1 : 1) > 0 ? 1.18 : 1 / 1.18, n = Number(this._view.zoom || 1), r = Math.max(1, Math.min(bn, n * t));
+		let t = (Number(e.deltaY) > 0 ? -1 : 1) > 0 ? 1.18 : 1 / 1.18, n = Number(this._view.zoom || 1), r = Math.max(1, Math.min(yn, n * t));
 		if (r === n) return;
 		let i = this._renderInfo?.resolvedView;
 		if (i?.renderScale && i?.viewMinX != null && i?.viewMinY != null) {
@@ -2022,7 +2022,7 @@ var bn = 64, xn = class {
 		let i = this._renderInfo;
 		if (!i?.bounds) return;
 		let { bounds: a } = i, o = Math.max(1, a.maxX - a.minX), s = Math.max(1, a.maxY - a.minY), c = o / Math.max(1, n * 2), l = s / Math.max(1, r * 2);
-		this._view.zoom = Math.max(1, Math.min(bn, Math.min(c, l))), this._view.centerX = e + n / 2, this._view.centerY = t + r / 2, this.refresh();
+		this._view.zoom = Math.max(1, Math.min(yn, Math.min(c, l))), this._view.centerX = e + n / 2, this._view.centerY = t + r / 2, this.refresh();
 	}
 	_handlePointerDown(e) {
 		if (!this._workflow || e.button !== 0) return;
@@ -2044,18 +2044,18 @@ var bn = 64, xn = class {
 		}, r = (e) => {
 			if (!this._drag || e.pointerId !== this._drag.pointerId) return;
 			this._canvas.releasePointerCapture?.(e.pointerId);
-			let t = X(this._canvas);
+			let t = Z(this._canvas);
 			t.removeEventListener("pointermove", n), t.removeEventListener("pointerup", r), t.removeEventListener("pointercancel", r), t.setTimeout(() => {
 				this._drag = null;
 			}, 0);
-		}, i = X(this._canvas);
+		}, i = Z(this._canvas);
 		i.addEventListener("pointermove", n), i.addEventListener("pointerup", r), i.addEventListener("pointercancel", r);
 	}
 };
-function X(e) {
+function Z(e) {
 	return e?.ownerDocument?.defaultView || window;
 }
-function Z(e, ...t) {
+function xn(e, ...t) {
 	if (e) {
 		for (; e.firstChild;) e.removeChild(e.firstChild);
 		for (let n of t) e.appendChild(n);
@@ -2103,12 +2103,12 @@ function kn(e) {
 	return String(e || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 function An(e) {
-	let t = Ct(e), n = Array.isArray(t) ? t.map(([e, t]) => ({
+	let t = St(e), n = Array.isArray(t) ? t.map(([e, t]) => ({
 		label: e,
 		value: t
 	})) : [];
 	if (n.length) return n.slice(0, 160);
-	let r = Tt(e);
+	let r = wt(e);
 	return Array.isArray(r) && r.length ? r.map((e) => ({
 		label: e?.label,
 		key: e?.key,
@@ -2116,7 +2116,7 @@ function An(e) {
 	})) : [];
 }
 function jn(e) {
-	let t = `${String(G(e) || "").toLowerCase()} ${String(St(e) || "").toLowerCase()}`;
+	let t = `${String(K(e) || "").toLowerCase()} ${String(xt(e) || "").toLowerCase()}`;
 	return t.trim() ? /ksampler|sampler|scheduler|cfg|steps|noise|seed/.test(t) ? "sampler" : /checkpoint|clip|vae|unet|lora|model|loader/.test(t) ? "model" : /text|prompt|token|encode|decoder|caption|florence/.test(t) ? "text" : /latent|image|mask|video|audio|preview|save|load|upscale/.test(t) ? "media" : /controlnet|conditioning|guidance|adapter|ipadapter/.test(t) ? "control" : /math|logic|switch|merge|concat|combine|route|branch|reroute/.test(t) ? "logic" : "generic" : "generic";
 }
 function Mn(e) {
@@ -2160,7 +2160,7 @@ var Pn = 16, Fn = 250, In = class {
 	_nodesModeBtn;
 	_graphModeBtn;
 	constructor({ hostEl: e, onClose: t, onOpenGraphMap: n, onCloseGraphMap: r } = {}) {
-		this._hostEl = e, this._onClose = t ?? null, this._onOpenGraphMap = n ?? null, this._onCloseGraphMap = r ?? null, this._visible = !1, this._liveSyncHandle = null, this._liveSyncMode = "", this._lastLiveSyncAt = 0, this._resizeCleanup = null, this._nodesTab = new ot(), this._graphMapPanel = new xn(), this._activeMode = "nodes", this._asset = null, this._body = null, this._nodesModeBtn = null, this._graphModeBtn = null, this._el = this._build();
+		this._hostEl = e, this._onClose = t ?? null, this._onOpenGraphMap = n ?? null, this._onCloseGraphMap = r ?? null, this._visible = !1, this._liveSyncHandle = null, this._liveSyncMode = "", this._lastLiveSyncAt = 0, this._resizeCleanup = null, this._nodesTab = new at(), this._graphMapPanel = new bn(), this._activeMode = "nodes", this._asset = null, this._body = null, this._nodesModeBtn = null, this._graphModeBtn = null, this._el = this._build();
 	}
 	get el() {
 		return this._el;
@@ -2198,14 +2198,14 @@ var Pn = 16, Fn = 250, In = class {
 		let t = document.createElement("div");
 		t.className = "mjr-ws-sidebar-header";
 		let n = document.createElement("span");
-		n.className = "mjr-ws-sidebar-title", n.textContent = l("workflowSidebar.nodes", "Nodes"), t.appendChild(n);
+		n.className = "mjr-ws-sidebar-title", n.textContent = h("workflowSidebar.nodes", "Nodes"), t.appendChild(n);
 		let r = document.createElement("button");
-		r.type = "button", r.className = "mjr-icon-btn", r.title = l("workflowSidebar.close", "Close sidebar"), r.innerHTML = "<i class=\"pi pi-times\" aria-hidden=\"true\"></i>", r.addEventListener("click", () => {
+		r.type = "button", r.className = "mjr-icon-btn", r.title = h("workflowSidebar.close", "Close sidebar"), r.innerHTML = "<i class=\"pi pi-times\" aria-hidden=\"true\"></i>", r.addEventListener("click", () => {
 			let e = this._activeMode === "graph";
 			this.hide(), e && this._onCloseGraphMap?.(), this._onClose?.();
 		}), t.appendChild(r), e.appendChild(t);
 		let i = document.createElement("div");
-		i.className = "mjr-ws-tab-bar", this._nodesModeBtn = this._makeModeButton(l("workflowSidebar.nodes", "Nodes"), "pi pi-sliders-h", "nodes"), this._graphModeBtn = this._makeModeButton(l("workflowSidebar.graphMap", "Graph Map"), "pi pi-sitemap", "graph"), i.appendChild(this._nodesModeBtn), i.appendChild(this._graphModeBtn), e.appendChild(i);
+		i.className = "mjr-ws-tab-bar", this._nodesModeBtn = this._makeModeButton(h("workflowSidebar.nodes", "Nodes"), "pi pi-sliders-h", "nodes"), this._graphModeBtn = this._makeModeButton(h("workflowSidebar.graphMap", "Graph Map"), "pi pi-sitemap", "graph"), i.appendChild(this._nodesModeBtn), i.appendChild(this._graphModeBtn), e.appendChild(i);
 		let a = document.createElement("div");
 		return a.className = "mjr-ws-sidebar-resizer", a.setAttribute("role", "separator"), a.setAttribute("aria-orientation", "vertical"), a.setAttribute("aria-hidden", "true"), e.appendChild(a), this._bindResize(a), this._body = document.createElement("div"), this._body.className = "mjr-ws-sidebar-body", e.appendChild(this._body), this._renderActiveMode(), e;
 	}
@@ -2297,105 +2297,105 @@ var Q = Object.freeze({
 	"latent2rgb",
 	"taesd",
 	"none"
-]), Bn = "progress-update", Vn = (e, t = "") => l(e, t, void 0);
+]), Bn = "progress-update", Vn = (e, t = "") => h(e, t, void 0);
 function Hn() {
 	let e = document.createElement("div");
 	e.className = "mjr-mfv-run-controls";
 	let t = document.createElement("button");
 	t.type = "button", t.className = "mjr-icon-btn mjr-mfv-run-btn";
-	let r = Vn("tooltip.queuePrompt", "Queue Prompt (Run)");
-	t.title = r, t.setAttribute("aria-label", r);
-	let i = document.createElement("i");
-	i.className = "pi pi-play", i.setAttribute("aria-hidden", "true"), t.appendChild(i);
-	let a = document.createElement("button");
-	a.type = "button", a.className = "mjr-icon-btn mjr-mfv-stop-btn";
-	let s = document.createElement("i");
-	s.className = "pi pi-stop", s.setAttribute("aria-hidden", "true"), a.appendChild(s), e.appendChild(t), e.appendChild(a);
-	let c = Q.IDLE, l = !1, u = !1, d = null;
-	function f() {
-		d != null && (clearTimeout(d), d = null);
+	let n = Vn("tooltip.queuePrompt", "Queue Prompt (Run)");
+	t.title = n, t.setAttribute("aria-label", n);
+	let r = document.createElement("i");
+	r.className = "pi pi-play", r.setAttribute("aria-hidden", "true"), t.appendChild(r);
+	let i = document.createElement("button");
+	i.type = "button", i.className = "mjr-icon-btn mjr-mfv-stop-btn";
+	let a = document.createElement("i");
+	a.className = "pi pi-stop", a.setAttribute("aria-hidden", "true"), i.appendChild(a), e.appendChild(t), e.appendChild(i);
+	let o = Q.IDLE, s = !1, l = !1, u = null;
+	function d() {
+		u != null && (clearTimeout(u), u = null);
 	}
 	function p(e, { canStop: n = !1 } = {}) {
-		c = e, t.classList.toggle("running", c === Q.RUNNING), t.classList.toggle("stopping", c === Q.STOPPING), t.classList.toggle("error", c === Q.ERROR), t.disabled = c === Q.RUNNING || c === Q.STOPPING, a.disabled = !n || c === Q.STOPPING, a.classList.toggle("active", n && c !== Q.STOPPING), a.classList.toggle("stopping", c === Q.STOPPING), c === Q.RUNNING || c === Q.STOPPING ? i.className = "pi pi-spin pi-spinner" : i.className = "pi pi-play";
+		o = e, t.classList.toggle("running", o === Q.RUNNING), t.classList.toggle("stopping", o === Q.STOPPING), t.classList.toggle("error", o === Q.ERROR), t.disabled = o === Q.RUNNING || o === Q.STOPPING, i.disabled = !n || o === Q.STOPPING, i.classList.toggle("active", n && o !== Q.STOPPING), i.classList.toggle("stopping", o === Q.STOPPING), o === Q.RUNNING || o === Q.STOPPING ? r.className = "pi pi-spin pi-spinner" : r.className = "pi pi-play";
 	}
 	function m() {
 		let e = Vn("tooltip.queueStop", "Stop Generation");
-		a.title = e, a.setAttribute("aria-label", e);
+		i.title = e, i.setAttribute("aria-label", e);
 	}
 	function h(e = z.getSnapshot(), { authoritative: t = !1 } = {}) {
-		let n = Math.max(0, Number(e?.queue) || 0), r = e?.prompt || null, i = !!r?.currentlyExecuting, a = !!(r && (r.currentlyExecuting || r.errorDetails)), o = n > 0 || a, s = !!r?.errorDetails;
-		t && n === 0 && !r && (l = !1, u = !1);
-		let c = l || u || i || n > 0;
-		if ((i || o || n > 0) && (l = !1), s) u = !1, f(), p(Q.ERROR, { canStop: !1 });
-		else if (u) {
-			if (!c) {
-				u = !1, h(e);
+		let n = Math.max(0, Number(e?.queue) || 0), r = e?.prompt || null, i = !!r?.currentlyExecuting, a = !!(r && (r.currentlyExecuting || r.errorDetails)), o = n > 0 || a, c = !!r?.errorDetails;
+		t && n === 0 && !r && (s = !1, l = !1);
+		let u = s || l || i || n > 0;
+		if ((i || o || n > 0) && (s = !1), c) l = !1, d(), p(Q.ERROR, { canStop: !1 });
+		else if (l) {
+			if (!u) {
+				l = !1, h(e);
 				return;
 			}
 			p(Q.STOPPING, { canStop: !1 });
-		} else l || i || o || n > 0 ? (f(), p(Q.RUNNING, { canStop: !0 })) : (f(), p(Q.IDLE, { canStop: !1 }));
+		} else s || i || o || n > 0 ? (d(), p(Q.RUNNING, { canStop: !0 })) : (d(), p(Q.IDLE, { canStop: !1 }));
 	}
 	function g() {
-		l = !1, u = !1, f(), p(Q.ERROR, { canStop: !1 }), d = setTimeout(() => {
-			d = null, h();
+		s = !1, l = !1, d(), p(Q.ERROR, { canStop: !1 }), u = setTimeout(() => {
+			u = null, h();
 		}, 1500);
 	}
 	async function _() {
-		return { tracked: await n(o()) };
+		return { tracked: await c(f()) };
 	}
 	async function v() {
-		if (c !== Q.RUNNING && c !== Q.STOPPING) {
-			l = !0, u = !1, h();
+		if (o !== Q.RUNNING && o !== Q.STOPPING) {
+			s = !0, l = !1, h();
 			try {
-				(await Jn())?.tracked || (l = !1), h();
+				(await Jn())?.tracked || (s = !1), h();
 			} catch (e) {
 				console.error?.("[MFV Run]", e), g();
 			}
 		}
 	}
 	async function y() {
-		if (c === Q.RUNNING) {
-			u = !0, h();
+		if (o === Q.RUNNING) {
+			l = !0, h();
 			try {
-				(await _())?.tracked || (u = !1, l = !1), h();
+				(await _())?.tracked || (l = !1, s = !1), h();
 			} catch (e) {
-				console.error?.("[MFV Stop]", e), u = !1, h();
+				console.error?.("[MFV Stop]", e), l = !1, h();
 			}
 		}
 	}
-	m(), a.disabled = !0, t.addEventListener("click", v), a.addEventListener("click", y);
+	m(), i.disabled = !0, t.addEventListener("click", v), i.addEventListener("click", y);
 	let b = (e) => {
 		h(e?.detail || z.getSnapshot(), { authoritative: !0 });
 	};
-	return z.addEventListener(Bn, b), N({ timeoutMs: 4e3 }).catch((e) => {
+	return z.addEventListener(Bn, b), F({ timeoutMs: 4e3 }).catch((e) => {
 		console.debug?.(e);
 	}), h(), {
 		el: e,
 		dispose() {
-			f(), t.removeEventListener("click", v), a.removeEventListener("click", y), z.removeEventListener(Bn, b);
+			d(), t.removeEventListener("click", v), i.removeEventListener("click", y), z.removeEventListener(Bn, b);
 		}
 	};
 }
-function Un(e = S.MFV_PREVIEW_METHOD) {
-	let t = String(e || "").trim().toLowerCase();
-	return zn.has(t) ? t : S.MFV_PREVIEW_METHOD || "auto";
+function Un(t = e.MFV_PREVIEW_METHOD) {
+	let n = String(t || "").trim().toLowerCase();
+	return zn.has(n) ? n : e.MFV_PREVIEW_METHOD || "auto";
 }
-function Wn(e, t = S.MFV_PREVIEW_METHOD) {
-	let n = Un(t), r = {
-		...e?.extra_data || {},
-		extra_pnginfo: { ...e?.extra_data?.extra_pnginfo || {} }
+function Wn(t, n = e.MFV_PREVIEW_METHOD) {
+	let r = Un(n), i = {
+		...t?.extra_data || {},
+		extra_pnginfo: { ...t?.extra_data?.extra_pnginfo || {} }
 	};
-	return e?.workflow != null && (r.extra_pnginfo.workflow = e.workflow), n === "default" ? delete r.preview_method : r.preview_method = n, {
-		...e,
-		extra_data: r
+	return t?.workflow != null && (i.extra_pnginfo.workflow = t.workflow), r === "default" ? delete i.preview_method : i.preview_method = r, {
+		...t,
+		extra_data: i
 	};
 }
-function Gn(e, { previewMethod: t = S.MFV_PREVIEW_METHOD, clientId: n = null } = {}) {
-	let r = Wn(e, t), i = {
-		prompt: r?.output,
-		extra_data: r?.extra_data || {}
-	}, a = String(n || "").trim();
-	return a && (i.client_id = a), i;
+function Gn(t, { previewMethod: n = e.MFV_PREVIEW_METHOD, clientId: r = null } = {}) {
+	let i = Wn(t, n), a = {
+		prompt: i?.output,
+		extra_data: i?.extra_data || {}
+	}, o = String(r || "").trim();
+	return o && (a.client_id = o), a;
 }
 function Kn(e) {
 	let t = e?.constructor;
@@ -2408,15 +2408,15 @@ function Kn(e) {
 }
 function qn(e) {
 	let t = !1;
-	return x(e, ({ node: e }) => {
+	return pe(e, ({ node: e }) => {
 		t ||= Kn(e);
 	}), t;
 }
 async function Jn() {
-	let e = o();
+	let e = f();
 	if (!e) throw Error("ComfyUI app not available");
-	let t = qn(v(e));
-	return { tracked: await i({
+	let t = qn(ue(e));
+	return { tracked: await u({
 		app: e,
 		forceNativeQueue: t,
 		resolvePromptData(e) {
@@ -2444,13 +2444,13 @@ function Yn(e) {
 		["VAE", t.vae]
 	], r = /* @__PURE__ */ new Set(), i = [];
 	for (let [e, t] of n) {
-		let n = k(t?.name || t?.value || t || "");
+		let n = A(t?.name || t?.value || t || "");
 		if (n && !r.has(n) && (r.add(n), i.push(`${e}: ${n}`), i.length >= 3)) break;
 	}
 	return i.join(" | ");
 }
 function Xn(e) {
-	let t = w(e);
+	let t = T(e);
 	return t.workflowLabel ? [t.workflowLabel, t.workflowBadge].filter(Boolean).join(" | ") : "";
 }
 function Zn(e, t, n, r) {
@@ -2525,12 +2525,12 @@ var Qn = {
 };
 function tr(e) {
 	let t = document.createElement("div");
-	return t.className = "mjr-mfv", t.setAttribute("role", "dialog"), t.setAttribute("aria-modal", "false"), t.setAttribute("aria-hidden", "true"), e.element = t, t.appendChild(e._buildHeader()), t.setAttribute("aria-labelledby", e._titleId), t.appendChild(e._buildToolbar()), t.appendChild(I(e)), e._contentWrapper = document.createElement("div"), e._contentWrapper.className = "mjr-mfv-content-wrapper", e._applySidebarPosition(), e._contentEl = document.createElement("div"), e._contentEl.className = "mjr-mfv-content", e._contentWrapper.appendChild(e._contentEl), e._overlayCanvas = document.createElement("canvas"), e._overlayCanvas.className = "mjr-mfv-overlay-canvas", e._contentEl.appendChild(e._overlayCanvas), e._contentEl.appendChild(ae(e)), e._genSidebarEl = document.createElement("aside"), e._genSidebarEl.className = "mjr-mfv-gen-sidebar", e._genSidebarEl.setAttribute("aria-label", "Generation info"), e._genSidebarEl.setAttribute("hidden", ""), e._sidebar = new In({
+	return t.className = "mjr-mfv", t.setAttribute("role", "dialog"), t.setAttribute("aria-modal", "false"), t.setAttribute("aria-hidden", "true"), e.element = t, t.appendChild(e._buildHeader()), t.setAttribute("aria-labelledby", e._titleId), t.appendChild(e._buildToolbar()), t.appendChild(ie(e)), e._contentWrapper = document.createElement("div"), e._contentWrapper.className = "mjr-mfv-content-wrapper", e._applySidebarPosition(), e._contentEl = document.createElement("div"), e._contentEl.className = "mjr-mfv-content", e._contentWrapper.appendChild(e._contentEl), e._overlayCanvas = document.createElement("canvas"), e._overlayCanvas.className = "mjr-mfv-overlay-canvas", e._contentEl.appendChild(e._overlayCanvas), e._contentEl.appendChild(ae(e)), e._genSidebarEl = document.createElement("aside"), e._genSidebarEl.className = "mjr-mfv-gen-sidebar", e._genSidebarEl.setAttribute("aria-label", "Generation info"), e._genSidebarEl.setAttribute("hidden", ""), e._sidebar = new In({
 		hostEl: t,
 		onClose: () => e._updateSettingsBtnState(!1),
-		onOpenGraphMap: () => e.setMode?.(B.GRAPH),
+		onOpenGraphMap: () => e.setMode?.(V.GRAPH),
 		onCloseGraphMap: () => {
-			e._mode === B.GRAPH && e.setMode?.(B.SIMPLE);
+			e._mode === V.GRAPH && e.setMode?.(V.SIMPLE);
 		}
 	}), e._contentWrapper.appendChild(e._genSidebarEl), e._contentWrapper.appendChild(e._sidebar.el), t.appendChild(e._contentWrapper), e._rebindControlHandlers(), e._bindPanelInteractions(), e._bindDocumentUiHandlers(), e._bindLayoutObserver?.(), e._onSidebarPosChanged = (t) => {
 		t?.detail?.key === "viewer.mfvSidebarPosition" && e._applySidebarPosition();
@@ -2546,7 +2546,7 @@ function nr(e) {
 	let i = document.createElement("span");
 	i.textContent = "Majoor Floating Viewer", n.append(r, i);
 	let a = document.createElement("button");
-	e._closeBtn = a, a.type = "button", a.className = "mjr-icon-btn mjr-mfv-close-btn", L(a, l("tooltip.closeViewer", "Close viewer"), "Esc");
+	e._closeBtn = a, a.type = "button", a.className = "mjr-icon-btn mjr-mfv-close-btn", oe(a, h("tooltip.closeViewer", "Close viewer"), "Esc");
 	let o = document.createElement("i");
 	return o.className = "pi pi-times", o.setAttribute("aria-hidden", "true"), a.appendChild(o), t.appendChild(n), t.appendChild(a), t;
 }
@@ -2564,31 +2564,31 @@ function rr(e) {
 		};
 	}, n = document.createElement("div");
 	n.className = "mjr-mfv-toolbar", n.appendChild(ee(() => e._mediaA || null));
-	let r = Zn("<i class=\"pi pi-image\" aria-hidden=\"true\"></i>", l("viewer.mode", "Viewer mode"), [
+	let r = Zn("<i class=\"pi pi-image\" aria-hidden=\"true\"></i>", h("viewer.mode", "Viewer mode"), [
 		{
-			value: B.SIMPLE,
-			html: `<i class="pi pi-image" aria-hidden="true"></i><span>${l("viewer.mode.simple", "Simple")}</span>`
+			value: V.SIMPLE,
+			html: `<i class="pi pi-image" aria-hidden="true"></i><span>${h("viewer.mode.simple", "Simple")}</span>`
 		},
 		{
-			value: B.AB,
-			html: `<i class="pi pi-clone" aria-hidden="true"></i><span>${l("viewer.mode.abCompare", "A/B Compare")}</span>`
+			value: V.AB,
+			html: `<i class="pi pi-clone" aria-hidden="true"></i><span>${h("viewer.mode.abCompare", "A/B Compare")}</span>`
 		},
 		{
-			value: B.SIDE,
-			html: `<i class="pi pi-table" aria-hidden="true"></i><span>${l("viewer.mode.sideBySide", "Side-by-side")}</span>`
+			value: V.SIDE,
+			html: `<i class="pi pi-table" aria-hidden="true"></i><span>${h("viewer.mode.sideBySide", "Side-by-side")}</span>`
 		},
 		{
-			value: B.GRID,
-			html: `<i class="pi pi-th-large" aria-hidden="true"></i><span>${l("viewer.mode.grid", "Grid")}</span>`
+			value: V.GRID,
+			html: `<i class="pi pi-th-large" aria-hidden="true"></i><span>${h("viewer.mode.grid", "Grid")}</span>`
 		},
 		{
-			value: B.GRAPH,
-			html: `<i class="pi pi-sitemap" aria-hidden="true"></i><span>${l("workflowSidebar.graphMap", "Graph Map")}</span>`
+			value: V.GRAPH,
+			html: `<i class="pi pi-sitemap" aria-hidden="true"></i><span>${h("workflowSidebar.graphMap", "Graph Map")}</span>`
 		}
 	], e);
 	e._modeDrop = r, e._modeBtn = r.trigger, e._modeSelect = r.select, e._updateModeBtnUI(), n.appendChild(r.wrap);
 	let i = document.createElement("button");
-	i.type = "button", i.className = "mjr-icon-btn mjr-mfv-pin-trigger", i.title = l("viewer.pinSlots", "Pin slots A/B/C/D"), i.setAttribute("aria-haspopup", "dialog"), i.setAttribute("aria-expanded", "false"), i.innerHTML = "<i class=\"pi pi-map-marker\" aria-hidden=\"true\"></i>", n.appendChild(i);
+	i.type = "button", i.className = "mjr-icon-btn mjr-mfv-pin-trigger", i.title = h("viewer.pinSlots", "Pin slots A/B/C/D"), i.setAttribute("aria-haspopup", "dialog"), i.setAttribute("aria-expanded", "false"), i.innerHTML = "<i class=\"pi pi-map-marker\" aria-hidden=\"true\"></i>", n.appendChild(i);
 	let a = document.createElement("div");
 	a.className = "mjr-mfv-pin-popover", e.element.appendChild(a);
 	let o = document.createElement("div");
@@ -2618,15 +2618,15 @@ function rr(e) {
 	});
 	let c = document.createElement("button");
 	c.type = "button", c.className = "mjr-icon-btn mjr-mfv-guides-trigger", c.title = "Guides", c.setAttribute("aria-haspopup", "listbox"), c.setAttribute("aria-expanded", "false");
-	let u = document.createElement("img");
-	u.src = new URL("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAACXBIWXMAAAsTAAALEwEAmpwYAAAKi0lEQVR4nO2d+28dxRXH58dSQIW2gIoqpP7YX4qqUtLS2A4xNIQCMQTHTlOgCZDEia/vtR3b+O3r2PEjNnbiujFuo6oFU6DQl1rRpqjlEWiiUlQU+Hu+1Vjfg45Wd2d87fXYjPZIR7u5dnbn7mfPzHnt2phccskll1xyySWXXHLJJZfIBcBXAbQAWADwCwBlALXbYFzfBHAQwAkARwDsBnC9iVn4Zf8L4BMA1wB8DOB/AD4CsALg9i0Y01cA9AG4COCXAJYBvADgAoBZADUmRgHQA+BTwrgC4C8A/gjg7wA+pP4NwK0Bx3QTL/pFWus8gLPUc7Riu603MQmA79AiPiEIe/f9HMAi1d6Z7wG4CuB8wHG1E8YSgNMARgAMAxiiTgCYAzAD4GsmFuEUYGH8qwKMn1EvAvg3gA8A3BFgTLfxRrCWMVYBxiCAAQCTBNJsYhEAl2khKykw7NRwHsAlAO/bxTXAmO4jkAUHjAF+bqewXhOLcPH+mBcgDcZ5rikWXluAMT3GBXzOAaOf/7ZWMmZiEeVNLTtgnAPwewDv2rk9wJj2cyqddcAQPQNg3MQiyrVddsCYB/AGgHcAlAIBucDpKA1GH3XcLvomFiGMj3hHpsGYB/A6gLcBFANNWdZapx0werm1HtioiUUI40MCSYMxB+B3AP4JoBBgTA0cy5QDhuioXWdMLEIY/6G/nwZjDsBrAN4KBGQfxzDhgPEct3bRHzSxCGFcpcubBuN5AK8C+AeAkwHG9AjPe8YBQ9ROaf0mFiGMKwSSBmMWwCuMRU4EGNNDPO+4A0YPtT+2OOQKo/BFB4xZAL9lbqslEJAZRulpMLq5Xf3cxCKE8T49rDQYMwBeBvAmgGMBxvQgXd5RBwxR+1m3iUUI4zKBpMGYAfASgL8GArKXEXjZAaOLavc7zXYTAN+m63pZpUMk6BPXVhZwmaYExrt0M9NgnAXwIrPBfwbwJwB/YPT+Ol3iVzmtrRDebwD8GsCvUuoZiyqFLueVc01yQR/xwDhlYSS2yf2kdtibitBv2SwYPSqFfm0dMN7hxUmDMc0LHBLGOKP0LGGI6mPcvRmVvk9VCn2FaesXqEtUuRCSr1pQet4DY5oqn01RJ6kTvIhyIce5IJ+mlpWOqAzuYIVIXFIisna4YHTyju9g/aSU0KJNhlILAFqVdqjj3ZkVjFtV2bVSccmVm3It4EkYUwrARAUAYwkAoykAXIlClzdVDYyiAlFQIE5ST1Bb+Hvd/N0vZAGkRZVdcxioCsZxaifPsXEr4QW/Ru8nh4GqYRxTVrInCyDLXMBt8SiHgaphHOPv2nM9nAWQMr0pG0HnMFA1jKM8hj1vXRZAapVba13LHAaqgnFMnfPrGwZCKCsE8h59/q2EMfw5gnGc57DnbMoEBoHczia2qwz4LiWCtzdUAPcag7hXEoHciyq+SIMxn4hlxBJ1cCeg5VhyHIE5quAJtAEFSeB0rRFGkZ/Lz9tT4hH5P7LfoW4CC+aGzIAQyi28OB9UiMDfZqXvLdYzLnHNeZPemaRDZjyWccERgS9VGYGLdUlwuJpCl0RhIgJ3WUZbSgSuVaxOJyQFui2EXZcpjASYO9iULAuVDCr5xbSZSzrkrGeaWiQMexEPAfgxz9UM4ACARjYn2Hr4oyzD7mOx6UdUm8V9wLqYAO5n/1U9gHsB7KLW8LhiIa5pSgPZxePcmzie/mw3j/8tAF8y21HU9DbtWTMWaRlNAcZ0j7IQ15pREMswsYhaa6Y9C/gCp6nGAGP6gcrMuhbwVpkFTCyisrZTHm/qHNeM/YGAyDTr8qaiBCIe2JTHtZ3nAr4/4JTV4XFtT8YIROoZk544Y47p/McCT1muOCNKIFJcmvAEfc/TtW0ICKTdE/SdEJfWxCIqQJzwpENm6WntCzCmnQkgaRF4i8QZJhZR0fq4Jx1ylp7WIwGBdHjSIS0xWojUwMc9ualpeloPBbYQV27quETfJhZR6ZAxT6Jwigt7SCAlT6IwSiCSmzrtydpOcGF/MLCFuLK2kj7vMbGIShSe9qTQzzBRuDcQkC5aiCuFflSytiYWUVnbUU89Y5wL+wMBxlSjgKTBeJbb6CxEUuhlT3FpjMHjnsAWkgZDdLUL3sQiqp5R9lT6Rjlt3R/YQtJgPKOmrKiASHFpxFN2LXPaui8wkDQYzygLiepxBKn0jXhq4CNc+OsDAelmYjENxtPcrpZ9TSyiyq7DnoaEIU5buwOMqVZZSBqMI9yPzkKkBj7k6Q4ZJLRdgYCIhaTBOML91c4VE4uohoQhT6vOAKHUbQGQSjAOxwpEukMGPX1Tffx5beA1JA3GYe6vPh5tYhHVqjPgaWLrpdYEspAeFqfSYPyU29VxmVhE9U31ezoKn6PuDDCmOmUhaTCeihWINLH1edo7e7h/T0ALKTpgPMX97QuEb2KrVw1qD/OZb2lS28smtR+qRjXpKOzz9Np2sRPENsTdTd2R2Bf9XgXVn3+fjQyyTepBNWWlwXhSWwjXnZ3c1hBqndqK2ua5uwDcvNkvjGxnXmq97Z29m/yAZdca2jtl26OApMF4UllIX0L7Ey68xFeDSofYdZl5X++XE2/vXFhn4/NaHrDsrNAErXU9jc+6cVo/qFlkpjcNxhNU/VCnaPLfSe1UcZU9541ZApH32i7xQn+eHgl41hNnuGD8hCp9xtJrLP3GTdQDqvf4cep+/j95m9DhLN/4LJZh80w5DKwJhjSFN/N62VniG1kAOcg1w3YV5jBQFYxHqW2cujdeeOMXXmZHSA4DVcNo4JjKmXT180ssqZdF5jBQFYwGjrWcSYssfeoLKlubw0BVMBp4PazHuSMLINfTvV1Q7yfMYWBNMPZxnKO8Vl/cMBBCqVFB32Tiub3ki1z0q/G61wGjrcKLXDSUlgpQjlaA8nQCShKMwHliDTCqBdTI47UThtXvZgJDQalPPOa8ngcsfTDaM4zA5cbQL7PsraCFNcCoFIEPKa9T3NqRxFuJJDDenHKC/ZMNHGgvA8Qsn3Yt8OchYfTxvK5p6uA6YAzzO1hLuc1sN1FQfGtGO38vRD1kN4G0eqakz4CYWETd9b4FvEQL2BkQSMGzPjSLZZhYRE1Z7R5vqp1AarYASNpi3STTlIlF1JRV8ri2pcBA+jkGl+ckQIZjnbJccUYpMJABjsHlxh6QxdtECKToCfpKBBKi66SeFtLqiSmiBtLmicBLdGFrA09Zrgi8UVxbEykQVzqkFNhCBhSQtHRIo8QZJkIgBU9uqkgLqQkMxJWbEiBlEyGQVk+isBRwyqpnfNHqSRQ+LhG4iUVUSqTVk7UtEUiIwHAXgRQ8WdtGSYeYWIQXu0sBSUuhdzAHdWeAMd1FIJ2eFPohAjllYhE2z3XxgrteGNlDC7kpwJhuVgW3Q456hqTQN/0dXsGE72uUDG4x5VWqpwijIeC4pCOkl/vJSp8Ul8rbMmu7EWEr6Gd/HEUFibJudPMCXBdwTDfw/JJGL/IGaVFl19EQTsaWiF0bGItUqmc0Zd5yubYx3cgqYqXiUn/mlb7tJvZPNhDMHs7RdZm98XkDYpvY+DbTZq4nOzKrgeeSSy655JJLLrnkkksuuZjtK/8HkUQ57PG6Io0AAAAASUVORK5CYII=", "" + import.meta.url).href, u.className = "mjr-mfv-guides-icon", u.alt = "", u.setAttribute("aria-hidden", "true"), c.appendChild(u), n.appendChild(c);
+	let l = document.createElement("img");
+	l.src = new URL("data:image/png;base64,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", "" + import.meta.url).href, l.className = "mjr-mfv-guides-icon", l.alt = "", l.setAttribute("aria-hidden", "true"), c.appendChild(l), n.appendChild(c);
+	let u = document.createElement("div");
+	u.className = "mjr-mfv-guides-popover", e.element.appendChild(u);
 	let d = document.createElement("div");
-	d.className = "mjr-mfv-guides-popover", e.element.appendChild(d);
-	let f = document.createElement("div");
-	f.className = "mjr-menu", f.style.cssText = "display:grid;gap:4px;", d.appendChild(f);
-	let p = document.createElement("select");
-	p.style.cssText = "position:absolute;opacity:0;pointer-events:none;width:0;height:0;overflow:hidden;", d.appendChild(p);
-	let m = [
+	d.className = "mjr-menu", d.style.cssText = "display:grid;gap:4px;", u.appendChild(d);
+	let f = document.createElement("select");
+	f.style.cssText = "position:absolute;opacity:0;pointer-events:none;width:0;height:0;overflow:hidden;", u.appendChild(f);
+	let p = [
 		{
 			value: "0",
 			label: "Off"
@@ -2643,31 +2643,31 @@ function rr(e) {
 			value: "3",
 			label: "Safe"
 		}
-	], h = String(e._gridMode || 0), g = [];
-	for (let e of m) {
+	], m = String(e._gridMode || 0), g = [];
+	for (let e of p) {
 		let t = document.createElement("option");
-		t.value = e.value, p.appendChild(t);
+		t.value = e.value, f.appendChild(t);
 		let n = document.createElement("button");
 		n.type = "button", n.className = "mjr-menu-item", n.dataset.value = e.value;
 		let r = document.createElement("span");
 		r.className = "mjr-menu-item-label", r.textContent = e.label;
 		let i = document.createElement("i");
-		i.className = "pi pi-check mjr-menu-item-check", i.style.opacity = e.value === h ? "1" : "0", n.appendChild(r), n.appendChild(i), f.appendChild(n), g.push(n), e.value === h && n.classList.add("is-active");
+		i.className = "pi pi-check mjr-menu-item-check", i.style.opacity = e.value === m ? "1" : "0", n.appendChild(r), n.appendChild(i), d.appendChild(n), g.push(n), e.value === m && n.classList.add("is-active");
 	}
-	p.value = h, c.classList.toggle("is-on", h !== "0"), e._guidesSelect = p, e._guideBtn = c, e._guidePopover = d;
+	f.value = m, c.classList.toggle("is-on", m !== "0"), e._guidesSelect = f, e._guideBtn = c, e._guidePopover = u;
 	let _ = () => {
 		let t = c.getBoundingClientRect(), n = e.element.getBoundingClientRect();
-		d.style.left = `${t.left - n.left}px`, d.style.top = `${t.bottom - n.top + 4}px`, d.classList.add("is-open"), c.setAttribute("aria-expanded", "true");
+		u.style.left = `${t.left - n.left}px`, u.style.top = `${t.bottom - n.top + 4}px`, u.classList.add("is-open"), c.setAttribute("aria-expanded", "true");
 	};
 	e._closeGuidePopover = () => {
-		d.classList.remove("is-open"), c.setAttribute("aria-expanded", "false");
+		u.classList.remove("is-open"), c.setAttribute("aria-expanded", "false");
 	}, c.addEventListener("click", (t) => {
-		t.stopPropagation(), d.classList.contains("is-open") ? e._closeGuidePopover() : (e._closeAllToolbarPopovers?.(), _());
-	}), f.addEventListener("click", (t) => {
+		t.stopPropagation(), u.classList.contains("is-open") ? e._closeGuidePopover() : (e._closeAllToolbarPopovers?.(), _());
+	}), d.addEventListener("click", (t) => {
 		let n = t.target.closest(".mjr-menu-item");
 		if (!n) return;
 		let r = n.dataset.value;
-		p.value = r ?? "", p.dispatchEvent(new Event("change", { bubbles: !0 })), g.forEach((e) => {
+		f.value = r ?? "", f.dispatchEvent(new Event("change", { bubbles: !0 })), g.forEach((e) => {
 			let t = e.dataset.value === r;
 			e.classList.toggle("is-active", t), e.querySelector(".mjr-menu-item-check").style.opacity = t ? "1" : "0";
 		}), c.classList.toggle("is-on", r !== "0"), e._closeGuidePopover();
@@ -2798,7 +2798,7 @@ function rr(e) {
 			value: "2.39",
 			label: "2.39"
 		}
-	], j = [], ne = e._overlayMaskEnabled ? String(e._overlayFormat || "image") : "off";
+	], j = [], M = e._overlayMaskEnabled ? String(e._overlayFormat || "image") : "off";
 	for (let e of A) {
 		let t = document.createElement("option");
 		t.value = e.value, k.appendChild(t);
@@ -2807,28 +2807,28 @@ function rr(e) {
 		let r = document.createElement("span");
 		r.className = "mjr-menu-item-label", r.textContent = e.label;
 		let i = document.createElement("i");
-		i.className = "pi pi-check mjr-menu-item-check", i.style.opacity = e.value === ne ? "1" : "0", n.appendChild(r), n.appendChild(i), O.appendChild(n), j.push(n), e.value === ne && n.classList.add("is-active");
+		i.className = "pi pi-check mjr-menu-item-check", i.style.opacity = e.value === M ? "1" : "0", n.appendChild(r), n.appendChild(i), O.appendChild(n), j.push(n), e.value === M && n.classList.add("is-active");
 	}
-	k.value = ne;
-	let re = document.createElement("div");
-	re.className = "mjr-mfv-format-sep", D.appendChild(re);
-	let M = document.createElement("div");
-	M.className = "mjr-mfv-format-slider-row", D.appendChild(M);
-	let N = document.createElement("span");
-	N.className = "mjr-mfv-format-slider-label", N.textContent = "Opacity", M.appendChild(N), e._maskOpacityCtl = t("Mask opacity", {
+	k.value = M;
+	let ne = document.createElement("div");
+	ne.className = "mjr-mfv-format-sep", D.appendChild(ne);
+	let N = document.createElement("div");
+	N.className = "mjr-mfv-format-slider-row", D.appendChild(N);
+	let P = document.createElement("span");
+	P.className = "mjr-mfv-format-slider-label", P.textContent = "Opacity", N.appendChild(P), e._maskOpacityCtl = t("Mask opacity", {
 		min: 0,
 		max: .9,
 		step: .01,
 		value: Number(e._overlayMaskOpacity ?? .65)
-	}), M.appendChild(e._maskOpacityCtl.input), M.appendChild(e._maskOpacityCtl.out), e._formatSelect = k, e._formatPopover = D;
-	let P = () => {
+	}), N.appendChild(e._maskOpacityCtl.input), N.appendChild(e._maskOpacityCtl.out), e._formatSelect = k, e._formatPopover = D;
+	let F = () => {
 		let t = e._formatToggle.getBoundingClientRect(), n = e.element.getBoundingClientRect();
 		D.style.left = `${t.left - n.left}px`, D.style.top = `${t.bottom - n.top + 4}px`, D.classList.add("is-open"), e._formatToggle.setAttribute("aria-expanded", "true");
 	};
 	e._closeFormatPopover = () => {
 		D.classList.remove("is-open"), e._formatToggle.setAttribute("aria-expanded", "false");
 	}, e._formatToggle.addEventListener("click", (t) => {
-		t.stopPropagation(), D.classList.contains("is-open") ? e._closeFormatPopover() : (e._closeAllToolbarPopovers?.(), P());
+		t.stopPropagation(), D.classList.contains("is-open") ? e._closeFormatPopover() : (e._closeAllToolbarPopovers?.(), F());
 	}), O.addEventListener("click", (t) => {
 		let n = t.target.closest(".mjr-menu-item");
 		if (!n) return;
@@ -2838,28 +2838,28 @@ function rr(e) {
 			e.classList.toggle("is-active", t), e.querySelector(".mjr-menu-item-check").style.opacity = t ? "1" : "0";
 		}), e._closeFormatPopover();
 	});
-	let F = document.createElement("div");
-	F.className = "mjr-mfv-toolbar-sep", F.setAttribute("aria-hidden", "true"), n.appendChild(F), e._liveBtn = document.createElement("button"), e._liveBtn.type = "button", e._liveBtn.className = "mjr-icon-btn", e._liveBtn.innerHTML = "<i class=\"pi pi-circle\" aria-hidden=\"true\"></i>", e._liveBtn.setAttribute("aria-pressed", "false"), L(e._liveBtn, l("tooltip.liveStreamOff", "Live Stream: OFF - click to follow final generation outputs"), "L"), n.appendChild(e._liveBtn), e._previewBtn = document.createElement("button"), e._previewBtn.type = "button", e._previewBtn.className = "mjr-icon-btn", e._previewBtn.innerHTML = "<i class=\"pi pi-eye\" aria-hidden=\"true\"></i>", e._previewBtn.setAttribute("aria-pressed", "false"), L(e._previewBtn, l("tooltip.previewStreamOff", "KSampler Preview: OFF - click to stream sampler denoising frames"), "K"), n.appendChild(e._previewBtn), e._nodeStreamBtn = document.createElement("button"), e._nodeStreamBtn.type = "button", e._nodeStreamBtn.className = "mjr-icon-btn", e._nodeStreamBtn.innerHTML = "<i class=\"pi pi-sitemap\" aria-hidden=\"true\"></i>", e._nodeStreamBtn.setAttribute("aria-pressed", "false"), L(e._nodeStreamBtn, l("tooltip.nodeStreamOff", "Node Stream: OFF - click to follow selected node previews, including ImageOps live canvases"), "N"), n.appendChild(e._nodeStreamBtn), e._genBtn = document.createElement("button"), e._genBtn.type = "button", e._genBtn.className = "mjr-icon-btn", e._genBtn.setAttribute("aria-pressed", String(!!e._genSidebarEnabled));
+	let re = document.createElement("div");
+	re.className = "mjr-mfv-toolbar-sep", re.setAttribute("aria-hidden", "true"), n.appendChild(re), e._liveBtn = document.createElement("button"), e._liveBtn.type = "button", e._liveBtn.className = "mjr-icon-btn", e._liveBtn.innerHTML = "<i class=\"pi pi-circle\" aria-hidden=\"true\"></i>", e._liveBtn.setAttribute("aria-pressed", "false"), oe(e._liveBtn, h("tooltip.liveStreamOff", "Live Stream: OFF - click to follow final generation outputs"), "L"), n.appendChild(e._liveBtn), e._previewBtn = document.createElement("button"), e._previewBtn.type = "button", e._previewBtn.className = "mjr-icon-btn", e._previewBtn.innerHTML = "<i class=\"pi pi-eye\" aria-hidden=\"true\"></i>", e._previewBtn.setAttribute("aria-pressed", "false"), oe(e._previewBtn, h("tooltip.previewStreamOff", "KSampler Preview: OFF - click to stream sampler denoising frames"), "K"), n.appendChild(e._previewBtn), e._nodeStreamBtn = document.createElement("button"), e._nodeStreamBtn.type = "button", e._nodeStreamBtn.className = "mjr-icon-btn", e._nodeStreamBtn.innerHTML = "<i class=\"pi pi-sitemap\" aria-hidden=\"true\"></i>", e._nodeStreamBtn.setAttribute("aria-pressed", "false"), oe(e._nodeStreamBtn, h("tooltip.nodeStreamOff", "Node Stream: OFF - click to follow selected node previews, including ImageOps live canvases"), "N"), n.appendChild(e._nodeStreamBtn), e._genBtn = document.createElement("button"), e._genBtn.type = "button", e._genBtn.className = "mjr-icon-btn", e._genBtn.setAttribute("aria-pressed", String(!!e._genSidebarEnabled));
+	let I = document.createElement("i");
+	I.className = "pi pi-info-circle", I.setAttribute("aria-hidden", "true"), e._genBtn.appendChild(I), n.appendChild(e._genBtn), e._updateGenBtnUI(), e._popoutBtn = document.createElement("button"), e._popoutBtn.type = "button", e._popoutBtn.className = "mjr-icon-btn";
+	let L = h("tooltip.popOutViewer", "Pop out viewer to separate window");
+	e._popoutBtn.title = L, e._popoutBtn.setAttribute("aria-label", L), e._popoutBtn.setAttribute("aria-pressed", "false");
 	let ie = document.createElement("i");
-	ie.className = "pi pi-info-circle", ie.setAttribute("aria-hidden", "true"), e._genBtn.appendChild(ie), n.appendChild(e._genBtn), e._updateGenBtnUI(), e._popoutBtn = document.createElement("button"), e._popoutBtn.type = "button", e._popoutBtn.className = "mjr-icon-btn";
-	let I = l("tooltip.popOutViewer", "Pop out viewer to separate window");
-	e._popoutBtn.title = I, e._popoutBtn.setAttribute("aria-label", I), e._popoutBtn.setAttribute("aria-pressed", "false");
-	let ae = document.createElement("i");
-	ae.className = "pi pi-external-link", ae.setAttribute("aria-hidden", "true"), e._popoutBtn.appendChild(ae), n.appendChild(e._popoutBtn), e._captureBtn = document.createElement("button"), e._captureBtn.type = "button", e._captureBtn.className = "mjr-icon-btn";
-	let oe = l("tooltip.captureView", "Save view as image");
-	e._captureBtn.title = oe, e._captureBtn.setAttribute("aria-label", oe);
+	ie.className = "pi pi-external-link", ie.setAttribute("aria-hidden", "true"), e._popoutBtn.appendChild(ie), n.appendChild(e._popoutBtn), e._captureBtn = document.createElement("button"), e._captureBtn.type = "button", e._captureBtn.className = "mjr-icon-btn";
+	let ae = h("tooltip.captureView", "Save view as image");
+	e._captureBtn.title = ae, e._captureBtn.setAttribute("aria-label", ae);
 	let se = document.createElement("i");
 	se.className = "pi pi-download", se.setAttribute("aria-hidden", "true"), e._captureBtn.appendChild(se), n.appendChild(e._captureBtn);
 	let ce = document.createElement("div");
 	ce.className = "mjr-mfv-toolbar-sep", ce.style.marginLeft = "auto", ce.setAttribute("aria-hidden", "true"), n.appendChild(ce), e._settingsBtn = document.createElement("button"), e._settingsBtn.type = "button", e._settingsBtn.className = "mjr-icon-btn mjr-mfv-settings-btn";
-	let R = l("tooltip.nodeParams", "Node Parameters");
-	e._settingsBtn.title = R, e._settingsBtn.setAttribute("aria-label", R), e._settingsBtn.setAttribute("aria-pressed", "false");
-	let z = document.createElement("i");
-	z.className = "pi pi-sliders-h", z.setAttribute("aria-hidden", "true"), e._settingsBtn.appendChild(z), n.appendChild(e._settingsBtn), e._runHandle = Hn(), n.appendChild(e._runHandle.el), e._majoorSettingsBtn = document.createElement("button"), e._majoorSettingsBtn.type = "button", e._majoorSettingsBtn.className = "mjr-icon-btn mjr-mfv-majoor-settings-btn";
-	let le = l("tooltip.openMajoorSettings", "Open Majoor Assets Manager settings");
-	e._majoorSettingsBtn.title = le, e._majoorSettingsBtn.setAttribute("aria-label", le);
-	let ue = document.createElement("i");
-	return ue.className = "pi pi-cog", ue.setAttribute("aria-hidden", "true"), e._majoorSettingsBtn.appendChild(ue), n.appendChild(e._majoorSettingsBtn), e._handleDocClick = (t) => {
+	let le = h("tooltip.nodeParams", "Node Parameters");
+	e._settingsBtn.title = le, e._settingsBtn.setAttribute("aria-label", le), e._settingsBtn.setAttribute("aria-pressed", "false");
+	let R = document.createElement("i");
+	R.className = "pi pi-sliders-h", R.setAttribute("aria-hidden", "true"), e._settingsBtn.appendChild(R), n.appendChild(e._settingsBtn), e._runHandle = Hn(), n.appendChild(e._runHandle.el), e._majoorSettingsBtn = document.createElement("button"), e._majoorSettingsBtn.type = "button", e._majoorSettingsBtn.className = "mjr-icon-btn mjr-mfv-majoor-settings-btn";
+	let z = h("tooltip.openMajoorSettings", "Open Majoor Assets Manager settings");
+	e._majoorSettingsBtn.title = z, e._majoorSettingsBtn.setAttribute("aria-label", z);
+	let B = document.createElement("i");
+	return B.className = "pi pi-cog", B.setAttribute("aria-hidden", "true"), e._majoorSettingsBtn.appendChild(B), n.appendChild(e._majoorSettingsBtn), e._handleDocClick = (t) => {
 		let n = t?.target;
 		e._chPopover?.classList?.contains("is-open") && !e._chBtn?.contains?.(n) && !e._chPopover.contains(n) && e._closeChPopover?.(), e._guidePopover?.classList?.contains("is-open") && !e._guideBtn?.contains?.(n) && !e._guidePopover.contains(n) && e._closeGuidePopover?.(), e._pinPopover?.classList?.contains("is-open") && !e._pinBtn?.contains?.(n) && !e._pinPopover.contains(n) && e._closePinPopover?.(), e._formatPopover?.classList?.contains("is-open") && !e._formatToggle?.contains?.(n) && !e._formatPopover.contains(n) && e._closeFormatPopover?.(), n?.closest?.(".mjr-mfv-idrop") || e.element?.querySelectorAll?.(".mjr-mfv-idrop-menu.is-open").forEach((e) => e.classList.remove("is-open"));
 	}, e._bindDocumentUiHandlers(), n;
@@ -2873,7 +2873,7 @@ function ir(e) {
 	e._btnAC = new AbortController();
 	let t = e._btnAC.signal;
 	e._closeBtn?.addEventListener("click", () => {
-		e._dispatchControllerAction("close", M.MFV_CLOSE);
+		e._dispatchControllerAction("close", B.MFV_CLOSE);
 	}, { signal: t }), e._modeSelect?.addEventListener("change", () => {
 		let t = e._modeSelect?.value;
 		t && e.setMode(t);
@@ -2881,21 +2881,21 @@ function ir(e) {
 		let n = t.target?.closest?.(".mjr-mfv-pin-btn");
 		if (!n) return;
 		let r = n.dataset.slot;
-		r && (e._pinnedSlots.has(r) ? e._pinnedSlots.delete(r) : e._pinnedSlots.add(r), e._pinnedSlots.has("C") || e._pinnedSlots.has("D") ? e._mode !== B.GRID && e.setMode(B.GRID) : e._pinnedSlots.size > 0 && e._mode === B.SIMPLE && e.setMode(B.AB), e._updatePinUI());
+		r && (e._pinnedSlots.has(r) ? e._pinnedSlots.delete(r) : e._pinnedSlots.add(r), e._pinnedSlots.has("C") || e._pinnedSlots.has("D") ? e._mode !== V.GRID && e.setMode(V.GRID) : e._pinnedSlots.size > 0 && e._mode === V.SIMPLE && e.setMode(V.AB), e._updatePinUI());
 	}, { signal: t }), e._liveBtn?.addEventListener("click", () => {
-		e._dispatchControllerAction("toggleLive", M.MFV_LIVE_TOGGLE);
+		e._dispatchControllerAction("toggleLive", B.MFV_LIVE_TOGGLE);
 	}, { signal: t }), e._previewBtn?.addEventListener("click", () => {
-		e._dispatchControllerAction("togglePreview", M.MFV_PREVIEW_TOGGLE);
+		e._dispatchControllerAction("togglePreview", B.MFV_PREVIEW_TOGGLE);
 	}, { signal: t }), e._nodeStreamBtn?.addEventListener("click", () => {
-		e._dispatchControllerAction("toggleNodeStream", M.MFV_NODESTREAM_TOGGLE);
+		e._dispatchControllerAction("toggleNodeStream", B.MFV_NODESTREAM_TOGGLE);
 	}, { signal: t }), e._genBtn?.addEventListener("click", (t) => {
 		t.stopPropagation(), e._closeAllToolbarPopovers?.(), e._genSidebarEnabled = !e._genSidebarEnabled, e._updateGenBtnUI(), e._refresh();
 	}, { signal: t }), e._popoutBtn?.addEventListener("click", () => {
-		e._dispatchControllerAction("popOut", M.MFV_POPOUT);
+		e._dispatchControllerAction("popOut", B.MFV_POPOUT);
 	}, { signal: t }), e._captureBtn?.addEventListener("click", () => e._captureView(), { signal: t }), e._settingsBtn?.addEventListener("click", () => {
 		e._sidebar?.toggle(), e._updateSettingsBtnState(e._sidebar?.isVisible ?? !1);
 	}, { signal: t }), e._majoorSettingsBtn?.addEventListener("click", (t) => {
-		t.stopPropagation(), e._closeAllToolbarPopovers?.(), se();
+		t.stopPropagation(), e._closeAllToolbarPopovers?.(), ce();
 	}, { signal: t }), e._guidesSelect?.addEventListener("change", () => {
 		e._gridMode = Number(e._guidesSelect.value) || 0, e._guideBtn?.classList.toggle("is-on", e._gridMode !== 0), e._redrawOverlayGuides?.();
 	}, { signal: t }), e._channelSelect?.addEventListener("change", () => {
@@ -2916,10 +2916,10 @@ function ir(e) {
 function ar(e, t) {
 	e._settingsBtn && (e._settingsBtn.classList.toggle("active", !!t), e._settingsBtn.setAttribute("aria-pressed", String(!!t)));
 }
-function or(e) {
-	if (!e._contentWrapper) return;
-	let t = S.MFV_SIDEBAR_POSITION || "right";
-	e._contentWrapper.setAttribute("data-sidebar-pos", t), e._sidebar?.el && e._contentEl && (t === "left" ? e._contentWrapper.insertBefore(e._sidebar.el, e._contentEl) : e._contentWrapper.appendChild(e._sidebar.el));
+function or(t) {
+	if (!t._contentWrapper) return;
+	let n = e.MFV_SIDEBAR_POSITION || "right";
+	t._contentWrapper.setAttribute("data-sidebar-pos", n), t._sidebar?.el && t._contentEl && (n === "left" ? t._contentWrapper.insertBefore(t._sidebar.el, t._contentEl) : t._contentWrapper.appendChild(t._sidebar.el));
 }
 function sr(e) {
 	if (!e._handleDocClick) return;
@@ -2970,7 +2970,7 @@ function dr(e) {
 function fr(e, t) {
 	if (!t) return {};
 	try {
-		let e = t.geninfo ? { geninfo: t.geninfo } : t.metadata || t.metadata_raw || t, n = te(e) || null, r = {
+		let e = t.geninfo ? { geninfo: t.geninfo } : t.metadata || t.metadata_raw || t, n = D(e) || null, r = {
 			prompt: "",
 			seed: "",
 			model: "",
@@ -2982,9 +2982,9 @@ function fr(e, t) {
 			genTime: ""
 		};
 		if (n && typeof n == "object") {
-			n.prompt && (r.prompt = T(String(n.prompt))), n.seed != null && (r.seed = String(n.seed)), n.model && (r.model = Array.isArray(n.model) ? n.model.join(", ") : String(n.model));
+			n.prompt && (r.prompt = E(String(n.prompt))), n.seed != null && (r.seed = String(n.seed)), n.model && (r.model = Array.isArray(n.model) ? n.model.join(", ") : String(n.model));
 			let i = Xn(n), a = Yn(n);
-			a && (r.model = a), i && (r.model = [i, r.model].filter(Boolean).join(" | ")), Array.isArray(n.loras) && (r.lora = n.loras.map((e) => typeof e == "string" ? e : e?.name || e?.lora_name || e?.model_name || "").filter(Boolean).join(", ")), n.sampler && (r.sampler = String(n.sampler)), n.scheduler && (r.scheduler = String(n.scheduler)), n.cfg != null && (r.cfg = String(n.cfg)), n.steps != null && (r.step = String(n.steps)), !r.prompt && e?.prompt && (r.prompt = T(String(e.prompt || "")));
+			a && (r.model = a), i && (r.model = [i, r.model].filter(Boolean).join(" | ")), Array.isArray(n.loras) && (r.lora = n.loras.map((e) => typeof e == "string" ? e : e?.name || e?.lora_name || e?.model_name || "").filter(Boolean).join(", ")), n.sampler && (r.sampler = String(n.sampler)), n.scheduler && (r.scheduler = String(n.scheduler)), n.cfg != null && (r.cfg = String(n.cfg)), n.steps != null && (r.step = String(n.steps)), !r.prompt && e?.prompt && (r.prompt = E(String(e.prompt || "")));
 			let o = t.generation_time_ms ?? t.metadata_raw?.generation_time_ms ?? e?.generation_time_ms ?? e?.geninfo?.generation_time_ms ?? 0;
 			return o && Number.isFinite(Number(o)) && o > 0 && o < 864e5 && (r.genTime = ur(Number(o) / 1e3)), r;
 		}
@@ -2992,7 +2992,7 @@ function fr(e, t) {
 		console.debug?.("[MFV] geninfo normalize failed", e);
 	}
 	let n = t?.metadata || t?.metadata_raw || t || {}, r = {
-		prompt: T(String(n?.prompt || n?.positive || "")),
+		prompt: E(String(n?.prompt || n?.positive || "")),
 		seed: n?.seed == null ? "" : String(n.seed),
 		model: n?.checkpoint || n?.ckpt_name || n?.model || "",
 		lora: Array.isArray(n?.loras) ? n.loras.join(", ") : n?.lora || "",
@@ -3048,16 +3048,16 @@ function mr(e) {
 }
 function hr(e) {
 	let t = [
-		B.SIMPLE,
-		B.AB,
-		B.SIDE,
-		B.GRID,
-		B.GRAPH
+		V.SIMPLE,
+		V.AB,
+		V.SIDE,
+		V.GRID,
+		V.GRAPH
 	];
 	e._mode = t[(t.indexOf(e._mode) + 1) % t.length], e._updateModeBtnUI(), e._refresh(), e._notifyModeChanged();
 }
 function gr(e, t) {
-	Object.values(B).includes(t) && (e._mode = t, e._updateModeBtnUI(), e._refresh(), e._notifyModeChanged());
+	Object.values(V).includes(t) && (e._mode = t, e._updateModeBtnUI(), e._refresh(), e._notifyModeChanged());
 }
 function _r(e) {
 	return e._pinnedSlots;
@@ -3081,34 +3081,34 @@ function vr(e) {
 function yr(e) {
 	if (!e._modeBtn) return;
 	let { icon: t = "pi-image", label: n = "" } = {
-		[B.SIMPLE]: {
+		[V.SIMPLE]: {
 			icon: "pi-image",
 			label: "Mode: Simple - click to switch"
 		},
-		[B.AB]: {
+		[V.AB]: {
 			icon: "pi-clone",
 			label: "Mode: A/B Compare - click to switch"
 		},
-		[B.SIDE]: {
+		[V.SIDE]: {
 			icon: "pi-table",
 			label: "Mode: Side-by-Side - click to switch"
 		},
-		[B.GRID]: {
+		[V.GRID]: {
 			icon: "pi-th-large",
 			label: "Mode: Grid Compare (up to 4) - click to switch"
 		},
-		[B.GRAPH]: {
+		[V.GRAPH]: {
 			icon: "pi-sitemap",
 			label: "Mode: Graph Map - click to switch"
 		}
 	}[e._mode] || {}, r = R(n, "C"), i = document.createElement("i");
-	i.className = `pi ${t}`, i.setAttribute("aria-hidden", "true"), e._modeBtn.replaceChildren(i), e._modeBtn.title = r, e._modeBtn.setAttribute("aria-label", r), e._modeBtn.removeAttribute("aria-pressed"), e._modeBtn.classList.toggle("is-on", e._mode !== B.SIMPLE), e._modeDrop?.selectItem?.(e._mode);
+	i.className = `pi ${t}`, i.setAttribute("aria-hidden", "true"), e._modeBtn.replaceChildren(i), e._modeBtn.title = r, e._modeBtn.setAttribute("aria-label", r), e._modeBtn.removeAttribute("aria-pressed"), e._modeBtn.classList.toggle("is-on", e._mode !== V.SIMPLE), e._modeDrop?.selectItem?.(e._mode);
 }
 function br(e, t) {
 	if (!e._liveBtn) return;
 	let n = !!t;
 	e._liveBtn.classList.toggle("mjr-live-active", n);
-	let r = n ? l("tooltip.liveStreamOn", "Live Stream: ON - follows final generation outputs after execution") : l("tooltip.liveStreamOff", "Live Stream: OFF - click to follow final generation outputs"), i = R(r, "L");
+	let r = n ? h("tooltip.liveStreamOn", "Live Stream: ON - follows final generation outputs after execution") : h("tooltip.liveStreamOff", "Live Stream: OFF - click to follow final generation outputs"), i = R(r, "L");
 	e._liveBtn.setAttribute("aria-pressed", String(n)), e._liveBtn.setAttribute("aria-label", i);
 	let a = document.createElement("i");
 	a.className = n ? "pi pi-circle-fill" : "pi pi-circle", a.setAttribute("aria-hidden", "true"), e._liveBtn.replaceChildren(a), e._liveBtn.title = i;
@@ -3116,7 +3116,7 @@ function br(e, t) {
 function xr(e, t) {
 	if (e._previewActive = !!t, !e._previewBtn) return;
 	e._previewBtn.classList.toggle("mjr-preview-active", e._previewActive);
-	let n = e._previewActive ? l("tooltip.previewStreamOn", "KSampler Preview: ON - streams sampler denoising frames during execution") : l("tooltip.previewStreamOff", "KSampler Preview: OFF - click to stream sampler denoising frames"), r = R(n, "K");
+	let n = e._previewActive ? h("tooltip.previewStreamOn", "KSampler Preview: ON - streams sampler denoising frames during execution") : h("tooltip.previewStreamOff", "KSampler Preview: OFF - click to stream sampler denoising frames"), r = R(n, "K");
 	e._previewBtn.setAttribute("aria-pressed", String(e._previewActive)), e._previewBtn.setAttribute("aria-label", r);
 	let i = document.createElement("i");
 	i.className = e._previewActive ? "pi pi-eye" : "pi pi-eye-slash", i.setAttribute("aria-hidden", "true"), e._previewBtn.replaceChildren(i), e._previewBtn.title = r;
@@ -3143,10 +3143,10 @@ function Cr(e, t) {
 }
 function wr(e, t, n = {}) {
 	if (!t || !(t instanceof Blob)) return;
-	let r = e._mode === B.AB || e._mode === B.SIDE || e._mode === B.GRID, i = "A";
+	let r = e._mode === V.AB || e._mode === V.SIDE || e._mode === V.GRID, i = "A";
 	if (r) {
 		let t = e.getPinnedSlots();
-		if (i = e._mode === B.GRID ? [
+		if (i = e._mode === V.GRID ? [
 			"A",
 			"B",
 			"C",
@@ -3171,7 +3171,7 @@ function wr(e, t, n = {}) {
 		_previewTotal: Number.isFinite(Number(n?.total)) ? Number(n.total) : null,
 		_previewBlobUrl: o
 	};
-	r ? e[`_media${i}`] = l : (e._mediaA = l, e._resetMfvZoom(), e._mode !== B.SIMPLE && (e._mode = B.SIMPLE, e._updateModeBtnUI())), Cr(e, [a]), ++e._refreshGen, e._refresh();
+	r ? e[`_media${i}`] = l : (e._mediaA = l, e._resetMfvZoom(), e._mode !== V.SIMPLE && (e._mode = V.SIMPLE, e._updateModeBtnUI())), Cr(e, [a]), ++e._refreshGen, e._refresh();
 }
 function Tr(e) {
 	let t = /* @__PURE__ */ new Set();
@@ -3193,7 +3193,7 @@ function Tr(e) {
 function Er(e, t) {
 	if (e._nodeStreamActive = !!t, e._nodeStreamActive || e.setNodeStreamSelection?.(null), !e._nodeStreamBtn) return;
 	e._nodeStreamBtn.classList.toggle("mjr-nodestream-active", e._nodeStreamActive);
-	let n = e._nodeStreamActive ? l("tooltip.nodeStreamOn", "Node Stream: ON - follows the selected node preview when frontend media exists") : l("tooltip.nodeStreamOff", "Node Stream: OFF - click to follow selected node previews, including ImageOps live canvases"), r = R(n, "N");
+	let n = e._nodeStreamActive ? h("tooltip.nodeStreamOn", "Node Stream: ON - follows the selected node preview when frontend media exists") : h("tooltip.nodeStreamOff", "Node Stream: OFF - click to follow selected node previews, including ImageOps live canvases"), r = R(n, "N");
 	e._nodeStreamBtn.setAttribute("aria-pressed", String(e._nodeStreamActive)), e._nodeStreamBtn.setAttribute("aria-label", r);
 	let i = document.createElement("i");
 	i.className = "pi pi-sitemap", i.setAttribute("aria-hidden", "true"), e._nodeStreamBtn.replaceChildren(i), e._nodeStreamBtn.title = r;
@@ -3304,7 +3304,7 @@ function Fr(e, t) {
 function Ir(e, t) {
 	e._desktopPopoutUnsupported = !0, $("electron-in-app-fallback", { message: t?.message || String(t || "unknown error") }, "warn"), e._setDesktopExpanded(!0);
 	try {
-		r(l("toast.popoutElectronInAppFallback", "Desktop PiP is unavailable here. Viewer expanded inside the app instead."), "warning", 4500);
+		l(h("toast.popoutElectronInAppFallback", "Desktop PiP is unavailable here. Viewer expanded inside the app instead."), "warning", 4500);
 	} catch (e) {
 		console.debug?.(e);
 	}
@@ -3518,7 +3518,7 @@ function Gr(e) {
 	if (!e._popoutBtn) return;
 	let t = e._isPopped || e._desktopExpanded;
 	e.element && e.element.classList.toggle("mjr-mfv--popped", t), e._popoutBtn.classList.toggle("mjr-popin-active", t);
-	let n = e._popoutBtn.querySelector("i") || document.createElement("i"), r = t ? l("tooltip.popInViewer", "Return to floating panel") : l("tooltip.popOutViewer", "Pop out viewer to separate window");
+	let n = e._popoutBtn.querySelector("i") || document.createElement("i"), r = t ? h("tooltip.popInViewer", "Return to floating panel") : h("tooltip.popOutViewer", "Pop out viewer to separate window");
 	n.className = t ? "pi pi-sign-in" : "pi pi-external-link", e._popoutBtn.title = r, e._popoutBtn.setAttribute("aria-label", r), e._popoutBtn.setAttribute("aria-pressed", String(t)), e._popoutBtn.contains(n) || e._popoutBtn.replaceChildren(n);
 }
 // ui/features/viewer/floatingViewerPanel.ts
@@ -3665,13 +3665,13 @@ function Zr(e, t) {
 // ui/features/viewer/floatingViewerCapture.ts
 async function Qr(e, t, n, r, i, a, o, s) {
 	if (!n) return;
-	let c = V(n), l = null;
+	let c = H(n), l = null;
 	if (c === "video" && (l = s instanceof HTMLVideoElement ? s : e._contentEl?.querySelector("video") || null), !l && c === "model3d") {
 		let t = n?.id == null ? "" : String(n.id);
 		t && (l = e._contentEl?.querySelector?.(`.mjr-model3d-render-canvas[data-mjr-asset-id="${t}"]`) || null), l ||= e._contentEl?.querySelector?.(".mjr-model3d-render-canvas") || null;
 	}
 	if (!l) {
-		let e = Ie(n);
+		let e = Fe(n);
 		if (!e) return;
 		l = await new Promise((t) => {
 			let n = new Image();
@@ -3771,16 +3771,16 @@ function ei(e, t, n, r, i, a, o) {
 		});
 	}
 	let p = f.reduce((e, t) => e + t.lines.length, 0) * 16 + 16, m = r + 8, h = i + o - p - 8;
-	t.globalAlpha = .72, t.fillStyle = "#000", We(t, m, h, d, p, 6), t.fill(), t.globalAlpha = 1;
+	t.globalAlpha = .72, t.fillStyle = "#000", Ue(t, m, h, d, p, 6), t.fill(), t.globalAlpha = 1;
 	let g = h + 8 + 11;
 	for (let { label: e, labelW: n, lines: r, color: i } of f) for (let a = 0; a < r.length; a++) a === 0 ? (t.font = "bold 11px system-ui, sans-serif", t.fillStyle = i, t.fillText(e, m + 8, g), t.font = "11px system-ui, sans-serif", t.fillStyle = "rgba(255,255,255,0.88)", t.fillText(r[a], m + 8 + n, g)) : (t.font = "11px system-ui, sans-serif", t.fillStyle = "rgba(255,255,255,0.88)", t.fillText(r[a], m + 8 + n, g)), g += 16;
 	t.restore();
 }
 async function ti(e) {
 	if (!e._contentEl) return;
-	e._captureBtn && (e._captureBtn.disabled = !0, e._captureBtn.setAttribute("aria-label", l("tooltip.capturingView", "Capturing...")));
+	e._captureBtn && (e._captureBtn.disabled = !0, e._captureBtn.setAttribute("aria-label", h("tooltip.capturingView", "Capturing...")));
 	let t = e._contentEl.clientWidth || 480, n = e._contentEl.clientHeight || 360, r = n;
-	if (e._mode === B.SIMPLE && e._mediaA && e._genInfoSelections.size) {
+	if (e._mode === V.SIMPLE && e._mediaA && e._genInfoSelections.size) {
 		let i = document.createElement("canvas");
 		i.width = t, i.height = n;
 		let a = i.getContext("2d"), o = e._estimateGenInfoOverlayHeight(a, e._mediaA, t);
@@ -3794,14 +3794,14 @@ async function ti(e) {
 	let a = i.getContext("2d");
 	a.fillStyle = "#0d0d0d", a.fillRect(0, 0, t, r);
 	try {
-		if (e._mode === B.SIMPLE) e._mediaA && (await e._drawMediaFit(a, e._mediaA, 0, 0, t, n), e._drawGenInfoOverlay(a, e._mediaA, 0, 0, t, r));
-		else if (e._mode === B.AB) {
+		if (e._mode === V.SIMPLE) e._mediaA && (await e._drawMediaFit(a, e._mediaA, 0, 0, t, n), e._drawGenInfoOverlay(a, e._mediaA, 0, 0, t, r));
+		else if (e._mode === V.AB) {
 			let n = Math.round(e._abDividerX * t), i = e._contentEl.querySelector(".mjr-mfv-ab-layer:not(.mjr-mfv-ab-layer--b) video"), o = e._contentEl.querySelector(".mjr-mfv-ab-layer--b video");
-			e._mediaA && await e._drawMediaFit(a, e._mediaA, 0, 0, t, r, i), e._mediaB && (a.save(), a.beginPath(), a.rect(n, 0, t - n, r), a.clip(), await e._drawMediaFit(a, e._mediaB, 0, 0, t, r, o), a.restore()), a.save(), a.strokeStyle = "rgba(255,255,255,0.88)", a.lineWidth = 2, a.beginPath(), a.moveTo(n, 0), a.lineTo(n, r), a.stroke(), a.restore(), Ge(a, "A", 8, 8), Ge(a, "B", n + 8, 8), e._mediaA && e._drawGenInfoOverlay(a, e._mediaA, 0, 0, n, r), e._mediaB && e._drawGenInfoOverlay(a, e._mediaB, n, 0, t - n, r);
-		} else if (e._mode === B.SIDE) {
+			e._mediaA && await e._drawMediaFit(a, e._mediaA, 0, 0, t, r, i), e._mediaB && (a.save(), a.beginPath(), a.rect(n, 0, t - n, r), a.clip(), await e._drawMediaFit(a, e._mediaB, 0, 0, t, r, o), a.restore()), a.save(), a.strokeStyle = "rgba(255,255,255,0.88)", a.lineWidth = 2, a.beginPath(), a.moveTo(n, 0), a.lineTo(n, r), a.stroke(), a.restore(), We(a, "A", 8, 8), We(a, "B", n + 8, 8), e._mediaA && e._drawGenInfoOverlay(a, e._mediaA, 0, 0, n, r), e._mediaB && e._drawGenInfoOverlay(a, e._mediaB, n, 0, t - n, r);
+		} else if (e._mode === V.SIDE) {
 			let n = Math.floor(t / 2), i = e._contentEl.querySelector(".mjr-mfv-side-panel:first-child video"), o = e._contentEl.querySelector(".mjr-mfv-side-panel:last-child video");
-			e._mediaA && (await e._drawMediaFit(a, e._mediaA, 0, 0, n, r, i), e._drawGenInfoOverlay(a, e._mediaA, 0, 0, n, r)), a.fillStyle = "#111", a.fillRect(n, 0, 2, r), e._mediaB && (await e._drawMediaFit(a, e._mediaB, n, 0, n, r, o), e._drawGenInfoOverlay(a, e._mediaB, n, 0, n, r)), Ge(a, "A", 8, 8), Ge(a, "B", n + 8, 8);
-		} else if (e._mode === B.GRID) {
+			e._mediaA && (await e._drawMediaFit(a, e._mediaA, 0, 0, n, r, i), e._drawGenInfoOverlay(a, e._mediaA, 0, 0, n, r)), a.fillStyle = "#111", a.fillRect(n, 0, 2, r), e._mediaB && (await e._drawMediaFit(a, e._mediaB, n, 0, n, r, o), e._drawGenInfoOverlay(a, e._mediaB, n, 0, n, r)), We(a, "A", 8, 8), We(a, "B", n + 8, 8);
+		} else if (e._mode === V.GRID) {
 			let n = Math.floor(t / 2), i = Math.floor(r / 2), o = [
 				{
 					media: e._mediaA,
@@ -3838,7 +3838,7 @@ async function ti(e) {
 			], s = e._contentEl.querySelectorAll(".mjr-mfv-grid-cell");
 			for (let t = 0; t < o.length; t++) {
 				let n = o[t], r = s[t]?.querySelector("video") || null;
-				n.media && (await e._drawMediaFit(a, n.media, n.x, n.y, n.w, n.h, r), e._drawGenInfoOverlay(a, n.media, n.x, n.y, n.w, n.h)), Ge(a, n.label, n.x + 8, n.y + 8);
+				n.media && (await e._drawMediaFit(a, n.media, n.x, n.y, n.w, n.h, r), e._drawGenInfoOverlay(a, n.media, n.x, n.y, n.w, n.h)), We(a, n.label, n.x + 8, n.y + 8);
 			}
 			a.save(), a.fillStyle = "#111", a.fillRect(n - 1, 0, 2, r), a.fillRect(0, i - 1, t, 2), a.restore();
 		}
@@ -3846,9 +3846,9 @@ async function ti(e) {
 		console.debug("[MFV] capture error:", e);
 	}
 	let o = `${{
-		[B.AB]: "mfv-ab",
-		[B.SIDE]: "mfv-side",
-		[B.GRID]: "mfv-grid"
+		[V.AB]: "mfv-ab",
+		[V.SIDE]: "mfv-side",
+		[V.GRID]: "mfv-grid"
 	}[e._mode] ?? "mfv"}-${Date.now()}.png`;
 	try {
 		let e = i.toDataURL("image/png"), t = document.createElement("a");
@@ -3856,7 +3856,7 @@ async function ti(e) {
 	} catch (e) {
 		console.warn("[MFV] download failed:", e);
 	} finally {
-		e._captureBtn && (e._captureBtn.disabled = !1, e._captureBtn.setAttribute("aria-label", l("tooltip.captureView", "Save view as image")));
+		e._captureBtn && (e._captureBtn.disabled = !1, e._captureBtn.setAttribute("aria-label", h("tooltip.captureView", "Save view as image")));
 	}
 }
 // ui/features/viewer/floatingViewerLoader.ts
@@ -3865,14 +3865,14 @@ function ri(e) {
 	return String(e?._source || "") === ni;
 }
 function ii(e, t, { autoMode: n = !1 } = {}) {
-	let r = e._mediaA || null, i = ri(t), a = i && ri(r) && String(r?._nodeId || "") === String(t?._nodeId || "");
-	if (e._mediaA = t || null, Cr(e, [r]), a || e._resetMfvZoom(), n && e._mode !== B.SIMPLE && e._mode !== B.GRAPH && (e._mode = B.SIMPLE, e._updateModeBtnUI()), e._refresh(), e._mediaA && !i && typeof pe == "function") {
+	let r = e._mediaA || null, a = ri(t), o = a && ri(r) && String(r?._nodeId || "") === String(t?._nodeId || "");
+	if (e._mediaA = t || null, Cr(e, [r]), o || e._resetMfvZoom(), n && e._mode !== V.SIMPLE && e._mode !== V.GRAPH && (e._mode = V.SIMPLE, e._updateModeBtnUI()), e._refresh(), e._mediaA && !a && typeof i == "function") {
 		let t = ++e._refreshGen;
 		(async () => {
 			try {
-				let n = await pe(e._mediaA, {
-					getAssetMetadata: h,
-					getFileMetadataScoped: f
+				let n = await i(e._mediaA, {
+					getAssetMetadata: x,
+					getFileMetadataScoped: v
 				});
 				if (e._refreshGen !== t) return;
 				n && typeof n == "object" && (e._mediaA = n, e._refresh());
@@ -3884,37 +3884,37 @@ function ii(e, t, { autoMode: n = !1 } = {}) {
 }
 function ai(e, t, n) {
 	let r = [e._mediaA, e._mediaB];
-	e._mediaA = t || null, e._mediaB = n || null, Cr(e, r), e._resetMfvZoom(), e._mode === B.SIMPLE && (e._mode = B.AB, e._updateModeBtnUI());
-	let i = ++e._refreshGen, a = async (e) => {
+	e._mediaA = t || null, e._mediaB = n || null, Cr(e, r), e._resetMfvZoom(), e._mode === V.SIMPLE && (e._mode = V.AB, e._updateModeBtnUI());
+	let a = ++e._refreshGen, o = async (e) => {
 		if (!e) return e;
 		try {
-			return await pe(e, {
-				getAssetMetadata: h,
-				getFileMetadataScoped: f
+			return await i(e, {
+				getAssetMetadata: x,
+				getFileMetadataScoped: v
 			}) || e;
 		} catch {
 			return e;
 		}
 	};
 	(async () => {
-		let [t, n] = await Promise.all([a(e._mediaA), a(e._mediaB)]);
-		e._refreshGen === i && (e._mediaA = t || null, e._mediaB = n || null, e._refresh());
+		let [t, n] = await Promise.all([o(e._mediaA), o(e._mediaB)]);
+		e._refreshGen === a && (e._mediaA = t || null, e._mediaB = n || null, e._refresh());
 	})();
 }
-function oi(e, t, n, r, i) {
-	let a = [
+function oi(e, t, n, r, a) {
+	let o = [
 		e._mediaA,
 		e._mediaB,
 		e._mediaC,
 		e._mediaD
 	];
-	e._mediaA = t || null, e._mediaB = n || null, e._mediaC = r || null, e._mediaD = i || null, Cr(e, a), e._resetMfvZoom(), e._mode !== B.GRID && (e._mode = B.GRID, e._updateModeBtnUI());
-	let o = ++e._refreshGen, s = async (e) => {
+	e._mediaA = t || null, e._mediaB = n || null, e._mediaC = r || null, e._mediaD = a || null, Cr(e, o), e._resetMfvZoom(), e._mode !== V.GRID && (e._mode = V.GRID, e._updateModeBtnUI());
+	let s = ++e._refreshGen, c = async (e) => {
 		if (!e) return e;
 		try {
-			return await pe(e, {
-				getAssetMetadata: h,
-				getFileMetadataScoped: f
+			return await i(e, {
+				getAssetMetadata: x,
+				getFileMetadataScoped: v
 			}) || e;
 		} catch {
 			return e;
@@ -3922,12 +3922,12 @@ function oi(e, t, n, r, i) {
 	};
 	(async () => {
 		let [t, n, r, i] = await Promise.all([
-			s(e._mediaA),
-			s(e._mediaB),
-			s(e._mediaC),
-			s(e._mediaD)
+			c(e._mediaA),
+			c(e._mediaB),
+			c(e._mediaC),
+			c(e._mediaD)
 		]);
-		e._refreshGen === o && (e._mediaA = t || null, e._mediaB = n || null, e._mediaC = r || null, e._mediaD = i || null, e._refresh());
+		e._refreshGen === s && (e._mediaA = t || null, e._mediaB = n || null, e._mediaC = r || null, e._mediaD = i || null, e._refresh());
 	})();
 }
 // ui/features/viewer/FloatingViewer.impl.ts
@@ -3950,7 +3950,7 @@ var ci = 0, li = class {
 			"cfg",
 			"step",
 			"genTime"
-		]), this._mode = B.SIMPLE, this._mediaA = null, this._mediaB = null, this._mediaC = null, this._mediaD = null, this._pinnedSlots = /* @__PURE__ */ new Set(), this._abDividerX = .5, this._mfvMuted = !1, this._mfvPlaybackRate = 1, this._zoom = 1, this._panX = 0, this._panY = 0, this._panzoomAC = null, this._dragging = !1, this._compareSyncAC = null, this._btnAC = null, this._refreshGen = 0, this._popoutWindow = null, this._popoutBtn = null, this._isPopped = !1, this._desktopExpanded = !1, this._desktopExpandRestore = null, this._desktopPopoutUnsupported = !1, this._popoutCloseHandler = null, this._popoutKeydownHandler = null, this._popoutCloseTimer = null, this._popoutRestoreGuard = !1, this._previewBtn = null, this._previewBlobUrl = null, this._previewActive = !1, this._nodeStreamBtn = null, this._nodeStreamActive = !1, this._nodeStreamSelection = null, this._nodeStreamOverlayEl = null, this._docAC = new AbortController(), this._popoutAC = null, this._panelAC = new AbortController(), this._resizeState = null, this._titleId = `mjr-mfv-title-${this._instanceId}`, this._genDropdownId = `mjr-mfv-gen-dropdown-${this._instanceId}`, this._progressEl = null, this._progressNodesEl = null, this._progressStepsEl = null, this._progressTextEl = null, this._mediaProgressEl = null, this._mediaProgressTextEl = null, this._progressUpdateHandler = null, this._progressCurrentNodeId = null, this._docClickHost = null, this._handleDocClick = null, this._mediaControlHandles = [], this._layoutObserver = null, this._channel = "rgb", this._exposureEV = 0, this._gridMode = 0, this._overlayMaskEnabled = !1, this._overlayMaskOpacity = .65, this._overlayFormat = "image", this._graphMapPanel = new xn({ large: !0 });
+		]), this._mode = V.SIMPLE, this._mediaA = null, this._mediaB = null, this._mediaC = null, this._mediaD = null, this._pinnedSlots = /* @__PURE__ */ new Set(), this._abDividerX = .5, this._mfvMuted = !1, this._mfvPlaybackRate = 1, this._zoom = 1, this._panX = 0, this._panY = 0, this._panzoomAC = null, this._dragging = !1, this._compareSyncAC = null, this._btnAC = null, this._refreshGen = 0, this._popoutWindow = null, this._popoutBtn = null, this._isPopped = !1, this._desktopExpanded = !1, this._desktopExpandRestore = null, this._desktopPopoutUnsupported = !1, this._popoutCloseHandler = null, this._popoutKeydownHandler = null, this._popoutCloseTimer = null, this._popoutRestoreGuard = !1, this._previewBtn = null, this._previewBlobUrl = null, this._previewActive = !1, this._nodeStreamBtn = null, this._nodeStreamActive = !1, this._nodeStreamSelection = null, this._nodeStreamOverlayEl = null, this._docAC = new AbortController(), this._popoutAC = null, this._panelAC = new AbortController(), this._resizeState = null, this._titleId = `mjr-mfv-title-${this._instanceId}`, this._genDropdownId = `mjr-mfv-gen-dropdown-${this._instanceId}`, this._progressEl = null, this._progressNodesEl = null, this._progressStepsEl = null, this._progressTextEl = null, this._mediaProgressEl = null, this._mediaProgressTextEl = null, this._progressUpdateHandler = null, this._progressCurrentNodeId = null, this._docClickHost = null, this._handleDocClick = null, this._mediaControlHandles = [], this._layoutObserver = null, this._channel = "rgb", this._exposureEV = 0, this._gridMode = 0, this._overlayMaskEnabled = !1, this._overlayMaskOpacity = .65, this._overlayFormat = "image", this._graphMapPanel = new bn({ large: !0 });
 	}
 	_dispatchControllerAction(e, t) {
 		try {
@@ -4105,7 +4105,7 @@ var ci = 0, li = class {
 	}
 	_applyTransform() {
 		if (!this._contentEl) return;
-		let e = Math.max(_e, Math.min(8, this._zoom)), t = this._contentEl.clientWidth || 0, n = this._contentEl.clientHeight || 0, r = Math.max(0, (e - 1) * t / 2), i = Math.max(0, (e - 1) * n / 2);
+		let e = Math.max(ge, Math.min(8, this._zoom)), t = this._contentEl.clientWidth || 0, n = this._contentEl.clientHeight || 0, r = Math.max(0, (e - 1) * t / 2), i = Math.max(0, (e - 1) * n / 2);
 		this._panX = Math.max(-r, Math.min(r, this._panX)), this._panY = Math.max(-i, Math.min(i, this._panY));
 		let a = `translate(${this._panX}px,${this._panY}px) scale(${e})`;
 		for (let e of this._contentEl.querySelectorAll(".mjr-mfv-media")) e?._mjrDisableViewerTransform || (e.style.transform = a, e.style.transformOrigin = "center");
@@ -4226,7 +4226,7 @@ var ci = 0, li = class {
 			for (let e of l) n.strokeRect(e.x + .5, e.y + .5, e.w - 1, e.h - 1);
 			n.restore();
 		}
-		if (this._mode !== B.SIMPLE || !this._gridMode) return;
+		if (this._mode !== V.SIMPLE || !this._gridMode) return;
 		let u = l[0];
 		if (!u) return;
 		n.save(), n.translate(u.x, u.y), n.strokeStyle = "rgba(255,255,255,0.22)", n.lineWidth = Math.max(2, Math.round(1.25 * r));
@@ -4236,7 +4236,7 @@ var ci = 0, li = class {
 		this._gridMode === 1 ? (d(u.w / 3, 0, u.w / 3, u.h), d(2 * u.w / 3, 0, 2 * u.w / 3, u.h), d(0, u.h / 3, u.w, u.h / 3), d(0, 2 * u.h / 3, u.w, 2 * u.h / 3)) : this._gridMode === 2 ? (d(u.w / 2, 0, u.w / 2, u.h), d(0, u.h / 2, u.w, u.h / 2)) : this._gridMode === 3 && (n.strokeRect(u.w * .1 + .5, u.h * .1 + .5, u.w * .8 - 1, u.h * .8 - 1), n.strokeRect(u.w * .05 + .5, u.h * .05 + .5, u.w * .9 - 1, u.h * .9 - 1)), n.restore();
 	}
 	_setMfvZoom(e, t, n) {
-		let r = Math.max(_e, Math.min(8, this._zoom)), i = Math.max(_e, Math.min(8, Number(e) || 1));
+		let r = Math.max(ge, Math.min(8, this._zoom)), i = Math.max(ge, Math.min(8, Number(e) || 1));
 		if (t != null && n != null && this._contentEl) {
 			let e = i / r, a = this._contentEl.getBoundingClientRect(), o = t - (a.left + a.width / 2), s = n - (a.top + a.height / 2);
 			this._panX = this._panX * e + (1 - e) * o, this._panY = this._panY * e + (1 - e) * s;
@@ -4270,20 +4270,20 @@ var ci = 0, li = class {
 		this._panzoomAC = new AbortController();
 		let t = { signal: this._panzoomAC.signal };
 		e.addEventListener("wheel", (t) => {
-			if (t.target?.closest?.("audio") || t.target?.closest?.(".mjr-video-controls, .mjr-mfv-simple-player-controls") || me(t.target)) return;
-			let n = ze(t.target, e);
-			if (n && Be(n, Number(t.deltaX || 0), Number(t.deltaY || 0))) return;
+			if (t.target?.closest?.("audio") || t.target?.closest?.(".mjr-video-controls, .mjr-mfv-simple-player-controls") || a(t.target)) return;
+			let n = Re(t.target, e);
+			if (n && ze(n, Number(t.deltaX || 0), Number(t.deltaY || 0))) return;
 			t.preventDefault();
-			let r = 1 - (t.deltaY || t.deltaX || 0) * ve;
+			let r = 1 - (t.deltaY || t.deltaX || 0) * _e;
 			this._setMfvZoom(this._zoom * r, t.clientX, t.clientY);
 		}, {
 			...t,
 			passive: !1
 		});
-		let n = !1, r = 0, i = 0, a = 0, o = 0;
+		let n = !1, r = 0, i = 0, o = 0, s = 0;
 		e.addEventListener("pointerdown", (t) => {
-			if ((t.button === 0 || t.button === 1) && !(this._zoom <= 1.01) && !t.target?.closest?.("video") && !t.target?.closest?.("audio") && !t.target?.closest?.(".mjr-video-controls, .mjr-mfv-simple-player-controls") && !t.target?.closest?.(".mjr-mfv-ab-divider") && !me(t.target)) {
-				t.preventDefault(), n = !0, this._dragging = !0, r = t.clientX, i = t.clientY, a = this._panX, o = this._panY;
+			if ((t.button === 0 || t.button === 1) && !(this._zoom <= 1.01) && !t.target?.closest?.("video") && !t.target?.closest?.("audio") && !t.target?.closest?.(".mjr-video-controls, .mjr-mfv-simple-player-controls") && !t.target?.closest?.(".mjr-mfv-ab-divider") && !a(t.target)) {
+				t.preventDefault(), n = !0, this._dragging = !0, r = t.clientX, i = t.clientY, o = this._panX, s = this._panY;
 				try {
 					e.setPointerCapture(t.pointerId);
 				} catch (e) {
@@ -4292,9 +4292,9 @@ var ci = 0, li = class {
 				this._applyTransform();
 			}
 		}, t), e.addEventListener("pointermove", (e) => {
-			n && (this._panX = a + (e.clientX - r), this._panY = o + (e.clientY - i), this._applyTransform());
+			n && (this._panX = o + (e.clientX - r), this._panY = s + (e.clientY - i), this._applyTransform());
 		}, t);
-		let s = (t) => {
+		let c = (t) => {
 			if (n) {
 				n = !1, this._dragging = !1;
 				try {
@@ -4305,8 +4305,8 @@ var ci = 0, li = class {
 				this._applyTransform();
 			}
 		};
-		e.addEventListener("pointerup", s, t), e.addEventListener("pointercancel", s, t), e.addEventListener("dblclick", (e) => {
-			if (e.target?.closest?.("video") || e.target?.closest?.("audio") || e.target?.closest?.(".mjr-video-controls, .mjr-mfv-simple-player-controls") || me(e.target)) return;
+		e.addEventListener("pointerup", c, t), e.addEventListener("pointercancel", c, t), e.addEventListener("dblclick", (e) => {
+			if (e.target?.closest?.("video") || e.target?.closest?.("audio") || e.target?.closest?.(".mjr-video-controls, .mjr-mfv-simple-player-controls") || a(e.target)) return;
 			let t = Math.abs(this._zoom - 1) < .05;
 			this._setMfvZoom(t ? Math.min(4, this._zoom * 4) : 1, e.clientX, e.clientY);
 		}, t);
@@ -4369,43 +4369,43 @@ var ci = 0, li = class {
 		return e;
 	}
 	_initCompareSync() {
-		if (this._destroyCompareSync(), this._contentEl && this._mode !== B.SIMPLE) try {
+		if (this._destroyCompareSync(), this._contentEl && this._mode !== V.SIMPLE) try {
 			let e = Array.from(this._contentEl.querySelectorAll("video, audio"));
 			if (e.length < 2) return;
 			let t = e[0] || null, n = e.slice(1);
 			if (!t || !n.length) return;
-			this._compareSyncAC = ge(t, n, { threshold: .08 });
+			this._compareSyncAC = he(t, n, { threshold: .08 });
 		} catch (e) {
 			console.debug?.(e);
 		}
 	}
 	_refresh() {
 		if (!this._contentEl) return;
-		this._sidebar?.setAsset?.(this._mediaA || null), this._destroyPanZoom(), this._destroyCompareSync(), this._destroyMediaControls(), He(this._contentEl);
+		this._sidebar?.setAsset?.(this._mediaA || null), this._destroyPanZoom(), this._destroyCompareSync(), this._destroyMediaControls(), Ve(this._contentEl);
 		let e = this._overlayCanvas || null;
 		switch (this._contentEl.replaceChildren(), this._contentEl.style.overflow = "hidden", this._mode) {
-			case B.SIMPLE:
+			case V.SIMPLE:
 				this._renderSimple();
 				break;
-			case B.AB:
+			case V.AB:
 				this._renderAB();
 				break;
-			case B.SIDE:
+			case V.SIDE:
 				this._renderSide();
 				break;
-			case B.GRID:
+			case V.GRID:
 				this._renderGrid();
 				break;
-			case B.GRAPH: this._renderGraphMap();
+			case V.GRAPH: this._renderGraphMap();
 		}
-		e && this._contentEl.appendChild(e), this._nodeStreamSelection && this._updateNodeStreamOverlay(), this._mediaProgressEl && this._contentEl.appendChild(this._mediaProgressEl), this._applyMediaToneControls(), this._applyTransform(), this._mode !== B.GRAPH && this._initPanZoom(this._contentEl), this._initCompareSync(), this._renderGenInfoSidebar();
+		e && this._contentEl.appendChild(e), this._nodeStreamSelection && this._updateNodeStreamOverlay(), this._mediaProgressEl && this._contentEl.appendChild(this._mediaProgressEl), this._applyMediaToneControls(), this._applyTransform(), this._mode !== V.GRAPH && this._initPanZoom(this._contentEl), this._initCompareSync(), this._renderGenInfoSidebar();
 	}
 	_renderGenInfoSidebar() {
 		let e = this._genSidebarEl;
 		if (!e) return;
 		e.replaceChildren();
 		let t = this._getGenInfoSidebarSlots();
-		if (this._mode === B.GRAPH || !this._genSidebarEnabled || t.length === 0) {
+		if (this._mode === V.GRAPH || !this._genSidebarEnabled || t.length === 0) {
 			e.classList.remove("open"), e.setAttribute("hidden", ""), this._updateGenBtnUI?.();
 			return;
 		}
@@ -4413,7 +4413,7 @@ var ci = 0, li = class {
 		n.className = "mjr-mfv-gen-sidebar-title", n.textContent = "Gen Info", e.appendChild(n);
 		let r = 0;
 		for (let n of t) {
-			if (V(n.media) === "audio") continue;
+			if (H(n.media) === "audio") continue;
 			let i = this._buildGenInfoSidebarContent(n.media);
 			if (!i) continue;
 			let a = document.createElement("section");
@@ -4439,17 +4439,17 @@ var ci = 0, li = class {
 			media: this._mediaD,
 			label: "D"
 		};
-		return (this._mode === B.GRID ? [
+		return (this._mode === V.GRID ? [
 			e,
 			t,
 			n,
 			r
-		] : this._mode === B.AB || this._mode === B.SIDE ? [e, t] : [e]).filter((e) => e.media);
+		] : this._mode === V.AB || this._mode === V.SIDE ? [e, t] : [e]).filter((e) => e.media);
 	}
 	_buildGenInfoSidebarContent(e) {
 		let t = this._getGenFields(e)?.genTime || "", n = null;
 		try {
-			n = O(e);
+			n = k(e);
 		} catch (e) {
 			console.debug?.(e);
 		}
@@ -4677,34 +4677,34 @@ var ci = 0, li = class {
 	}
 	_renderSimple() {
 		if (!this._mediaA) {
-			this._contentEl.appendChild(H());
+			this._contentEl.appendChild(U());
 			return;
 		}
 		let e = {
 			initialMuted: this._mfvMuted,
 			initialPlaybackRate: this._mfvPlaybackRate
-		}, t = Ue(this._mediaA, e) || W(this._mediaA, e), n = this._trackMediaControls?.(t) || t;
+		}, t = He(this._mediaA, e) || G(this._mediaA, e), n = this._trackMediaControls?.(t) || t;
 		if (this._bindMfvPersistence?.(n), !n) {
-			this._contentEl.appendChild(H("Could not load media"));
+			this._contentEl.appendChild(U("Could not load media"));
 			return;
 		}
 		let r = document.createElement("div");
 		r.className = "mjr-mfv-simple-container", r.appendChild(n), this._contentEl.appendChild(r);
 	}
 	_renderAB() {
-		let e = this._mediaA ? W(this._mediaA, {
+		let e = this._mediaA ? G(this._mediaA, {
 			fill: !0,
 			initialMuted: this._mfvMuted,
 			initialPlaybackRate: this._mfvPlaybackRate
-		}) : null, t = this._mediaB ? W(this._mediaB, {
+		}) : null, t = this._mediaB ? G(this._mediaB, {
 			fill: !0,
 			controls: !1,
 			initialMuted: !0
 		}) : null, n = this._trackMediaControls?.(e) || e, r = this._trackMediaControls?.(t) || t;
 		this._bindMfvPersistence?.(n);
-		let i = this._mediaA ? V(this._mediaA) : "", a = this._mediaB ? V(this._mediaB) : "";
+		let i = this._mediaA ? H(this._mediaA) : "", a = this._mediaB ? H(this._mediaB) : "";
 		if (!n && !r) {
-			this._contentEl.appendChild(H("Select 2 assets for A/B compare"));
+			this._contentEl.appendChild(U("Select 2 assets for A/B compare"));
 			return;
 		}
 		if (!r) {
@@ -4751,33 +4751,33 @@ var ci = 0, li = class {
 					_?.abort();
 				} catch {}
 			}, { signal: t });
-		}, this._panelAC?.signal ? { signal: this._panelAC.signal } : void 0), o.appendChild(s), o.appendChild(c), o.appendChild(f), m && o.appendChild(m), g && o.appendChild(g), o.appendChild(U("A", "left")), o.appendChild(U("B", "right")), this._contentEl.appendChild(o);
+		}, this._panelAC?.signal ? { signal: this._panelAC.signal } : void 0), o.appendChild(s), o.appendChild(c), o.appendChild(f), m && o.appendChild(m), g && o.appendChild(g), o.appendChild(W("A", "left")), o.appendChild(W("B", "right")), this._contentEl.appendChild(o);
 	}
 	_renderSide() {
-		let e = this._mediaA ? W(this._mediaA, {
+		let e = this._mediaA ? G(this._mediaA, {
 			initialMuted: this._mfvMuted,
 			initialPlaybackRate: this._mfvPlaybackRate
-		}) : null, t = this._mediaB ? W(this._mediaB, {
+		}) : null, t = this._mediaB ? G(this._mediaB, {
 			controls: !1,
 			initialMuted: !0
 		}) : null, n = this._trackMediaControls?.(e) || e, r = this._trackMediaControls?.(t) || t;
 		this._bindMfvPersistence?.(n);
-		let i = this._mediaA ? V(this._mediaA) : "", a = this._mediaB ? V(this._mediaB) : "";
+		let i = this._mediaA ? H(this._mediaA) : "", a = this._mediaB ? H(this._mediaB) : "";
 		if (!n && !r) {
-			this._contentEl.appendChild(H("Select 2 assets for Side-by-Side"));
+			this._contentEl.appendChild(U("Select 2 assets for Side-by-Side"));
 			return;
 		}
 		let o = document.createElement("div");
 		o.className = "mjr-mfv-side-container";
 		let s = document.createElement("div");
-		s.className = "mjr-mfv-side-panel", n ? s.appendChild(n) : s.appendChild(H(" - ")), s.appendChild(U("A", "left"));
+		s.className = "mjr-mfv-side-panel", n ? s.appendChild(n) : s.appendChild(U(" - ")), s.appendChild(W("A", "left"));
 		let c = i === "audio" ? null : this._buildGenInfoDOM(this._mediaA);
 		if (c) {
 			let e = document.createElement("div");
 			e.className = "mjr-mfv-geninfo-a", si(n) && e.classList.add("mjr-mfv-geninfo--above-player"), e.appendChild(c), s.appendChild(e);
 		}
 		let l = document.createElement("div");
-		l.className = "mjr-mfv-side-panel", r ? l.appendChild(r) : l.appendChild(H(" - ")), l.appendChild(U("B", "right"));
+		l.className = "mjr-mfv-side-panel", r ? l.appendChild(r) : l.appendChild(U(" - ")), l.appendChild(W("B", "right"));
 		let u = a === "audio" ? null : this._buildGenInfoDOM(this._mediaB);
 		if (u) {
 			let e = document.createElement("div");
@@ -4805,7 +4805,7 @@ var ci = 0, li = class {
 			}
 		];
 		if (!e.filter((e) => e.media).length) {
-			this._contentEl.appendChild(H("Select up to 4 assets for Grid Compare"));
+			this._contentEl.appendChild(U("Select up to 4 assets for Grid Compare"));
 			return;
 		}
 		let t = document.createElement("div");
@@ -4813,19 +4813,19 @@ var ci = 0, li = class {
 		for (let { media: n, label: r } of e) {
 			let e = document.createElement("div");
 			if (e.className = "mjr-mfv-grid-cell", n) {
-				let t = V(n), i = r === "A", a = W(n, {
+				let t = H(n), i = r === "A", a = G(n, {
 					controls: i,
 					initialMuted: !i || this._mfvMuted,
 					initialPlaybackRate: i ? this._mfvPlaybackRate : 1
 				}), o = this._trackMediaControls?.(a) || a;
-				if (i && this._bindMfvPersistence?.(o), o ? e.appendChild(o) : e.appendChild(H(" - ")), e.appendChild(U(r, r === "A" || r === "C" ? "left" : "right")), t !== "audio") {
+				if (i && this._bindMfvPersistence?.(o), o ? e.appendChild(o) : e.appendChild(U(" - ")), e.appendChild(W(r, r === "A" || r === "C" ? "left" : "right")), t !== "audio") {
 					let t = this._buildGenInfoDOM(n);
 					if (t) {
 						let n = document.createElement("div");
 						n.className = `mjr-mfv-geninfo-${r.toLowerCase()}`, si(o) && n.classList.add("mjr-mfv-geninfo--above-player"), n.appendChild(t), e.appendChild(n);
 					}
 				}
-			} else e.appendChild(H(" - ")), e.appendChild(U(r, r === "A" || r === "C" ? "left" : "right"));
+			} else e.appendChild(U(" - ")), e.appendChild(W(r, r === "A" || r === "C" ? "left" : "right"));
 			t.appendChild(e);
 		}
 		this._contentEl.appendChild(t);
@@ -4834,7 +4834,7 @@ var ci = 0, li = class {
 		this.element && (this._bindDocumentUiHandlers(), this.element.classList.add("is-visible"), this.element.setAttribute("aria-hidden", "false"), this.isVisible = !0);
 	}
 	hide() {
-		this.element && (this._destroyPanZoom(), this._destroyCompareSync(), this._stopEdgeResize(), this._closeGenDropdown(), Ve(this.element), this.element.classList.remove("is-visible"), this.element.setAttribute("aria-hidden", "true"), this.isVisible = !1);
+		this.element && (this._destroyPanZoom(), this._destroyCompareSync(), this._stopEdgeResize(), this._closeGenDropdown(), Be(this.element), this.element.classList.remove("is-visible"), this.element.setAttribute("aria-hidden", "true"), this.isVisible = !1);
 	}
 	_setDesktopExpanded(e) {
 		return Fr(this, e);
@@ -4903,7 +4903,7 @@ var ci = 0, li = class {
 		return ti(this);
 	}
 	dispose() {
-		ie(this), this._destroyPanZoom(), this._destroyCompareSync(), this._destroyMediaControls(), this._unbindLayoutObserver(), this._stopEdgeResize(), this._clearPopoutCloseWatch();
+		L(this), this._destroyPanZoom(), this._destroyCompareSync(), this._destroyMediaControls(), this._unbindLayoutObserver(), this._stopEdgeResize(), this._clearPopoutCloseWatch();
 		try {
 			this._panelAC?.abort(), this._panelAC = null;
 		} catch (e) {
@@ -4941,7 +4941,7 @@ var ci = 0, li = class {
 		}
 		this._revokePreviewBlob(), this._onSidebarPosChanged &&= (window.removeEventListener("mjr-settings-changed", this._onSidebarPosChanged), null);
 		try {
-			He(this.element), this.element?.remove();
+			Ve(this.element), this.element?.remove();
 		} catch (e) {
 			console.debug?.(e);
 		}
