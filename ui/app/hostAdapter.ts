@@ -433,6 +433,14 @@ export function getRawHostApi(app: any = null): any {
     }
 }
 
+export function getHostApiUrl(url: string): string {
+    try {
+        return getComfyApi()?.apiURL?.(url) || url;
+    } catch {
+        return url;
+    }
+}
+
 /**
  * Waits for the raw ComfyUI API reference.
  *

@@ -202,7 +202,6 @@ export const DEFAULT_SETTINGS = {
         allowInsecureTokenTransport: false,
         allowDelete: true,
         allowRename: true,
-        allowOpenInFolder: true,
         allowResetIndex: true,
         apiToken: "",
         tokenConfigured: false,
@@ -375,6 +374,9 @@ export const applySettingsToConfig = (settings: Record<string, any>): void => {
     APP_CONFIG.DEBUG_SAFE_LISTENERS = !!settings.debug?.safeListeners;
     APP_CONFIG.DEBUG_VIEWER = !!settings.debug?.viewer;
 
+    if (typeof document !== "undefined" && document.documentElement?.dataset) {
+        document.documentElement.dataset.mjrContain = settings.grid?.contain ? "1" : "0";
+    }
     APP_CONFIG.GRID_MIN_SIZE = resolveGridMinSize(settings.grid);
     APP_CONFIG.FEED_GRID_MIN_SIZE = resolveFeedGridMinSize(settings.feed);
     APP_CONFIG.GRID_GAP = Math.max(
@@ -691,10 +693,6 @@ export async function syncBackendSecuritySettings(): Promise<void> {
         settings.security.allowRename = _safeBool(
             prefs.allow_rename,
             settings.security.allowRename,
-        );
-        settings.security.allowOpenInFolder = _safeBool(
-            prefs.allow_open_in_folder,
-            settings.security.allowOpenInFolder,
         );
         settings.security.allowResetIndex = _safeBool(
             prefs.allow_reset_index,

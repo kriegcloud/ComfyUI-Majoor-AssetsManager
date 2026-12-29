@@ -61,10 +61,10 @@ _STOPWORDS_FR_EN = {
     "une", "vos", "votre",
 }
 _AI_SELECT_SQL = """
-                COALESCE(a.enhanced_caption, '') as enhanced_caption,
+                COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, '') as enhanced_caption,
                 COALESCE(ae.auto_tags, '[]') as auto_tags,
                 CASE
-                    WHEN LENGTH(TRIM(COALESCE(a.enhanced_caption, ''))) > 0 THEN 1
+                    WHEN LENGTH(TRIM(COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, ''))) > 0 THEN 1
                     ELSE 0
                 END as has_ai_enhanced_caption,
                 CASE
@@ -76,7 +76,7 @@ _AI_SELECT_SQL = """
                     ELSE 0
                 END as has_ai_vector,
                 CASE
-                    WHEN LENGTH(TRIM(COALESCE(a.enhanced_caption, ''))) > 0
+                    WHEN LENGTH(TRIM(COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, ''))) > 0
                          OR TRIM(COALESCE(ae.auto_tags, '[]')) NOT IN ('', '[]', '[ ]', 'null', 'NULL')
                          OR (ae.vector IS NOT NULL AND LENGTH(ae.vector) > 0)
                     THEN 1
@@ -1215,7 +1215,7 @@ class IndexSearcher:
                 NULL as file_birth_time
             FROM assets a
             LEFT JOIN asset_metadata m ON a.id = m.asset_id
-            LEFT JOIN vec.asset_embeddings ae ON a.id = ae.asset_id
+            LEFT JOIN vec.active_embeddings ae ON a.id = ae.asset_id
             WHERE 1=1
             """
         ]
@@ -1364,7 +1364,7 @@ class IndexSearcher:
             FROM best
             JOIN assets a ON best.asset_id = a.id
             LEFT JOIN asset_metadata m ON a.id = m.asset_id
-            LEFT JOIN vec.asset_embeddings ae ON a.id = ae.asset_id
+            LEFT JOIN vec.active_embeddings ae ON a.id = ae.asset_id
             WHERE 1=1
         """
 
@@ -1434,7 +1434,7 @@ class IndexSearcher:
                 NULL as file_birth_time
             FROM assets a
             LEFT JOIN asset_metadata m ON a.id = m.asset_id
-            LEFT JOIN vec.asset_embeddings ae ON a.id = ae.asset_id
+            LEFT JOIN vec.active_embeddings ae ON a.id = ae.asset_id
             WHERE {roots_clause}
             """
         ]
@@ -1529,7 +1529,7 @@ class IndexSearcher:
             FROM best
             JOIN assets a ON best.asset_id = a.id
             LEFT JOIN asset_metadata m ON a.id = m.asset_id
-            LEFT JOIN vec.asset_embeddings ae ON a.id = ae.asset_id
+            LEFT JOIN vec.active_embeddings ae ON a.id = ae.asset_id
             WHERE {roots_clause}
             """
         ]
@@ -2019,6 +2019,7 @@ class IndexSearcher:
         result = await self.db.aquery(
             f"""
             SELECT
+                COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, '') AS enhanced_caption,
                 a.*,
                 COALESCE(m.rating, 0) AS rating,
                 {_normalized_tags_json_select('a')},
@@ -2027,7 +2028,7 @@ class IndexSearcher:
                 m.has_generation_data AS has_generation_data,
                 COALESCE(ae.auto_tags, '[]') as auto_tags,
                 CASE
-                    WHEN LENGTH(TRIM(COALESCE(a.enhanced_caption, ''))) > 0 THEN 1
+                    WHEN LENGTH(TRIM(COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, ''))) > 0 THEN 1
                     ELSE 0
                 END as has_ai_enhanced_caption,
                 CASE
@@ -2039,7 +2040,7 @@ class IndexSearcher:
                     ELSE 0
                 END as has_ai_vector,
                 CASE
-                    WHEN LENGTH(TRIM(COALESCE(a.enhanced_caption, ''))) > 0
+                    WHEN LENGTH(TRIM(COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, ''))) > 0
                          OR TRIM(COALESCE(ae.auto_tags, '[]')) NOT IN ('', '[]', '[ ]', 'null', 'NULL')
                          OR (ae.vector IS NOT NULL AND LENGTH(ae.vector) > 0)
                     THEN 1
@@ -2050,7 +2051,7 @@ class IndexSearcher:
                 COALESCE(m.metadata_raw, '{{}}') AS metadata_raw
             FROM assets a
             LEFT JOIN asset_metadata m ON m.asset_id = a.id
-            LEFT JOIN vec.asset_embeddings ae ON ae.asset_id = a.id
+            LEFT JOIN vec.active_embeddings ae ON ae.asset_id = a.id
             WHERE a.id = ?
             """,
             (asset_id,),
@@ -2095,6 +2096,7 @@ class IndexSearcher:
         result = await self.db.aquery_in(
             f"""
             SELECT
+                COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, '') AS enhanced_caption,
                 a.*,
                 COALESCE(m.rating, 0) AS rating,
                 {_normalized_tags_json_select('a')},
@@ -2103,7 +2105,7 @@ class IndexSearcher:
                 m.has_generation_data AS has_generation_data,
                 COALESCE(ae.auto_tags, '[]') as auto_tags,
                 CASE
-                    WHEN LENGTH(TRIM(COALESCE(a.enhanced_caption, ''))) > 0 THEN 1
+                    WHEN LENGTH(TRIM(COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, ''))) > 0 THEN 1
                     ELSE 0
                 END as has_ai_enhanced_caption,
                 CASE
@@ -2115,7 +2117,7 @@ class IndexSearcher:
                     ELSE 0
                 END as has_ai_vector,
                 CASE
-                    WHEN LENGTH(TRIM(COALESCE(a.enhanced_caption, ''))) > 0
+                    WHEN LENGTH(TRIM(COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, ''))) > 0
                          OR TRIM(COALESCE(ae.auto_tags, '[]')) NOT IN ('', '[]', '[ ]', 'null', 'NULL')
                          OR (ae.vector IS NOT NULL AND LENGTH(ae.vector) > 0)
                     THEN 1
@@ -2125,7 +2127,7 @@ class IndexSearcher:
                 COALESCE(m.metadata_raw, '{{}}') AS metadata_raw
             FROM assets a
             LEFT JOIN asset_metadata m ON m.asset_id = a.id
-            LEFT JOIN vec.asset_embeddings ae ON ae.asset_id = a.id
+            LEFT JOIN vec.active_embeddings ae ON ae.asset_id = a.id
             WHERE {{IN_CLAUSE}}
             """,
             "a.id",
@@ -2166,7 +2168,7 @@ class IndexSearcher:
                 m.has_generation_data as has_generation_data,
                 COALESCE(ae.auto_tags, '[]') as auto_tags,
                 CASE
-                    WHEN LENGTH(TRIM(COALESCE(a.enhanced_caption, ''))) > 0 THEN 1
+                    WHEN LENGTH(TRIM(COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, ''))) > 0 THEN 1
                     ELSE 0
                 END as has_ai_enhanced_caption,
                 CASE
@@ -2178,7 +2180,7 @@ class IndexSearcher:
                     ELSE 0
                 END as has_ai_vector,
                 CASE
-                    WHEN LENGTH(TRIM(COALESCE(a.enhanced_caption, ''))) > 0
+                    WHEN LENGTH(TRIM(COALESCE(NULLIF(a.enhanced_caption, ''), ae.native_caption, ''))) > 0
                          OR TRIM(COALESCE(ae.auto_tags, '[]')) NOT IN ('', '[]', '[ ]', 'null', 'NULL')
                          OR (ae.vector IS NOT NULL AND LENGTH(ae.vector) > 0)
                     THEN 1
@@ -2190,7 +2192,7 @@ class IndexSearcher:
                 ) as workflow_type
             FROM assets a
             LEFT JOIN asset_metadata m ON a.id = m.asset_id
-            LEFT JOIN vec.asset_embeddings ae ON a.id = ae.asset_id
+            LEFT JOIN vec.active_embeddings ae ON a.id = ae.asset_id
             WHERE {{IN_CLAUSE}}
             """,
             "a.filepath",

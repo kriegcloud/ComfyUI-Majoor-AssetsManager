@@ -560,7 +560,7 @@ async def test_lookup_assets_by_filepaths_sql_has_no_unresolved_braces():
             has_generation_data INTEGER, workflow_type TEXT, metadata_raw TEXT);
         CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT);
         CREATE TABLE asset_tags (asset_id INTEGER, tag_id INTEGER);
-        CREATE TABLE vec.asset_embeddings (asset_id INTEGER, auto_tags TEXT, vector BLOB);
+        CREATE TABLE vec.active_embeddings (asset_id INTEGER, auto_tags TEXT, vector BLOB, native_caption TEXT);
         """
     )
     conn.execute("EXPLAIN " + built, ("/refs/a.png",))

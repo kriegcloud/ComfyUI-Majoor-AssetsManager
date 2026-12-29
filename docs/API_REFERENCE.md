@@ -726,42 +726,6 @@ POST /mjr/am/assets/delete
 
 ---
 
-### Open in Folder
-```http
-POST /mjr/am/open-in-folder
-```
-
-**Request Body**:
-```json
-{
-  "asset_id": "asset_123"
-}
-```
-
-or:
-
-```json
-{
-  "filepath": "/absolute/path/to/file.png"
-}
-```
-
-**Response**:
-```json
-{
-  "ok": true,
-  "data": {
-    "asset_id": "asset_123",
-    "path": "/path/to/output",
-    "opened": true
-  }
-}
-```
-
-**Note**: Requires `MAJOOR_ALLOW_OPEN_IN_FOLDER=1` if Safe Mode is enabled. This route only asks the OS file manager to reveal an existing local file; it does not read, write, delete, or download file contents. Because of that, `filepath` targets are not restricted to indexed or configured asset roots for this action.
-
----
-
 ### Collect Files
 ```http
 POST /mjr/am/collect-files
@@ -1417,10 +1381,9 @@ POST /mjr/am/workflows/thumbnail/set
 GET /mjr/am/workflows/thumbnail?filepath=...
 GET /mjr/am/workflows/graph-map-thumbnail?filepath=...
 GET /mjr/am/workflows/model-families
-POST /mjr/am/workflows/open-root
 ```
 
-**Purpose**: Support workflow thumbnails, generated Graph Map previews, workflow model-family filtering, and opening the saved workflow root in the OS file manager.
+**Purpose**: Support workflow thumbnails, generated Graph Map previews, and workflow model-family filtering.
 
 ```http
 GET /mjr/am/settings/workflow-roots
@@ -1452,7 +1415,7 @@ When ComfyUI auth is enabled:
 When Safe Mode is enabled (default):
 - Delete operations require `MAJOOR_ALLOW_DELETE=1`
 - Rename operations require `MAJOOR_ALLOW_RENAME=1`
-- Open in folder requires `MAJOOR_ALLOW_OPEN_IN_FOLDER=1`; it may reveal any existing local path supplied to the route, but it does not grant file read/write access
+- Choosing a custom, input, output, index or workflow folder requires a direct local connection, unless the server sets `MAJOOR_ALLOW_REMOTE_LIBRARY_ROOTS=1`
 
 ### Rate Limiting
 Expensive endpoints are rate-limited:

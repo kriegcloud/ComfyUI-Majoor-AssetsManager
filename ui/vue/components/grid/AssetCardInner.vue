@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { activeProfile } from "../../../api/profile.js";
+import { vProfileImage, useProfileMedia } from "../../composables/useProfileMedia.js";
 import type { MjrAssetLike } from "../../../types/asset";
 /**
  * AssetCardInner.vue - Fragment component rendered inside an imperatively-created
@@ -556,6 +558,9 @@ function onDupStackClick(event: Event) {
 const thumbRef = ref<HTMLElement | null>(null);
 const videoRef = ref<MjrVideoElement | null>(null);
 const dotWrapperRef = ref<HTMLElement | null>(null);
+const profilePoster = useProfileMedia(() => activeProfile() && isVideo.value ? posterUrl.value : "");
+const videoPoster = computed(() => activeProfile() ? profilePoster.value : posterUrl.value);
+const profileImage = useProfileMedia(() => activeProfile() && isImage.value ? imageUrl.value : "");
 const imgError = ref(false);
 const model3dImgError = ref(false);
 let imageErrorSourceKey = "";
@@ -765,7 +770,7 @@ function emitWorkflowAction(action: unknown, event?: Event) {
                 :alt="filename"
                 decoding="async"
                 loading="lazy"
-                :src="posterUrl"
+                v-profile-image="posterUrl"
                 @error="onImgError"
             />
             <div
@@ -794,7 +799,7 @@ function emitWorkflowAction(action: unknown, event?: Event) {
                 :alt="filename"
                 decoding="async"
                 loading="lazy"
-                :src="imageUrl || undefined"
+                :src="(activeProfile() ? profileImage : imageUrl) || undefined"
                 @error="onImgError"
             />
             <div v-if="imgError" class="mjr-media-error-placeholder">
@@ -808,7 +813,7 @@ function emitWorkflowAction(action: unknown, event?: Event) {
                 ref="videoRef"
                 class="mjr-thumb-media"
                 :data-src="videoUrl"
-                :poster="posterUrl || undefined"
+                :poster="videoPoster || undefined"
                 muted
                 loop
                 :autoplay="false"
@@ -826,9 +831,7 @@ function emitWorkflowAction(action: unknown, event?: Event) {
             <img
                 v-if="posterUrl"
                 class="mjr-thumb-media"
-                decoding="async"
-                loading="lazy"
-                :src="posterUrl"
+                v-profile-image="posterUrl"
                 :draggable="false"
                 alt=""
             />
@@ -856,9 +859,7 @@ function emitWorkflowAction(action: unknown, event?: Event) {
             <img
                 v-if="posterUrl && !model3dImgError"
                 class="mjr-thumb-media"
-                decoding="async"
-                loading="lazy"
-                :src="posterUrl"
+                v-profile-image="posterUrl"
                 :draggable="false"
                 :alt="filename"
                 @error="onModel3dImgError"

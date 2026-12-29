@@ -77,7 +77,7 @@ async def test_viewer_asset_uses_fast_filepath_lookup(monkeypatch, tmp_path: Pat
         return {"index": _FastIndex()}, None
 
     monkeypatch.setattr(viewer_mod, "_require_services", _require_services)
-    monkeypatch.setattr(viewer_mod, "_is_path_allowed", lambda _p: True)
+    monkeypatch.setattr(viewer_mod, "_is_path_allowed", lambda _p, *, must_exist=False: _p == image)
 
     app = web.Application()
     routes = web.RouteTableDef()

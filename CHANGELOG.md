@@ -4,6 +4,58 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.6.2] - 2026-12-28
+
+Follow-up to 2.6.1 for the Comfy Registry security policy. Files, ratings, tags, collections and the index are not affected.
+
+### Security
+- Metadata can no longer be read from a file outside the registered folders by passing its path. Version 2.6.1 still allowed it.
+- Moving a file to a folder now accepts library media only and follows the *Allow Rename* setting.
+
+### Changed
+- The Registry package no longer contains `user_guide.html`. The *User Guide* button opens the online documentation when the file is not installed.
+
+### Removed
+- **Extractor plugin system**, with the routes `/mjr/am/plugins/*` and its documentation. No released version loaded these plugins, but the code could run Python files placed in the output folder.
+- **Force-closing Windows programs that lock the database** (`MJR_AM_DB_FORCE_KILL_LOCKERS`, `MAJOOR_DB_FORCE_KILL_LOCKERS`). It was off by default. A locked file is still retried, then renamed or deleted at the next restart.
+
+## [2.6.1] - 2026-12-28
+
+The Comfy Registry flagged versions 2.5.1 to 2.6.0. For 2.6.0 the reason was `policy-v0.10: arbitrary-file-launch, arbitrary-file-read, path-traversal`. This release removes the features that match those categories. Files, ratings, tags, collections and the index are not affected.
+
+### Removed
+- **Open in folder** and **Show in Explorer**, with the *Allow Open in Folder* setting, `MAJOOR_ALLOW_OPEN_IN_FOLDER` and the routes `/mjr/am/open-in-folder` and `/mjr/am/workflows/open-root`. Majoor no longer starts desktop programs. *Copy folder path* replaces them.
+- **Browsing the whole computer** from the Custom tab without adding a folder first.
+- **Adding a whole drive, a system folder, a complete home folder or a credential folder** as a library.
+- **Choosing folders from another computer**, unless the server sets `MAJOOR_ALLOW_REMOTE_LIBRARY_ROOTS=1`.
+
+### Security
+- **Media is served only from your libraries.** The custom browser listed and opened media anywhere on the disk for local requests (`browser_mode`). `/mjr/am/list`, `/mjr/am/custom-view` and `/mjr/am/folder-info` now refuse every path outside the input, output and registered folders, including through symbolic links.
+- **Folders that cannot be a library**: whole drives, system folders, complete home folders and credential folders are refused for custom, input, output, index and workflow folders. Folders added by an earlier version keep working.
+
+### Changed
+- **Copy folder path** replaces *Open in folder* and *Show in Explorer* in the menus and on `Ctrl+Shift+E`.
+- Without a selected folder, the custom browser shows the folders you added. Opening one selects it.
+
+## [2.6.0] - 2026-12-27
+
+### Added
+- Release archives now undergo a content check and YARA scan before publication. The Registry upload verifies the SHA-256 of the audited ZIP.
+- [Native ComfyUI AI settings](docs/IA_NATIVE_COMFY.md) default to local models. Select and test installed visual and caption models independently, without downloading weights. The legacy engine remains available.
+- Visual similarity and text search use separate indexes for each model configuration. Backfill processes missing items and preserves previous indexes. Native text search uses indexed captions and suggested tags.
+
+### Fixed
+- Native captioning discards pending results when you switch models. Windows skips Unix trash discovery when user IDs are unavailable.
+- Backfill status shows the newest job even when two jobs have identical timestamps.
+- Native captioning recognizes AVI and M4V videos. Model tests report invalid output and discard results when the configuration changes.
+- The quality gate imports correctly on Python 3.10.
+
+### Security
+- Opening media and workflow folders is enabled by default for direct local connections with write access. File downloads and ZIP exports accept supported library media. Workflow reads validate the resolved file against the configured roots.
+- Browser sessions use a scoped HttpOnly cookie by default. Majoor credentials stay on the same-origin API and authenticated API requests reject redirects.
+- Majoor no longer exports its saved Hugging Face token into the host environment. Enhanced captions use native Florence-2 with Transformers 4.57.1 or newer. The first caption may download the compatible weights.
+- The release workflow checks Registry activation before making a GitHub draft public and skips versions already uploaded.
+
 ## [2.5.4] - 2026-11-09
 
 ### New Features

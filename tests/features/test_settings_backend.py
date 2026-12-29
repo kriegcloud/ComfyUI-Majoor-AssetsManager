@@ -132,7 +132,7 @@ async def test_security_prefs_defaults_and_set(monkeypatch):
     assert isinstance(prefs["allow_delete"], bool)
     assert prefs["allow_delete"] is False
     assert prefs["allow_rename"] is True
-    assert prefs["allow_open_in_folder"] is True
+    assert "allow_open_in_folder" not in prefs
     assert prefs["allow_reset_index"] is True
 
     out = await s.set_security_prefs(
@@ -464,7 +464,13 @@ async def test_input_directory_persistence_restart_clear(tmp_path, monkeypatch, 
     assert paths._is_path_allowed(custom / "a.png")
     assert not paths._is_path_allowed(default / "a.png")
     assert not paths._is_path_allowed(tmp_path / "outside.png")
-    (custom / "escape").symlink_to(default, target_is_directory=True)
+    if sys.platform == "win32":
+        # Junctions exercise real Windows reparse points without administrator rights.
+        import _winapi
+
+        _winapi.CreateJunction(str(default), str(custom / "escape"))
+    else:
+        (custom / "escape").symlink_to(default, target_is_directory=True)
     assert not paths._is_path_allowed(custom / "escape" / "a.png")
 
     for name in ("MJR_AM_INPUT_DIRECTORY", "MAJOOR_INPUT_DIRECTORY"):
@@ -540,7 +546,13 @@ async def test_workflow_roots_set_get_clear(tmp_path: Path, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_huggingface_token_rejects_reused_security_api_token():
+async def test_huggingface_token_rejects_reused_security_api_token(monkeypatch):
+    from mjr_am_backend import model_credentials
+
+    monkeypatch.setattr(model_credentials, "_model_token", "")
+    monkeypatch.delenv("HF_ENDPOINT", raising=False)
+    monkeypatch.setenv("HF_TOKEN", "host-managed")
+    monkeypatch.delenv("MAJOOR_HF_TOKEN", raising=False)
     db = _DB()
     s = AppSettings(db)
     s._runtime_api_token = "mjr_api_secret_123"
@@ -552,6 +564,13 @@ async def test_huggingface_token_rejects_reused_security_api_token():
     ok = await s.set_huggingface_token("hf_abcdefghijklmnopqrstuvwxyz")
     assert ok.ok is True
     assert db.store.get("huggingface_token") == "hf_abcdefghijklmnopqrstuvwxyz"
+    assert os.environ["HF_TOKEN"] == "host-managed"
+    assert "MAJOOR_HF_TOKEN" not in os.environ
+    assert model_credentials.model_auth_kwargs("example/model") == {"token": db.store["huggingface_token"]}
+    monkeypatch.setenv("HF_ENDPOINT", "https://mirror.invalid")
+    assert model_credentials.model_auth_kwargs("example/model") == {"token": False}
+    await s.set_huggingface_token("")
+    assert os.environ["HF_TOKEN"] == "host-managed"
 
 
 @pytest.mark.asyncio

@@ -12,8 +12,8 @@ import {
     VECTOR_BACKFILL_DEFAULT_POLL_TIMEOUT_MS,
     VECTOR_BACKFILL_MAX_POLL_TIMEOUT_MS,
 } from "./client.js";
-import { _persistAuthToken } from "./clientAuth.js";
-import { normalizeAssetId, pickRootId } from "../utils/ids.js";
+import { _persistAuthToken, rememberCookieSession } from "./clientAuth.js";
+import { normalizeAssetId } from "../utils/ids.js";
 
 export async function setProbeBackendMode(mode: any) {
     if (!mode || typeof mode !== "string") {
@@ -158,10 +158,6 @@ export async function setWorkflowRootsSetting(workflowRoots: any, options: Recor
     return post(ENDPOINTS.SETTINGS_WORKFLOW_ROOTS, { workflow_roots: value }, options);
 }
 
-export async function openWorkflowRoot(options: Record<string, any> = {}) {
-    return post(ENDPOINTS.WORKFLOWS_OPEN_ROOT, {}, options);
-}
-
 export async function getSecuritySettings() {
     return get("/mjr/am/settings/security");
 }
@@ -177,24 +173,12 @@ export async function bootstrapSecurityToken() {
         try {
             const token = String(res?.data?.token || "").trim();
             if (token) _persistAuthToken(token);
+            else rememberCookieSession();
         } catch (e) {
             console.debug?.(e);
         }
     }
     return res;
-}
-
-export async function openInFolder(assetOrId: any) {
-    if (assetOrId && typeof assetOrId === "object") {
-        const fp = String(
-            assetOrId.filepath || assetOrId.path || assetOrId?.file_info?.filepath || "",
-        ).trim();
-        // Browser/custom-root assets can have synthetic or stale IDs. Their explicit
-        // absolute path is the authoritative value for this path-based operation.
-        if (fp) return post("/mjr/am/open-in-folder", { filepath: fp });
-        return post("/mjr/am/open-in-folder", { asset_id: normalizeAssetId(assetOrId.id) });
-    }
-    return post("/mjr/am/open-in-folder", { asset_id: normalizeAssetId(assetOrId) });
 }
 
 export async function collectFiles(assetOrPath: any) {
@@ -749,14 +733,14 @@ export async function vectorGetAutoTags(assetId: any) {
 }
 
 /**
- * Generate and persist a Florence-2 caption for an image asset.
+ * Generate a caption using the selected engine.
  * @param {number|string} assetId
  * @returns {Promise<ApiResult<string>>}
  */
 export async function vectorGenerateCaption(assetId: any) {
     const id = String(assetId || "").trim();
     if (!id) return { ok: false, error: "Missing asset ID" };
-    return post(`${ENDPOINTS.VECTOR_CAPTION}/${encodeURIComponent(id)}`, {});
+    return post(`${ENDPOINTS.VECTOR_CAPTION}/${encodeURIComponent(id)}`, {}, { timeoutMs: 300_000 });
 }
 
 /**

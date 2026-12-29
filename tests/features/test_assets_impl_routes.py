@@ -339,42 +339,6 @@ async def test_asset_tags_rate_limit_and_read_error(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_open_in_folder_main_branches(monkeypatch, tmp_path: Path):
-    app = _app()
-    f = tmp_path / "a.png"
-    f.write_bytes(b"x")
-
-    db = _DummyDB()
-    db.query_rows = [{"filepath": str(f)}]
-
-    async def _require_services():
-        return {"db": db}, None
-
-    async def _prefs(_svc):
-        return {}
-
-    async def _read_json(_request):
-        return Result.Ok({"asset_id": 1})
-
-    monkeypatch.setattr(m, "_csrf_error", lambda _request: None)
-    monkeypatch.setattr(m, "_require_services", _require_services)
-    monkeypatch.setattr(m, "_resolve_security_prefs", _prefs)
-    monkeypatch.setattr(m, "_require_operation_enabled", lambda *_args, **_kwargs: Result.Ok({}))
-    monkeypatch.setattr(m, "_require_write_access", lambda _request: Result.Ok({}))
-    monkeypatch.setattr(m, "_check_rate_limit", lambda *_args, **_kwargs: (True, None))
-    monkeypatch.setattr(m, "_read_json", _read_json)
-    monkeypatch.setattr(m, "_is_resolved_path_allowed", lambda _p: False)
-    import shutil as _shutil_mod
-    monkeypatch.setattr(_shutil_mod, "which", lambda _cmd: None)
-
-    req1 = make_mocked_request("POST", "/mjr/am/open-in-folder", app=app)
-    resp1 = await (await app.router.resolve(req1)).handler(req1)
-    payload = _json(resp1)
-    assert payload.get("code") in {"DEGRADED", "OK", None}
-    assert payload.get("code") != "FORBIDDEN"
-
-
-@pytest.mark.asyncio
 async def test_get_tags_success_and_error(monkeypatch):
     app = _app()
 
@@ -991,40 +955,6 @@ async def test_assets_delete_partial_errors(monkeypatch, tmp_path: Path):
 
 
 @pytest.mark.asyncio
-async def test_open_in_folder_invalid_and_not_found(monkeypatch):
-    app = _app()
-
-    async def _svc():
-        return {"db": _DummyDB()}, None
-
-    async def _prefs(_svc):
-        return {}
-
-    async def _read_bad(_request):
-        return Result.Ok({})
-
-    monkeypatch.setattr(m, "_csrf_error", lambda _request: None)
-    monkeypatch.setattr(m, "_require_services", _svc)
-    monkeypatch.setattr(m, "_resolve_security_prefs", _prefs)
-    monkeypatch.setattr(m, "_require_operation_enabled", lambda *_args, **_kwargs: Result.Ok({}))
-    monkeypatch.setattr(m, "_require_write_access", lambda _request: Result.Ok({}))
-    monkeypatch.setattr(m, "_check_rate_limit", lambda *_args, **_kwargs: (True, None))
-    monkeypatch.setattr(m, "_read_json", _read_bad)
-
-    req1 = make_mocked_request("POST", "/mjr/am/open-in-folder", app=app)
-    resp1 = await (await app.router.resolve(req1)).handler(req1)
-    assert _json(resp1).get("code") == "INVALID_INPUT"
-
-    async def _read_nf(_request):
-        return Result.Ok({"filepath": "C:/not_there.png"})
-
-    monkeypatch.setattr(m, "_read_json", _read_nf)
-    monkeypatch.setattr(m, "_normalize_path", lambda v: Path(v) if v else None)
-    req2 = make_mocked_request("POST", "/mjr/am/open-in-folder", app=app)
-    resp2 = await (await app.router.resolve(req2)).handler(req2)
-    assert _json(resp2).get("code") == "NOT_FOUND"
-
-@pytest.mark.asyncio
 async def test_rename_infer_source_branch(monkeypatch, tmp_path: Path):
     app = _app()
     f = tmp_path / "old3.png"
@@ -1271,36 +1201,6 @@ async def test_delete_asset_db_error_and_delete_failure(monkeypatch, tmp_path: P
     req = make_mocked_request("POST", "/mjr/am/asset/delete", app=app)
     resp = await (await app.router.resolve(req)).handler(req)
     assert _json(resp).get("code") == "DELETE_FAILED"
-
-
-@pytest.mark.asyncio
-async def test_open_in_folder_db_not_found(monkeypatch):
-    app = _app()
-
-    class _DB4:
-        async def aquery(self, _sql, _params=()):
-            return Result.Ok([])
-
-    async def _svc():
-        return {"db": _DB4()}, None
-
-    async def _prefs(_svc):
-        return {}
-
-    async def _read_json(_request):
-        return Result.Ok({"asset_id": 2})
-
-    monkeypatch.setattr(m, "_csrf_error", lambda _request: None)
-    monkeypatch.setattr(m, "_require_services", _svc)
-    monkeypatch.setattr(m, "_resolve_security_prefs", _prefs)
-    monkeypatch.setattr(m, "_require_operation_enabled", lambda *_args, **_kwargs: Result.Ok({}))
-    monkeypatch.setattr(m, "_require_write_access", lambda _request: Result.Ok({}))
-    monkeypatch.setattr(m, "_check_rate_limit", lambda *_args, **_kwargs: (True, None))
-    monkeypatch.setattr(m, "_read_json", _read_json)
-
-    req = make_mocked_request("POST", "/mjr/am/open-in-folder", app=app)
-    resp = await (await app.router.resolve(req)).handler(req)
-    assert _json(resp).get("code") == "NOT_FOUND"
 
 
 @pytest.mark.asyncio
@@ -2271,3 +2171,24 @@ async def test_asset_rating_and_tags_rate_limit_wiring_default(monkeypatch):
     assert res.ok
     assert captured["max_requests"] == 30
     assert captured["window_seconds"] == 60
+
+
+@pytest.mark.asyncio
+async def test_user_guide_falls_back_to_the_online_documentation(monkeypatch, tmp_path) -> None:
+    from mjr_am_backend.routes.handlers import asset_docs
+
+    guide = tmp_path / "user_guide.html"
+    monkeypatch.setattr(asset_docs, "_resolve_local_user_guide_path", lambda: guide)
+    app = web.Application()
+    routes = web.RouteTableDef()
+    register_asset_docs_routes(routes)
+    app.add_routes(routes)
+
+    async def fetch():
+        request = make_mocked_request("GET", "/mjr/am/user-guide", app=app)
+        return await (await app.router.resolve(request)).handler(request)
+
+    missing = await fetch()
+    assert (missing.status, missing.headers["Location"]) == (302, asset_docs.ONLINE_DOCS_URL)
+    guide.write_text("<html></html>")
+    assert isinstance(await fetch(), web.FileResponse)

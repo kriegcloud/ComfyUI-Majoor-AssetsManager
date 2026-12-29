@@ -113,14 +113,23 @@ Safe Mode adds an explicit opt-in layer for operations that modify files or user
   - Also gates emptying the freedesktop trash (`POST /mjr/am/trash/empty`), which permanently removes trashed files.
 - `MAJOOR_ALLOW_RENAME=1`
   - Enables asset rename (disabled by default).
-- `MAJOOR_ALLOW_OPEN_IN_FOLDER=1`
-  - Enables `/mjr/am/open-in-folder` (disabled by default).
-  - This route may reveal any existing local file path in the OS file manager. It does not read, write, delete, download, or index that file.
+
+### Library folders
+Media is served only from the input and output folders and from the folders you add. There is no unrestricted disk browsing.
+
+- Whole drives, system folders, complete home folders and folders that hold credentials are refused. A network share can be added.
+- Folders added by an earlier version keep working. Remove any that is wider than you need.
+- `MAJOOR_ALLOW_REMOTE_LIBRARY_ROOTS=1` (default: off)
+  - By default, custom, input, output, index and workflow folders can only be chosen from a browser on the machine that runs ComfyUI.
+  - Set this on a headless, Docker or remote server to choose them from another machine. Write access is still required and the folder restrictions above still apply.
+
+### Session credentials
+The browser uses an HttpOnly, SameSite Strict cookie scoped to the Majoor API. The server omits the token from JSON by default. MAJOOR_EXPOSE_TOKEN_IN_RESPONSE=1 permits an explicit direct loopback client to receive it in the bootstrap or rotation response. Remote clients still receive only a masked hint in JSON.
 
 ### Access Control
 - File access limited to ComfyUI's allowed directories
 - No direct read/write access to system files outside allowed paths
-- Exception: `/mjr/am/open-in-folder` can reveal an existing path in the OS file manager when explicitly enabled, because it is an OS launch action rather than file content access.
+- The file manager can reveal only supported media inside configured libraries and open the managed workflow folder.
 - Permission inheritance from ComfyUI's file system access
 - No elevation of privileges possible
 

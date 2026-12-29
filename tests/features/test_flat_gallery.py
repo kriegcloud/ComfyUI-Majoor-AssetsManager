@@ -34,7 +34,8 @@ async def test_flat_gallery_pages(tree, scope):
     assert (await page(0))["total"] == 5
 
 
-def test_flat_absolute_browser(tree):
+def test_flat_absolute_browser(tree, monkeypatch):
+    monkeypatch.setattr("mjr_am_backend.features.browser.service._is_path_allowed_custom", lambda path: path == tree / "ref")
     folder = str(tree / "ref")
     normal = list_filesystem_browser_entries(folder, "*", 20, 0)
     assert any(a["kind"] == "folder" for a in normal.data["assets"])

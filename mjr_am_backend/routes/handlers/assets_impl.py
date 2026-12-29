@@ -64,6 +64,9 @@ from ..assets import route_actions as _route_actions  # noqa: E402
 from ..assets.path_guard import (
     is_resolved_path_allowed as _is_resolved_path_allowed,
 )
+from ..assets.path_guard import (
+    library_path_candidate,
+)
 from ..core import (
     _build_services,
     _check_rate_limit,
@@ -121,16 +124,9 @@ async def _audit_asset_write(
 
 
 def _resolve_body_filepath(body: dict | None) -> Path | None:
-    try:
-        raw = ""
-        if isinstance(body, dict):
-            raw = body.get("filepath") or body.get("path") or ""
-        candidate = _normalize_path(str(raw))
-        if not candidate:
-            return None
-        return candidate
-    except Exception:
+    if not isinstance(body, dict):
         return None
+    return library_path_candidate(str(body.get("filepath") or body.get("path") or ""))
 
 
 def _normalize_result_error(res: Result[Any], default_code: str, default_error: str) -> Result[Any]:
@@ -204,7 +200,7 @@ def _wired_sanitize_tags(tags: Any) -> Any:
 def _wired_resolve_download_path(filepath: Any) -> Any:
     return resolve_download_path(
         filepath,
-        normalize_path=_normalize_path,
+        normalize_path=library_path_candidate,
         is_resolved_path_allowed=_is_resolved_path_allowed,
         logger=logger,
     )
@@ -334,30 +330,6 @@ def register_asset_routes(routes: web.RouteTableDef) -> None:
             check_rate_limit=_check_rate_limit,
             read_json=_read_json,
             csrf_error=_csrf_error,
-        )
-
-    @routes.post("/mjr/am/open-in-folder")
-    async def open_in_folder(request):
-        """
-        Open the asset's folder in the OS file manager and (when supported) select the file.
-
-        Body: {"asset_id": int} or {"filepath": str}
-        """
-        return await _route_actions.handle_open_in_folder(
-            request,
-            prepare_asset_path_context=prepare_asset_path_context,
-            resolve_body_filepath=_resolve_body_filepath,
-            load_asset_filepath_by_id=_load_asset_filepath_by_id,
-            normalize_path=lambda raw: _normalize_path(str(raw)),
-            read_json=_read_json,
-            require_services=_require_services,
-            resolve_security_prefs=_resolve_security_prefs,
-            require_operation_enabled=_require_operation_enabled,
-            require_write_access=_require_write_access,
-            check_rate_limit=_check_rate_limit,
-            csrf_error=_csrf_error,
-            json_response=_json_response,
-            logger=logger,
         )
 
     @routes.get("/mjr/am/tags")

@@ -1,7 +1,5 @@
 # This workflow builds the frontend, packs the node, publishes it to the Comfy
-# registry, and mirrors that version as a GitHub Release. Same shape as
-# ComfyUI-Majoor-OmniCam's publish_action.yml, without the OmniCam-only
-# adapter-contract and registry-status-polling steps this repo has no use for.
+# registry, and finalizes the GitHub release only after Registry activation.
 name: Publish to Comfy registry
 
 on:
@@ -21,6 +19,8 @@ jobs:
   quality:
     name: Quality Gate
     runs-on: ubuntu-latest
+    outputs:
+      unpublished: ${{ steps.registry.outputs.unpublished }}
     permissions:
       contents: read
     steps:
@@ -46,6 +46,8 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Typecheck frontend
         run: npx tsc -p tsconfig.json --noEmit --pretty false
+      - name: Test browser credentials and security settings
+        run: npm run test:js -- ui/tests/security_client_headers.vitest.ts ui/tests/settings_security.vitest.ts ui/tests/auth_refresh_race.vitest.ts
       - name: Build frontend bundle
         run: npm run build
       - name: Fail if committed dist/ is stale
@@ -55,6 +57,13 @@ jobs:
             git diff --stat -- dist
             exit 1
           fi
+      - name: Skip already published versions
+        id: registry
+        run: |
+          version=$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          versions=$(curl -fsS --retry 3 --max-time 30 https://api.comfy.org/nodes/majoor-assetsmanager/versions)
+          jq -e 'type == "array" and length > 0' <<<"$versions" >/dev/null
+          jq -r --arg version "$version" '"unpublished=\(all(.[]; .version != $version))"' <<<"$versions" >> "$GITHUB_OUTPUT"
 
   release-build:
     name: Build release artifacts
@@ -62,11 +71,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    if: ${{ github.repository_owner == 'MajoorWaldi' }}
+    if: ${{ github.repository_owner == 'MajoorWaldi' && needs.quality.outputs.unpublished == 'true' }}
     outputs:
       version: ${{ steps.release.outputs.version }}
       tag: ${{ steps.release.outputs.tag }}
       asset: ${{ steps.release.outputs.asset }}
+      sha256: ${{ steps.audit.outputs.sha256 }}
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -82,13 +92,44 @@ jobs:
       - name: Build the frontend bundle
         run: npm ci --ignore-scripts && npm run build
       - name: Install Comfy CLI
-        run: pip install comfy-cli
+        run: python -m pip install comfy-cli==1.25.0 yara-python==4.5.4
       - name: Pack Registry archive
         # comfy-cli honors .comfyignore, which already lists the dev-only
         # files this repo keeps out of the shipped node.
         run: |
           comfy --skip-prompt --no-enable-telemetry node pack
           test -f node.zip
+      - name: Fetch pinned Comfy-Org rules only
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Comfy-Org/cbyrne-custom-nodes-security-scan
+          ref: 4906397fbf4faf34a39f65713c41075af63da2e4
+          path: .release-rules
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /config.json
+            /src/scan/yara/yara-rules/**/*.yar
+            /src/scan/yara/yara-rules/**/*.yara
+      - name: Validate archive and scan every member
+        id: audit
+        run: |
+          python scripts/audit_release.py node.zip .release-rules "$RUNNER_TEMP/archive-report"
+          echo "sha256=$(jq -er .sha256 "$RUNNER_TEMP/archive-report/report.json")" >> "$GITHUB_OUTPUT"
+      - name: Show review queue
+        if: always() && steps.audit.outcome != 'skipped'
+        run: |
+          cat "$RUNNER_TEMP/archive-report/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "${{ steps.audit.outcome }}" != success ]]; then
+            echo "::error::Release blocked. Inspect the archive audit for new matches or validation errors."
+          fi
+      - name: Retain audit evidence
+        if: always() && steps.audit.outcome != 'skipped'
+        uses: actions/upload-artifact@v7
+        with:
+          name: archive-audit-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/archive-report/
+          if-no-files-found: error
       - name: Resolve release version
         id: release
         shell: bash
@@ -106,6 +147,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: majoor-assetsmanager-${{ steps.release.outputs.version }}
+          overwrite: true
           path: ${{ steps.release.outputs.asset }}
           retention-days: 90
       - name: Create draft GitHub Release
@@ -131,17 +173,30 @@ jobs:
     needs: release-build
     permissions:
       contents: read
+      actions: read
     if: ${{ github.repository_owner == 'MajoorWaldi' }}
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: false
-      - name: Publish Custom Node
-        uses: Comfy-Org/publish-node-action@d2366e7abb6ab16f3bb03e3520ae25c8cf749bc9 # main; fixes comfy-cli --yes removal
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          ## Add your own personal access token to your Github Repository secrets and reference it here.
-          personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+          python-version: "3.12"
+      - name: Download the audited archive from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ needs.release-build.outputs.asset }}
+          VERSION: ${{ needs.release-build.outputs.version }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name "majoor-assetsmanager-$VERSION" --dir "$RUNNER_TEMP/verified"
+          cp "$RUNNER_TEMP/verified/$ASSET" node.zip
+          python -m pip install comfy-cli==1.25.0 ruff
+      - name: Publish the verified bytes to the Registry
+        env:
+          AUDITED_SHA256: ${{ needs.release-build.outputs.sha256 }}
+          REGISTRY_ACCESS_TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: python scripts/publish_audited.py
 
   release-github:
     name: Finalize GitHub Release
@@ -151,6 +206,22 @@ jobs:
       contents: write
     if: ${{ github.repository_owner == 'MajoorWaldi' }}
     steps:
+      - name: Check Registry activation for this exact version
+        env:
+          VERSION: ${{ needs.release-build.outputs.version }}
+        run: |
+          for attempt in {1..10}; do
+            versions=$(curl -fsS --retry 2 --max-time 20 https://api.comfy.org/nodes/majoor-assetsmanager/versions)
+            status=$(jq -r --arg v "$VERSION" '[.[] | select(.version == $v)][0].status // "NotVisible"' <<<"$versions")
+            echo "Registry version $VERSION — $status"
+            case "$status" in
+              NodeVersionStatusActive) exit 0 ;;
+              NodeVersionStatusPending|NotVisible) sleep 30 ;;
+              *) break ;;
+            esac
+          done
+          echo "::error::Registry has not activated $VERSION ($status). The release stays a draft. Re-run this job after approval."
+          exit 1
       - name: Publish the draft release
         env:
           GH_TOKEN: ${{ github.token }}

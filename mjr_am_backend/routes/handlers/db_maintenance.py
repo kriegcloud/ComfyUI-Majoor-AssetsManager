@@ -299,10 +299,6 @@ def _is_windows_sharing_violation(exc: Exception) -> bool:
     return archive_runtime.is_windows_sharing_violation(exc)
 
 
-async def _release_windows_db_lockers(path: Path, db: Any | None) -> list[int]:
-    return await archive_runtime.release_windows_db_lockers(path, db)
-
-
 async def _replace_db_from_backup(src: Path, dst: Path) -> None:
     return await archive_runtime.replace_db_from_backup(
         src,
@@ -416,7 +412,7 @@ _BACKFILL_SCOPE_TOTALS_SQL = """
                 0
             ) AS candidate_total
         FROM assets a
-        LEFT JOIN vec.asset_embeddings ae ON ae.asset_id = a.id
+        LEFT JOIN vec.active_embeddings ae ON ae.asset_id = a.id
         WHERE a.kind IN ('image', 'video')
         """
 
@@ -727,7 +723,6 @@ def register_db_maintenance_routes(routes: web.RouteTableDef) -> None:
                 if not p.exists():
                     continue
                 removed = False
-                forced_release_attempted = False
                 for attempt in range(6):
                     try:
                         p.unlink()
@@ -735,21 +730,6 @@ def register_db_maintenance_routes(routes: web.RouteTableDef) -> None:
                         removed = True
                         break
                     except Exception as exc:
-                        if (
-                            not forced_release_attempted
-                            and _is_windows_sharing_violation(exc)
-                        ):
-                            forced_release_attempted = True
-                            killed = await _release_windows_db_lockers(p, db)
-                            if killed:
-                                logger.warning(
-                                    "Force-delete terminated locking process(es) for %s: %s",
-                                    p,
-                                    ", ".join(str(pid) for pid in killed),
-                                )
-                                gc.collect()
-                                await asyncio.sleep(0.5)
-                                continue
                         gc.collect()
                         if isinstance(exc, PermissionError) or _is_windows_sharing_violation(exc):
                             await asyncio.sleep(0.3 * (attempt + 1))
@@ -1086,11 +1066,11 @@ def register_db_maintenance_routes(routes: web.RouteTableDef) -> None:
         vector_service = svc.get("vector_service") if isinstance(svc, dict) else None
         if vector_service is None:
             try:
-                from ...features.index.vector_service import VectorService
+                from ...features.index.vector_runtime import ensure_vector_runtime
 
-                vector_service = VectorService()
-                if isinstance(svc, dict):
-                    svc["vector_service"] = vector_service
+                vector_service, _ = await ensure_vector_runtime(svc, reason="backfill")
+                if vector_service is None:
+                    return _json_response(Result.Ok({"ran": False, "indexed": 0, "reason": "AI unavailable"}))
             except Exception as exc:
                 return _json_response(Result.Err("SERVICE_UNAVAILABLE", safe_error_message(exc, "Vector service unavailable")))
 

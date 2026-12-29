@@ -27,6 +27,26 @@ Examples:
 - `av`
 - `send2trash`
 
+### Shared ComfyUI environments
+
+Run these checks with the Python interpreter that starts ComfyUI before
+upgrading an existing installation.
+
+```sh
+python -m pip check
+python -m pip install --dry-run -r requirements.txt
+```
+
+Check the proposed versions against the other installed nodes. For example,
+Gradio 5.49.0 requires Pillow below 12 and some rembg releases require
+Pillow below 13. Neither range overlaps Majoor's Pillow requirement on
+Python 3.11 or later. A successful dry run for Majoor alone can still leave
+unrelated packages incompatible. Use separate ComfyUI environments for
+incompatible nodes and keep the Pillow security constraints in place.
+
+On Windows, verify Explorer integration in the same interpreter with
+`python -c "import pythoncom, win32com.client"`.
+
 ### Optional AI / Vector
 
 Put a dependency in `requirements-vector.txt` only if it is required for optional AI, vector search, captioning, clustering, or related enrichment features.
@@ -62,6 +82,20 @@ When adding or changing a dependency:
 - Runtime security auditing targets `requirements.txt`.
 - Contributor tooling is installed from `requirements-dev.txt` for local development and quality workflows.
 - Optional AI/vector installs remain opt-in and must not become implicit in the default setup.
+- The `js-beautify` development dependency is overridden to a fixed `glob` 14 release
+  because its declared `glob` 13 range contains a known vulnerability. Remove the
+  override once an upstream compatible fix is available and tested.
+
+### Known upstream issue
+
+As of 2026-12-25, Pillow has no published release fixing
+[CVE-2026-137940](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9).
+The affected operation is integer division or modulo through `PIL.ImageMath`;
+this repository does not directly use that API. Other extensions in the same
+Python environment may still use it. The quality gate temporarily ignores only
+this advisory; the runtime audit remains enabled for all other vulnerabilities.
+This exception does not fix Pillow or protect other extensions. Update Pillow and
+remove the exception when a compatible fixed release is available.
 
 ## Non-Goals
 

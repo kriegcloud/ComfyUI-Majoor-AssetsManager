@@ -22,6 +22,7 @@ from mjr_am_backend.config import (
     set_index_directory_override,
 )
 from mjr_am_backend.custom_roots import resolve_custom_root, storage_location_warnings
+from mjr_am_backend.library_roots import library_root_problem
 from mjr_am_backend.runtime_activity import (
     get_runtime_activity_status,
     mark_generation_finished,
@@ -45,9 +46,10 @@ from ..core import (
     audit_log_write,
 )
 from ..core.security import (
-    _is_loopback_ip,
+    _is_direct_local_request,
     _refresh_trusted_proxy_cache,
     _request_transport_is_secure,
+    _require_library_admin,
     _safe_mode_enabled,
 )
 from .db_maintenance import is_db_maintenance_active
@@ -61,7 +63,6 @@ SECURITY_PREF_KEYS = {
     "allow_insecure_token_transport",
     "allow_delete",
     "allow_rename",
-    "allow_open_in_folder",
     "allow_reset_index",
     "api_token",
 }
@@ -209,6 +210,7 @@ def _token_hint(token: object) -> str:
 
 
 def _set_write_token_cookie(response: web.StreamResponse, request: web.Request, token: str) -> None:
+    response.headers["Cache-Control"] = "no-store"
     normalized = str(token or "").strip()
     if not normalized:
         return
@@ -216,7 +218,7 @@ def _set_write_token_cookie(response: web.StreamResponse, request: web.Request, 
         scheme = str(getattr(request, "scheme", "") or "").strip().lower()
     except Exception:
         scheme = ""
-    secure_cookie = scheme == "https"
+    secure_cookie = scheme == "https" or (not _is_direct_local_request(request) and _is_secure_request_transport(request))
     try:
         response.set_cookie(
             _WRITE_TOKEN_COOKIE_NAME,
@@ -224,7 +226,7 @@ def _set_write_token_cookie(response: web.StreamResponse, request: web.Request, 
             httponly=True,
             samesite="Strict",
             secure=secure_cookie,
-            path="/",
+            path="/api/mjr/am/" if str(getattr(request, "path", "")).startswith("/api/mjr/am/") else "/mjr/am/",
         )
     except Exception:
         return
@@ -784,10 +786,16 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
             return _json_response(Result.Err("INVALID_INPUT", "input_directory must be a string"))
         value = (raw_value or "").strip()
         if value:
+            admin = _require_library_admin(request)
+            if not admin.ok:
+                return _json_response(admin)
             try:
                 normalized_path = Path(value).expanduser().resolve(strict=True)
                 if not normalized_path.is_dir():
                     return _json_response(Result.Err("INVALID_INPUT", "input_directory must be a directory"))
+                problem = library_root_problem(normalized_path)
+                if problem:
+                    return _json_response(Result.Err("FORBIDDEN", problem))
                 value = str(normalized_path)
             except (OSError, RuntimeError, ValueError):
                 return _json_response(Result.Err("INVALID_INPUT", "input_directory must be an existing directory"))
@@ -874,12 +882,18 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
         raw_value = body.get("output_directory")
         value = "" if raw_value is None else str(raw_value).strip()
         if value:
+            admin = _require_library_admin(request)
+            if not admin.ok:
+                return _json_response(admin)
             try:
                 normalized_path = Path(value).expanduser().resolve(strict=True)
             except Exception:
                 return _json_response(Result.Err("INVALID_INPUT", "output_directory must be an existing directory"))
             if not normalized_path.is_dir():
                 return _json_response(Result.Err("INVALID_INPUT", "output_directory must be a directory"))
+            problem = library_root_problem(normalized_path)
+            if problem:
+                return _json_response(Result.Err("FORBIDDEN", problem))
             value = str(normalized_path)
         old_output_dir = get_runtime_output_root()
         result = await settings_service.set_output_directory(value)
@@ -960,10 +974,16 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
         value = "" if raw_value is None else str(raw_value).strip()
 
         if value:
+            admin = _require_library_admin(request)
+            if not admin.ok:
+                return _json_response(admin)
             try:
                 normalized_path = Path(value).expanduser().resolve(strict=False)
             except Exception:
                 return _json_response(Result.Err("INVALID_INPUT", "index_directory path is invalid"))
+            problem = library_root_problem(normalized_path)
+            if problem:
+                return _json_response(Result.Err("FORBIDDEN", problem))
             if normalized_path.exists() and not normalized_path.is_dir():
                 return _json_response(Result.Err("INVALID_INPUT", "index_directory must be a directory, not a file"))
             if not normalized_path.exists():
@@ -1117,6 +1137,19 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
         if not settings_service:
             return _json_response(Result.Err("SERVICE_UNAVAILABLE", "Settings service unavailable"))
 
+        if request.query.get("models") == "1":
+            from ...features.index.native_config import catalog, public_config
+
+            selection = svc.get("ai_selection")
+            if not selection:
+                return _json_response(Result.Err("SERVICE_UNAVAILABLE", "AI settings unavailable"))
+            data = public_config(selection, await asyncio.to_thread(catalog))
+            data["runtime"] = _vector_runtime_diagnostics(svc)
+            data["test"] = svc.get("native_test_status")
+            data["caption_on_index"] = await settings_service.get_vector_caption_on_index_enabled()
+            data["enabled"] = await settings_service.get_vector_search_enabled()
+            return _json_response(Result.Ok(data))
+
         enabled = await settings_service.get_vector_search_enabled()
         caption_on_index = await settings_service.get_vector_caption_on_index_enabled()
         index_on_scan = await settings_service.get_vector_index_on_scan_enabled()
@@ -1157,6 +1190,38 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
         if not body_res.ok:
             return _json_response(body_res)
         body = body_res.data or {}
+
+        if "ai" in body:
+            from ...features.index.native_config import configure
+
+            result = await configure(svc, body["ai"])
+            await _audit_settings_write(svc, request, "settings_vector_search", "settings:vector_search", result)
+            return _json_response(result)
+        if body.get("ai_test") is True:
+            from ...features.index.vector_runtime import (
+                ensure_vector_runtime,
+                maybe_unload_vector_runtime_after_use,
+            )
+
+            service, _ = await ensure_vector_runtime(svc, reason="test")
+            if not getattr(service, "native", False):
+                return _json_response(Result.Err("UNSUPPORTED", "Enable native AI and wait for an idle queue"))
+            task = svc.get("_native_test")
+            if task is None or task.done():
+                async def run_probe():
+                    try:
+                        result = await service.test_models()
+                        outcome = result.data
+                    except Exception:
+                        logger.warning("Native model test failed", exc_info=True)
+                        outcome = {"status": "failed"}
+                    if svc.get("vector_service") is service:
+                        svc["native_test_status"] = {"running": False, "result": outcome}
+                        await maybe_unload_vector_runtime_after_use(svc)
+
+                svc["native_test_status"] = {"running": True}
+                svc["_native_test"] = asyncio.create_task(run_probe())
+            return _json_response(Result.Ok(svc["native_test_status"]))
 
         enabled = _extract_vector_search_payload(body)
         caption_on_index = _extract_vector_caption_on_index_payload(body)
@@ -1264,7 +1329,7 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
             return _json_response(error_result)
         from ...features.index.vector_runtime import unload_vector_runtime_models
 
-        result = unload_vector_runtime_models(svc, purge_comfy_models=True)
+        result = unload_vector_runtime_models(svc, purge_comfy_models=False)
         await _audit_settings_write(
             svc,
             request,
@@ -1766,13 +1831,21 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
             normalized_roots = settings_service._normalize_workflow_roots(roots_raw)
         except Exception:
             normalized_roots = []
+        if normalized_roots:
+            admin = _require_library_admin(request)
+            if not admin.ok:
+                return _json_response(admin)
         for root in normalized_roots:
             path = Path(root)
+            problem = library_root_problem(path)
+            if problem:
+                return _json_response(Result.Err("FORBIDDEN", problem))
             if path.exists() and not path.is_dir():
                 return _json_response(Result.Err("INVALID_INPUT", "workflow root must be a directory, not a file"))
             if not path.exists():
                 try:
-                    path.mkdir(parents=True, exist_ok=True)
+                    # One new folder at most, never a whole tree.
+                    path.mkdir(exist_ok=True)
                 except Exception:
                     return _json_response(Result.Err("INVALID_INPUT", f"Cannot create workflow root: {path}"))
         previous = await settings_service.get_workflow_roots()
@@ -1925,7 +1998,7 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
             if scheme != "https":
                 logger.debug("Token rotation over plain HTTP loopback (expected for local ComfyUI).")
         payload = {"token_hint": _token_hint(token)}
-        if token and _should_expose_token_response():
+        if token and _is_direct_local_request(request) and _should_expose_token_response():
             payload["token"] = token
         response = _json_response(Result.Ok(payload))
         _set_write_token_cookie(response, request, token)
@@ -1954,25 +2027,17 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
         if limited is not None:
             return limited
 
-        # SECURITY: Use raw socket peer IP for bootstrap — never trust XFF headers
-        # for token delivery. This prevents proxy misconfiguration from leaking
-        # the session token to remote clients.
-        try:
-            _raw_peer = str(getattr(request, "remote", None) or "").strip()
-        except Exception:
-            _raw_peer = ""
-        is_loopback = _is_loopback_ip(_raw_peer) if _raw_peer else False
+        is_loopback = _is_direct_local_request(request)
         remote_bootstrap_bypass_write_auth = False
         has_configured_token = _has_configured_write_token()
 
-        # Remote bootstrap is allowed in two cases:
-        #   1. MAJOOR_ALLOW_BOOTSTRAP=1 explicitly enables initial remote provisioning.
+        # Remote bootstrap is allowed in the following cases:
+        #   1. The operator explicitly enables remote provisioning.
         #   2. No persistent token exists yet and the request is tied to an authenticated
         #      ComfyUI user, which keeps first-run remote UX simple without opening an
         #      unauthenticated bootstrap path on exposed instances.
         #   3. A persistent token already exists, but an authenticated ComfyUI user is
         #      re-establishing the browser session on a secure transport.
-        # Loopback is always allowed because only local processes can reach it.
         if not is_loopback:
             remote_bootstrap_bypass_write_auth = _bootstrap_enabled()
             if not remote_bootstrap_bypass_write_auth:
@@ -2042,10 +2107,7 @@ def register_health_routes(routes: web.RouteTableDef) -> None:
             if scheme != "https":
                 logger.debug("Token bootstrap over plain HTTP loopback (expected for local ComfyUI).")
         payload = {"token_hint": _token_hint(token)}
-        # Include plain token in body for loopback: only local processes can reach loopback,
-        # so returning the token in the JSON body is safe and allows the frontend to cache
-        # it in sessionStorage without any user action.
-        if token and (is_loopback or _should_expose_token_response()):
+        if token and _is_direct_local_request(request) and _should_expose_token_response():
             payload["token"] = token
         response = _json_response(Result.Ok(payload))
         _set_write_token_cookie(response, request, token)
