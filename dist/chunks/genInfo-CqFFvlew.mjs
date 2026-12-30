@@ -1,6 +1,6 @@
 import { in as e, xn as t } from "./client-C2-JSb3c.mjs";
 import { t as n } from "./config-BFcjiyrf.mjs";
-import { S as r, _ as i, v as a } from "./minimap-DIDaBCCr.mjs";
+import { S as r, _ as i, v as a } from "./minimap-CflDeOdX.mjs";
 import { r as o } from "./events-1iwo5blr.mjs";
 import { $ as s, B as c, C as l, D as u, E as d, H as ee, J as te, M as f, O as p, P as m, Q as h, S as g, T as _, V as v, W as y, X as ne, b, gt as x, ht as S, j as C, k as w, mt as T, pt as E, q as re, st as D } from "./mjr-primevue-DsQqTbK4.mjs";
 // ui/features/viewer/model3dCore.ts
@@ -2327,7 +2327,27 @@ var it = ["src"], at = ["src"], ot = {
 		let e = JSON.parse(t);
 		return e && typeof e == "object" ? e : null;
 	}, null) : null;
-}, zt = (e) => {
+};
+function zt(e) {
+	let t = e.filename || e.name || e.file_info?.filename || "";
+	if (!/\.png$/i.test(t) || e.id == null) return !1;
+	let n = Rt(e.metadata_raw), r = Rt(e.metadata);
+	for (let t of [
+		e,
+		n,
+		r,
+		e.workflow,
+		n?.workflow
+	]) {
+		if (!t) continue;
+		let e = t.prompt;
+		if (typeof e == "string" && e.trim() && !Pt(e) || e && typeof e == "object" && Object.keys(e).length) return !1;
+		let n = t.geninfo || t.GenInfo || t.generation, r = n?.engine;
+		if (t.is_override || n?.is_override || r?.mode === "override" || r?.parser_version === "geninfo-override-v1" || r?.source === "majoor_geninfo" || n?.positive?.confidence === "override" || n?.positive?.source === "majoor_geninfo" || n?.positive?.value || n?.positive?.text || n?.all_positive_prompts?.length) return !1;
+	}
+	return !0;
+}
+var Bt = (e) => {
 	try {
 		if (!Lt(e) || e?.geninfo || e?.prompt || e?.workflow || e?.metadata) return;
 		let t = Rt(e?.metadata_raw) || {};
@@ -2340,7 +2360,7 @@ var it = ["src"], at = ["src"], ot = {
 	} catch (e) {
 		console.debug?.(e);
 	}
-}, Bt = (e, t) => {
+}, Vt = (e, t) => {
 	let n = t && typeof t == "object" ? t : null;
 	if (!n) return e;
 	try {
@@ -2378,13 +2398,14 @@ var it = ["src"], at = ["src"], ot = {
 		else {
 			let t = Rt(e.metadata_raw);
 			if (t && typeof t == "object") {
+				let r = { ...t };
 				for (let e of [
 					"geninfo_status",
 					"workflow",
 					"prompt",
 					"geninfo"
-				]) (t[e] == null && n[e] != null || e === "prompt" && Pt(t[e]) && n[e] != null) && (t[e] = n[e]);
-				n.raw_ffprobe && t.raw_ffprobe == null && (t.raw_ffprobe = n.raw_ffprobe), n.ffprobe && t.ffprobe == null && (t.ffprobe = n.ffprobe), e.metadata_raw = t;
+				]) (r[e] == null && n[e] != null || e === "prompt" && Pt(r[e]) && n[e] != null) && (r[e] = n[e]);
+				n.raw_ffprobe && r.raw_ffprobe == null && (r.raw_ffprobe = n.raw_ffprobe), n.ffprobe && r.ffprobe == null && (r.ffprobe = n.ffprobe), e.metadata_raw = r;
 			}
 		}
 	} catch (e) {
@@ -2392,10 +2413,10 @@ var it = ["src"], at = ["src"], ot = {
 	}
 	return e;
 };
-async function Vt(e, { getAssetMetadata: t, getFileMetadataScoped: n, metadataCache: r, signal: i } = {}) {
+async function Ht(e, { getAssetMetadata: t, getFileMetadataScoped: n, metadataCache: r, signal: i } = {}) {
 	if (!e || typeof e != "object") return e;
 	let a = e?.id ?? null, o = At(e), s = e, c = o ? Ot(wt, o, xt) : null;
-	if (c && typeof c == "object") return {
+	if (c && typeof c == "object") return Ft(e) && !zt(e) && /\.png$/i.test(e.filename || e.name || "") ? e : {
 		...e,
 		...c
 	};
@@ -2433,7 +2454,8 @@ async function Vt(e, { getAssetMetadata: t, getFileMetadataScoped: n, metadataCa
 				message: e?.error || "Failed to load asset metadata"
 			});
 		}
-		if (!Ft(s)) try {
+		let ee = Ft(s);
+		if (!i?.aborted && (!ee || zt(s))) try {
 			let e = String(s?.source || s?.type || "output").trim().toLowerCase() || "output", t = String(s?.filename || s?.name || s?.file_info?.filename || "").trim(), r = String(s?.subfolder || s?.file_info?.subfolder || "").trim(), a = String(s?.root_id || s?.rootId || s?.file_info?.root_id || "").trim(), o = String(s?.filepath || s?.path || s?.file_info?.filepath || "").trim();
 			if (t) {
 				let c = await bt(() => n?.({
@@ -2443,7 +2465,13 @@ async function Vt(e, { getAssetMetadata: t, getFileMetadataScoped: n, metadataCa
 					root_id: a,
 					filepath: o
 				}, i ? { signal: i } : {}), null);
-				c?.ok && c.data ? s = Bt({ ...s }, c.data) : c && c?.code !== "ABORTED" && (d = {
+				if (c?.ok && c.data) {
+					if (i?.aborted) return s;
+					ee ? c.data.prompt && (s = {
+						...s,
+						prompt: c.data.prompt
+					}) : s = Vt({ ...s }, c.data);
+				} else c && c?.code !== "ABORTED" && (d = {
 					kind: "fetch_error",
 					stage: "file_scoped",
 					code: c?.code || "FETCH_ERROR",
@@ -2453,11 +2481,11 @@ async function Vt(e, { getAssetMetadata: t, getFileMetadataScoped: n, metadataCa
 		} catch (e) {
 			console.debug?.(e);
 		}
-		if (zt(s), !Nt(s) && d) {
+		if (Bt(s), !Nt(s) && d) {
 			let e = jt(s);
 			e && e.kind === "media_pipeline" || Mt(s, d);
 		}
-		return Ft(s) && o ? kt(wt, o, s, xt, Ct) : d && o && kt(Tt, o, d, St, Ct), s;
+		return !i?.aborted && Ft(s) && o ? kt(wt, o, s, xt, Ct) : d && o && kt(Tt, o, d, St, Ct), s;
 	};
 	if (o) {
 		let e = () => {
@@ -2488,4 +2516,4 @@ async function Vt(e, { getAssetMetadata: t, getFileMetadataScoped: n, metadataCa
 	}
 	return await u();
 }
-export { Te as C, U as S, je as _, et as a, ze as b, Z as c, Ne as d, Pe as f, $ as g, J as h, rt as i, Ae as l, Ee as m, yt as n, Ge as o, Fe as p, tt as r, Re as s, Vt as t, Le as u, Me as v, Ce as w, Ie as x, Y as y };
+export { Te as C, U as S, je as _, et as a, ze as b, Z as c, Ne as d, Pe as f, $ as g, J as h, rt as i, Ae as l, Ee as m, yt as n, Ge as o, Fe as p, tt as r, Re as s, Ht as t, Le as u, Me as v, Ce as w, Ie as x, Y as y };

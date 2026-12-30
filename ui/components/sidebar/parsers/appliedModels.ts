@@ -101,7 +101,7 @@ export function applyPromptModels(metadata: RecordData, asset: RecordData) {
                 inputs.strength_clip ?? inputs.clip_weight, inputs.enabled ?? inputs.switch);
         }
     }
-    if (positive && !metadata.prompt) metadata.prompt = positive;
+    if (positive && (!metadata.prompt || graphFrom(metadata.prompt))) metadata.prompt = positive;
     if (negative && !metadata.negative_prompt && !metadata.negativePrompt) metadata.negative_prompt = negative;
     if (clips.size) models.clip = [...clips].map(name => name.split(/[\\/]/).pop()).join(" + ");
     if (metadata.models?.unet) delete models.unet;

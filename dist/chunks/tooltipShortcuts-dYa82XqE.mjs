@@ -1,6 +1,6 @@
 import { Bn as e, In as t, Vn as n, Yn as r, cr as i, in as a, kn as o } from "./client-C2-JSb3c.mjs";
 import { a as s, n as c } from "./graphTraversal-DTdQWkn5.mjs";
-import { T as l } from "./minimap-DIDaBCCr.mjs";
+import { T as l } from "./minimap-CflDeOdX.mjs";
 // ui/features/viewer/floatingViewerProgress.ts
 var u = "progress-update", d = "__MJR_MFV_PROGRESS_SERVICE__";
 function f() {

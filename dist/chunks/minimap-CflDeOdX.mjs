@@ -3813,7 +3813,7 @@ function qr(e, t) {
 			i.includes("lora") && (r.lora_name || typeof r.lora == "string") && m(r.lora_name ?? r.lora, r.strength_model ?? r.strength ?? r.model_weight ?? r.weight ?? r.lora_strength, r.strength_clip ?? r.clip_weight, r.enabled ?? r.switch);
 		}
 	}
-	d && !e.prompt && (e.prompt = d), f && !e.negative_prompt && !e.negativePrompt && (e.negative_prompt = f), l.size && (c.clip = [...l].map((e) => e.split(/[\\/]/).pop()).join(" + ")), e.models?.unet && delete c.unet, p && (e.loras = u), (p || Object.keys(c).length) && (e.models = {
+	d && (!e.prompt || Wr(e.prompt)) && (e.prompt = d), f && !e.negative_prompt && !e.negativePrompt && (e.negative_prompt = f), l.size && (c.clip = [...l].map((e) => e.split(/[\\/]/).pop()).join(" + ")), e.models?.unet && delete c.unet, p && (e.loras = u), (p || Object.keys(c).length) && (e.models = {
 		...e.models,
 		...c
 	});

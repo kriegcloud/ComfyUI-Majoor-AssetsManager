@@ -256,6 +256,27 @@ const coerceRawObject = (raw: any) => {
     }, null);
 };
 
+// Settings alone can survive an older indexer discarding an expanded PNG graph.
+function needsPngPrompt(asset: any): boolean {
+    const name = asset.filename || asset.name || asset.file_info?.filename || "";
+    if (!/\.png$/i.test(name) || asset.id == null) return false;
+    const raw = coerceRawObject(asset.metadata_raw);
+    const metadata = coerceRawObject(asset.metadata);
+    for (const source of [asset, raw, metadata, asset.workflow, raw?.workflow]) {
+        if (!source) continue;
+        const prompt = source.prompt;
+        if (typeof prompt === "string" && prompt.trim() && !_looksLikePathOnlyPrompt(prompt)) return false;
+        if (prompt && typeof prompt === "object" && Object.keys(prompt).length) return false;
+        const info = source.geninfo || source.GenInfo || source.generation;
+        const engine = info?.engine;
+        if (source.is_override || info?.is_override || engine?.mode === "override" ||
+            engine?.parser_version === "geninfo-override-v1" || engine?.source === "majoor_geninfo" ||
+            info?.positive?.confidence === "override" || info?.positive?.source === "majoor_geninfo" ||
+            info?.positive?.value || info?.positive?.text || info?.all_positive_prompts?.length) return false;
+    }
+    return true;
+}
+
 const ensureMediaPipelineStatus = (asset: any) => {
     try {
         if (!isLikelyVideo(asset)) return;
@@ -311,8 +332,9 @@ const mergeFileMetadata = (asset: any, fileMeta: any) => {
         if (asset.metadata_raw == null) {
             asset.metadata_raw = md;
         } else {
-            const rawObj = coerceRawObject(asset.metadata_raw);
-            if (rawObj && typeof rawObj === "object") {
+            const current = coerceRawObject(asset.metadata_raw);
+            if (current && typeof current === "object") {
+                const rawObj = { ...current };
                 const keys = ["geninfo_status", "workflow", "prompt", "geninfo"];
                 for (const k of keys) {
                     if (rawObj[k] == null && md[k] != null) rawObj[k] = md[k];
@@ -340,6 +362,9 @@ export async function ensureViewerMetadataAsset(
     let full = asset;
     const cachedGen = cacheKey ? _cacheGet(GENINFO_CACHE, cacheKey, GENINFO_CACHE_TTL_MS) : null;
     if (cachedGen && typeof cachedGen === "object") {
+        // A freshly edited prompt takes precedence over a previous viewer read.
+        if (_hasDisplayableGenerationPayload(asset) && !needsPngPrompt(asset) &&
+            /\.png$/i.test(asset.filename || asset.name || "")) return asset;
         return { ...asset, ...cachedGen };
     }
 
@@ -402,7 +427,8 @@ export async function ensureViewerMetadataAsset(
             }
         }
 
-        if (!_hasDisplayableGenerationPayload(full)) {
+        const partial = _hasDisplayableGenerationPayload(full);
+        if (!signal?.aborted && (!partial || needsPngPrompt(full))) {
             // Preferred: scoped file reference (works for custom roots and `/view`).
             try {
                 const type =
@@ -437,7 +463,14 @@ export async function ensureViewerMetadataAsset(
                         null,
                     );
                     if (res?.ok && res.data) {
-                        full = mergeFileMetadata({ ...full }, res.data);
+                        if (signal?.aborted) return full;
+                        if (!partial) {
+                            full = mergeFileMetadata({ ...full }, res.data);
+                        } else if (res.data.prompt) {
+                            // Recover only the graph on the viewer copy. Keep indexed settings,
+                            // overrides, ratings and tags intact, including nested raw metadata.
+                            full = { ...full, prompt: res.data.prompt };
+                        }
                     } else if (res && res?.code !== "ABORTED") {
                         lastError = {
                             kind: "fetch_error",
@@ -460,7 +493,7 @@ export async function ensureViewerMetadataAsset(
                 setGenInfoStatus(full, lastError);
             }
         }
-        if (_hasDisplayableGenerationPayload(full) && cacheKey) {
+        if (!signal?.aborted && _hasDisplayableGenerationPayload(full) && cacheKey) {
             _cacheSet(GENINFO_CACHE, cacheKey, full, GENINFO_CACHE_TTL_MS, GENINFO_CACHE_MAX);
         } else if (lastError && cacheKey) {
             _cacheSet(
