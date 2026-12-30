@@ -205,3 +205,31 @@ def test_single_node_prompt_is_recognized_as_a_prompt_graph():
     assert not looks_like_comfyui_prompt_graph({"3": {"class_type": "SaveText"}})
     assert not looks_like_comfyui_prompt_graph({"seed": {"class_type": "X", "inputs": {}}})
     assert not looks_like_comfyui_prompt_graph({"nodes": [], "3": {"class_type": "X", "inputs": {}}})
+
+
+def test_png_with_mostly_expanded_ids_preserves_linked_prompt(tmp_path):
+    import json
+
+    from PIL import Image, PngImagePlugin
+
+    from mjr_am_backend.features.geninfo.parser_impl import parse_geninfo_from_prompt
+    from mjr_am_backend.features.metadata.extractors import extract_png_metadata
+
+    graph = {
+        "21": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "forest at sunrise"}},
+        "23__4": {"class_type": "CLIPTextEncode", "inputs": {"text": ["21", 0]}},
+        "23__5": {"class_type": "CLIPTextEncode", "inputs": {"text": ""}},
+        "23__10": {"class_type": "KSampler", "inputs": {
+            "positive": ["23__4", 0], "negative": ["23__5", 0], "steps": 5,
+        }},
+        "23__12": {"class_type": "VAEDecode", "inputs": {"samples": ["23__10", 0]}},
+        "13": {"class_type": "SaveImage", "inputs": {"images": ["23__12", 0]}},
+    }
+    info = PngImagePlugin.PngInfo()
+    info.add_text("prompt", json.dumps(graph))
+    path = tmp_path / "expanded.png"
+    Image.new("RGB", (16, 16)).save(path, pnginfo=info)
+    metadata = extract_png_metadata(str(path)).data
+    assert metadata and metadata["prompt"] == graph
+    data = parse_geninfo_from_prompt(metadata["prompt"]).data
+    assert data and data["positive"]["value"] == "forest at sunrise"

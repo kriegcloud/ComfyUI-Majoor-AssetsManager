@@ -153,12 +153,12 @@ def parse_json_value(value: Any) -> dict[str, Any] | None:
 
 
 def looks_like_prompt_node_id(value: Any) -> bool:
-    """Accept plain integers or colon-delimited numeric ids (e.g. '91:68')."""
+    """Accept numeric IDs with colon or double-underscore subgraph separators."""
     if isinstance(value, int):
         return True
     if not isinstance(value, str):
         return False
-    parts = value.split(":")
+    parts = value.replace("__", ":").split(":")
     if not parts:
         return False
     return all(part.isdigit() for part in parts)
