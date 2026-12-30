@@ -1457,3 +1457,42 @@ it("follows only the selected switch and preserves a known model for ambiguous o
     });
     expect(ambiguous.branchCards.flatMap(card => card.loras)).toEqual(["canonical"]);
 });
+
+describe("saved sampler prompts", () => {
+    const graph = {
+        "21": { class_type: "PrimitiveStringMultiline", inputs: { value: "forest at sunrise" } },
+        "23__4": { class_type: "CLIPTextEncode", inputs: { text: ["21", 0] } },
+        "23__5": { class_type: "CLIPTextEncode", inputs: { text: "" } },
+        "23__10": { class_type: "KSampler", inputs: { positive: ["23__4", 0], negative: ["23__5", 0] } },
+        "13": { class_type: "SaveImage", inputs: { images: ["23__10", 0] } },
+    };
+
+    it("renders linked text when cached geninfo has only settings", () => {
+        const asset = { kind: "image", metadata_raw: { prompt: JSON.stringify(graph), geninfo: { steps: { value: 5 } } } };
+        const wrapper = mount(SidebarGenerationSection, {
+            props: { asset },
+            global: { stubs: { MButton: true } },
+        });
+        expect(wrapper.text()).toContain("forest at sunrise");
+        wrapper.unmount();
+    });
+
+    it("uses only the selected save branch and keeps negative text separate", () => {
+        const prompt = {
+            ...graph,
+            "14": { class_type: "SaveImage", inputs: { images: ["15", 0] } },
+            "15": { class_type: "KSampler", inputs: { negative: ["23__4", 0] } },
+        };
+        const state = buildGenerationSectionState({ prompt, source_node_id: "14" });
+        expect(state.positivePrompt).toBe("");
+        expect(state.negativePrompt).toBe("forest at sunrise");
+        expect(buildGenerationSectionState({ prompt }).positivePrompt).toBe("");
+    });
+
+    it("preserves an explicit positive and ignores disconnected strings", () => {
+        const geninfo = { positive: { value: "custom scene" } };
+        expect(buildGenerationSectionState({ prompt: graph, geninfo }).positivePrompt).toBe("custom scene");
+        const broken = { ...graph, "23__4": { class_type: "CLIPTextEncode", inputs: { text: ["missing", 0] } } };
+        expect(buildGenerationSectionState({ prompt: broken }).positivePrompt).toBe("");
+    });
+});

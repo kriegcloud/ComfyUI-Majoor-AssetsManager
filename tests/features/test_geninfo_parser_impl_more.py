@@ -911,3 +911,19 @@ def test_parse_geninfo_seedvr2_upscaler_workflow():
     # Input files (LoadImage)
     inputs = data.get("inputs", [])
     assert any(f.get("filename") == "input_image.png" for f in inputs)
+
+
+def test_expanded_subgraph_sampler_with_linked_prompt():
+    for prefix in ("", "23:", "23__", "23__7__"):
+        graph = {
+            "21": {"class_type": "PrimitiveStringMultiline", "inputs": {"value": "forest at sunrise"}},
+            prefix + "4": {"class_type": "CLIPTextEncode", "inputs": {"text": ["21", 0]}},
+            prefix + "5": {"class_type": "CLIPTextEncode", "inputs": {"text": ""}},
+            prefix + "10": {"class_type": "KSampler", "inputs": {
+                "positive": [prefix + "4", 0], "negative": [prefix + "5", 0], "steps": 5,
+            }},
+            "13": {"class_type": "SaveImage", "inputs": {"images": [prefix + "10", 0]}},
+        }
+        data = p.parse_geninfo_from_prompt(graph).data
+        assert data and data.get("positive", {}).get("value") == "forest at sunrise", prefix
+        assert not data.get("negative")

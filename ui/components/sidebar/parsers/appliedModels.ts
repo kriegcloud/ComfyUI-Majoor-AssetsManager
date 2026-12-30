@@ -11,6 +11,20 @@ function graphFrom(value: any): RecordData | null {
     }
 }
 
+// Cached geninfo may predate support for expanded subgraph IDs. Recover only
+// literal strings wired to the selected sampler, never arbitrary node text.
+function conditioningText(graph: RecordData, link: unknown): string | undefined {
+    if (!Array.isArray(link) || link[1] !== 0) return;
+    const encoder = graph[link[0]];
+    if (encoder?.class_type !== "CLIPTextEncode") return;
+    const text = encoder.inputs?.text;
+    if (!Array.isArray(text) || text[1] !== 0) return;
+    const source = graph[text[0]];
+    if (!["PrimitiveString", "PrimitiveStringMultiline"].includes(source?.class_type)) return;
+    const value = source.inputs?.value;
+    return typeof value === "string" ? value.trim() : undefined;
+}
+
 function enabled(value: unknown) {
     return !/^(off|false|disabled|0)$/i.test(String(value));
 }
@@ -30,6 +44,8 @@ export function applyPromptModels(metadata: RecordData, asset: RecordData) {
     const models: RecordData = {};
     const clips = new Set<string>();
     const loras: RecordData[] = [];
+    let positive: string | undefined;
+    let negative: string | undefined;
     let hasLoraSlots = false;
     function addLora(name: any, model: any, clip: any, active: any) {
         hasLoraSlots = true;
@@ -48,6 +64,10 @@ export function applyPromptModels(metadata: RecordData, asset: RecordData) {
         const inputs = node?.inputs;
         if (!inputs || node.mode === 2 || node.mode === 4) continue;
         const type = String(node.class_type || "").toLowerCase();
+        if (root && (type === "ksampler" || type === "ksampleradvanced" || type === "cfgguider")) {
+            positive ||= conditioningText(graph, inputs.positive);
+            negative ||= conditioningText(graph, inputs.negative);
+        }
         if (type.includes("switch") && "on_true" in inputs && "on_false" in inputs) {
             const selected = resolveLinkedScalar(inputs.switch, graph);
             if (selected == null) return;
@@ -81,6 +101,8 @@ export function applyPromptModels(metadata: RecordData, asset: RecordData) {
                 inputs.strength_clip ?? inputs.clip_weight, inputs.enabled ?? inputs.switch);
         }
     }
+    if (positive && !metadata.prompt) metadata.prompt = positive;
+    if (negative && !metadata.negative_prompt && !metadata.negativePrompt) metadata.negative_prompt = negative;
     if (clips.size) models.clip = [...clips].map(name => name.split(/[\\/]/).pop()).join(" + ");
     if (metadata.models?.unet) delete models.unet;
     if (hasLoraSlots) metadata.loras = loras;

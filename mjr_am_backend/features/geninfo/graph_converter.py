@@ -76,8 +76,8 @@ def _looks_like_node_id(value: Any) -> bool:
     s = value.strip()
     if not s:
         return False
-    parts = s.split(":")
-    return all(p.isdigit() for p in parts if p != "")
+    parts = s.replace("__", ":").split(":")
+    return all(p.isdigit() for p in parts)
 
 
 def _sink_group(ct: str) -> int:
